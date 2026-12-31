@@ -1,0 +1,11 @@
+CLAUDE.local.md
+
+# Design reference screenshots (never commit)
+design/references/
+
+# Amplify secrets and local state (never commit)
+.secrets/
+amplify.local.json
+
+# PDFs (never commit)
+*.pdf
