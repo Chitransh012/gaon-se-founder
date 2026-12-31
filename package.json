@@ -20,6 +20,7 @@
     "@aws-sdk/credential-providers": "^3.1200.0",
     "@google/genai": "^3.12.0",
     "lucide-react": "^1.98.0",
+    "motion": "^15.1.0",
     "next": "16.5.3",
     "next-intl": "^4.17.5",
     "react": "19.3.1",

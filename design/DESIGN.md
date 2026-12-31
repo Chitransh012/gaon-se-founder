@@ -7,7 +7,8 @@ is shown on **`/dev/design`**.
 ## 1. Principles
 
 1. **Built for a ₹7,000 Android phone on 3G.** One dark theme, system-light assets, no blur
-   effects, no autoplay video, no heavy animation libraries. Every screen must work at **360 px**
+   effects, no autoplay video, no heavy animation
+   libraries (one small exception: Framer Motion's smallest part, for story characters). Every screen must work at **360 px**
    wide and stay usable on a slow network.
 2. **Bilingual by default.** Every text exists in Hindi and English (`messages/hi.json`,
    `messages/en.json`, via next-intl); the **हिं / EN** toggle in the header picks one, remembered
@@ -144,7 +145,7 @@ glow is reserved for emphasis.
 | `shadow-glow-cta` | Primary button only |
 
 **Motion:** 150 ms for press/hover colour changes, 200 ms for panels, `ease-out`; animate only
-`opacity` and `transform`. Everything respects `prefers-reduced-motion` (animations off).
+`opacity` and `transform` (story characters move longer: see "Story art"). Everything respects `prefers-reduced-motion` (animations off).
 No parallax, no animated backgrounds, no `backdrop-filter` blur (slow on cheap phones).
 
 ## 6. Components
@@ -278,9 +279,34 @@ Follows the "student dashboard" mockup.
 4. Fixed `BottomNav` (Map, Notebook, Certificate, Switch user); page content gets bottom padding
    so nothing hides behind it.
 
+## Story art — `components/art/`
+
+Original flat 2D SVG drawings as React components, one small file each, shown on `/dev/art`.
+The style is approved. 8 characters: Jay, Didi, Papa, Ramesh Uncle, Salma Aunty, Arjun, Vikram Bhaiya,
+Neha Di. 7 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator.
+
+- **Mood:** from the logo: indigo and violet, coral and amber warmth, teal accents, small crystals.
+- **Time of day:** dusk for the village home, bright morning for the market and city street, sunset
+  for the rooftop, night lights for the mela, daylight for the shop and the incubator. The village
+  horizon stays rural (temple, water tank, trees); towers appear only in the city.
+- **Shapes:** flat fills only, no gradients, filters or images. Each object has a lit side, a shade
+  side on the right, and one thin bright edge line, like the logo's facets.
+- **Colours:** only from `components/art/palette.ts`. Characters are brighter than backgrounds.
+- **Characters:** 200 wide, 350 tall for Jay and more for taller people, so at the same width all are
+  at the same scale. Feet at the bottom centre, facing right. Faces, arms and legs come from
+  `characters/parts.tsx`. Each person has their own height, build, hair or headwear, and main
+  colour. Elders welcome with open arms; younger people raise them. Two drawings only:
+  `idle` and `happy`. All other feelings and actions are movements in `moves.ts` (hop, tilt, flip,
+  slide, slight squash), with the feet as the fixed point. The shadow belongs to `Actor`.
+- **Backgrounds:** `viewBox` 800 × 450, cropped at the sides on phones, so keep what matters in the
+  middle 600 and leave an empty place to stand.
+- **Size:** at most about 2 KB compressed per file. No `id`s inside the art.
+- **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
+
 ## 8. Performance budget (cheap Android)
 
-- First load JS for student pages: keep under ~150 KB gzipped; no UI kit, no animation library.
+- First load JS for student pages: keep under ~150 KB gzipped; no UI kit. Framer Motion only through
+  `components/art/actor.tsx` (`LazyMotion` + `domMin`), never the full `motion` component.
 - Icons: `lucide-react` line icons, imported one by one (tree-shaken, ~1 KB each), 20–24 px,
   stroke 2, `aria-hidden` when next to text.
 - Images: `next/image` with explicit width/height (no layout shift), WebP/AVIF, `loading="lazy"`
