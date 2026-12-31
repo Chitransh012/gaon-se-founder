@@ -10,8 +10,8 @@ import { needsText, PROMPT_TEXT_MAX, type Prompt } from "@/lib/story/format";
 import { cleanText, isAnswered, type Answer } from "@/lib/story/progress";
 
 /**
- * A question about the student's own ideas: tap an answer, and add words in Hindi, English or
- * Hinglish. `saved` (playing the chapter again) shows the earlier answer, which can't be changed.
+ * A question about the student's own ideas: tap an answer (if it has any to tap), and add words in
+ * Hindi, English or Hinglish. `saved` (playing the chapter again) shows the earlier answer, which can't be changed.
  */
 export function PromptCard({ prompt, texts, saved, onDone }: {
   prompt: Prompt;
@@ -31,7 +31,7 @@ export function PromptCard({ prompt, texts, saved, onDone }: {
     event.preventDefault();
     const answer: Answer = { option, text: cleanText(text), language: locale };
     if (saved) onDone(saved);
-    else if (!chosen) setError("option");
+    else if (!chosen && prompt.options.length) setError("option");
     else if (!isAnswered(prompt, answer)) setError("text");
     else onDone(answer);
   }
@@ -42,7 +42,7 @@ export function PromptCard({ prompt, texts, saved, onDone }: {
         <legend className="mb-3 flex flex-col gap-1">
           <span className="text-xl font-bold text-teal">{texts[prompt.title]}</span>
           <span className="text-lg font-semibold">{texts[prompt.question]}</span>
-          {!saved && <span className="text-sm font-normal text-text-muted">{t("tapAnswer")} {t("noWrong")}</span>}
+          {!saved && <span className="text-sm font-normal text-text-muted">{prompt.options.length > 0 && t("tapAnswer")} {t("noWrong")}</span>}
         </legend>
         <div className="flex flex-wrap gap-2">
           {prompt.options.map((o) => (
@@ -70,7 +70,7 @@ export function PromptCard({ prompt, texts, saved, onDone }: {
           value={text}
           onChange={(e) => { setText(e.target.value); setError(null); }}
           readOnly={Boolean(saved)}
-          aria-required={option ? needsText(prompt, option) : undefined}
+          aria-required={needsText(prompt, option) || undefined}
           aria-invalid={error === "text" || undefined}
           aria-describedby={error === "text" ? `${id}-error` : saved ? undefined : `${id}-helper`}
           className={cn(inputClasses, "min-h-20 resize-none py-3")}

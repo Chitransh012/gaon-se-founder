@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
+import { POSES } from "@/components/art/svg";
 import { Card } from "@/components/ui/card";
 import { ArtDemo } from "./art-demo";
 import { BACKGROUNDS, CHARACTERS } from "./cast";
@@ -19,7 +20,7 @@ export default async function ArtPage() {
     <main id="main" className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:px-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl font-bold">Story art</h1>
-        <p className="text-text-muted">8 characters with 2 poses each, 7 backgrounds. All movement comes from Framer Motion.</p>
+        <p className="text-text-muted">{CHARACTERS.length} characters with {POSES.length} poses each, {BACKGROUNDS.length} backgrounds. All movement comes from Framer Motion.</p>
       </div>
       <section aria-labelledby="scene" className="flex flex-col gap-3">
         <h2 id="scene" className="text-xl font-semibold">Movements</h2>
@@ -32,14 +33,14 @@ export default async function ArtPage() {
         </Card>
       </section>
       <section aria-labelledby="poses" className="flex flex-col gap-3">
-        <h2 id="poses" className="text-xl font-semibold">Two poses each</h2>
+        <h2 id="poses" className="text-xl font-semibold">Poses</h2>
         <ul className="grid gap-4 sm:grid-cols-2">
           {CHARACTERS.map(({ name, hi, Art }) => (
             <li key={name}>
               <Card className="flex flex-col gap-3">
                 <h3 className="text-center font-semibold">{name} / <span lang="hi">{hi}</span></h3>
-                <div className="grid grid-cols-2 items-end">
-                  {(["idle", "happy"] as const).map((pose) => (
+                <div className="grid grid-cols-3 items-end">
+                  {POSES.map((pose) => (
                     <figure key={pose} className="flex flex-col items-center gap-2">
                       <Art pose={pose} label={`${name}, ${pose}`} className="h-auto w-full max-w-44" />
                       <figcaption className="text-sm text-text-muted capitalize">{pose}</figcaption>

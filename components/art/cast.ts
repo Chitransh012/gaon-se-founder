@@ -4,6 +4,7 @@
 import type { ComponentType } from "react";
 import { CityStreet } from "./backgrounds/city-street";
 import { Incubator } from "./backgrounds/incubator";
+import { JayRoom } from "./backgrounds/jay-room";
 import { Market } from "./backgrounds/market";
 import { Mela } from "./backgrounds/mela";
 import { MobileShop } from "./backgrounds/mobile-shop";
@@ -39,4 +40,5 @@ export const BACKGROUND_ART: Record<BackgroundId, ComponentType<ArtProps>> = {
   "mobile-shop": MobileShop,
   "city-street": CityStreet,
   incubator: Incubator,
+  "jay-room": JayRoom,
 };

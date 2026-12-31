@@ -11,8 +11,9 @@ export interface Pick {
   tries: number;
 }
 
-/** A student's answer to a prompt: always a tapped option, often with their own words. */
+/** A student's answer to a prompt: a tapped option, their own words, or both. */
 export interface Answer {
+  /** Empty when the prompt has no options to tap. */
   option: string;
   text: string;
   /** The language the game was in. The words can be Hindi, English or Hinglish. */
@@ -42,7 +43,7 @@ export const cleanText = (text: string) =>
 
 /** Is this a full answer to this prompt? */
 export const isAnswered = (prompt: Prompt, answer: Answer | undefined): answer is Answer =>
-  answer !== undefined && prompt.options.some((o) => o.id === answer.option) && (answer.text !== "" || !needsText(prompt, answer.option));
+  answer !== undefined && (prompt.options.length ? prompt.options.some((o) => o.id === answer.option) : answer.option === "") && (answer.text !== "" || !needsText(prompt, answer.option));
 
 /** A student's pick, added to their earlier ones for this choice. */
 export const addPick = (before: Pick | undefined, option: string): Pick =>
@@ -121,7 +122,7 @@ export function parseSave(input: unknown): StorySave | null {
     const answer = (prompts as Record<string, unknown>)[type];
     if (answer === undefined) continue;
     const { option, text, language } = (answer ?? {}) as Record<string, unknown>;
-    if (!short(option) || typeof text !== "string" || (language !== "hi" && language !== "en")) return null;
+    if ((option !== "" && !short(option)) || typeof text !== "string" || (language !== "hi" && language !== "en")) return null;
     answers[type] = { option, text: cleanText(text), language };
   }
   return { lastScene: lastScene as string | null, completed, choices: clean, prompts: answers };

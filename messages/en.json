@@ -402,7 +402,7 @@
       },
       "discovery": {
         "found1": "8 out of 10 people had a phone problem this year.",
-        "found2": "Each lost a full day and Rs 300 bus fare.",
+        "found2": "Each lost a full day and Rs 100 bus fare.",
         "jay1": "This isn't just Didi's problem. It's everyone's!",
         "counter": "had a phone problem"
       },
@@ -440,6 +440,77 @@
         "other": "Something else",
         "ask": "Who faces it most?",
         "askOther": "What is the problem, and who faces it most?"
+      }
+    },
+    "ch2": {
+      "only-500": {
+        "count": "Jay counts his savings on the bed.",
+        "jay1": "A real shop needs Rs 50,000. I have Rs 500.",
+        "price": "Rs 50,000"
+      },
+      "how-to-start": {
+        "question": "How can Jay start with Rs 500?",
+        "wait": "Wait until he saves Rs 50,000.",
+        "waitOutcome": "Two years pass. There is still no shop.",
+        "small": "Start small: take everyone's phones to the city in one trip, for a small fee.",
+        "smallOutcome": "One bus trip can fix ten phones!",
+        "loan": "Ask Papa for a Rs 50,000 loan.",
+        "loanOutcome": "Papa asks: “And if nobody comes, who repays it?”"
+      },
+      "partner": {
+        "arjun1": "I fixed my own charging port with a video.",
+        "arjun2": "I can fix small things like that.",
+        "slate1": "They put up a slate at Ramesh Uncle's chai stall.",
+        "jay1": "Phone broken? We'll get it fixed in the city and bring it back!",
+        "jay2": "You pay the city shop for repairs. Rs 50 is only our trip fee.",
+        "slate": "Phone broken? Only Rs 50"
+      },
+      "nobody-comes": {
+        "wait": "Day 1. Jay waits by the slate. Nobody comes.",
+        "question": "What should Jay do now?",
+        "giveUp": "Give up. Nobody trusts a 15-year-old.",
+        "giveUpOutcome": "The slate is wiped clean. People's phones are still broken.",
+        "free": "Fix Ramesh Uncle's phone first, for free, so people can see it works.",
+        "freeOutcome": "Ramesh Uncle agrees and hands Jay his phone.",
+        "cheap": "Drop the price to Rs 5 for everyone.",
+        "cheapOutcome": "People still don't trust it. And at Rs 5, Jay would lose money."
+      },
+      "word-spreads": {
+        "ramesh1": "Look, my phone works again! Jay got it fixed.",
+        "jay1": "I paid for the repair from my Rs 500. My first marketing cost!",
+        "spread": "Ramesh Uncle shows everyone at the chai stall. More and more customers come.",
+        "counter": "paying customers"
+      },
+      "complaint": {
+        "salma1": "My phone came back, but the speaker still crackles.",
+        "question": "What should Jay do?",
+        "blame": "Say: “Not my fault, the city shop did it.”",
+        "fix": "Take it back on the next trip and get it fixed free.",
+        "fixOutcome": "The city shop redoes it for free, because its first repair didn't work. Salma Aunty: “You kept your word. I'll send my sister to you.”",
+        "avoid": "Stay away from Salma Aunty's shop.",
+        "lostOutcome": "Salma Aunty tells her friends not to give Jay their phones."
+      },
+      "first-week": {
+        "jay1": "This week: 7 phones, Rs 350 earned!",
+        "teaser": "But after bus fare and snacks, how much did Jay really earn?",
+        "note": "7 phones Rs 350"
+      },
+      "lesson": {
+        "point1": "Start small with what you already have. You do not need a big shop on day 1.",
+        "point2": "First customers come from trust. One happy customer brings more.",
+        "point3": "When something goes wrong, fix it. Keeping your promise builds your name."
+      },
+      "what-would-you": {
+        "question": "Nobody came on day 1. How else could Jay have found his first customer?",
+        "friends": "Tell friends at school",
+        "announce": "Ask the teacher or sarpanch to announce it",
+        "whatsapp": "Post in the village WhatsApp group",
+        "neighbours": "Give free trials to neighbours"
+      },
+      "first-step": {
+        "title": "Your first small step",
+        "question": "For the problem you picked, what is one small thing you could start with Rs 500 or less?",
+        "ask": "Write one line"
       }
     }
   }

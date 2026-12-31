@@ -75,7 +75,7 @@ export async function saveStory(db: StudentDb, studentId: string, chapter: Chapt
     if (!answer || before.prompts[type]) continue;
     const { error } = await db
       .from("prompt_answers")
-      .insert({ student_id: studentId, chapter: n, prompt_type: type, picked_option: answer.option, text: answer.text || null, language: answer.language })
+      .insert({ student_id: studentId, chapter: n, prompt_type: type, picked_option: answer.option || null, text: answer.text || null, language: answer.language })
       .select("id");
     must("save the answer", error);
   }

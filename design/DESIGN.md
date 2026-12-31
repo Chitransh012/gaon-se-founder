@@ -283,11 +283,12 @@ Follows the "student dashboard" mockup.
 
 Original flat 2D SVG drawings as React components, one small file each, shown on `/dev/art`.
 The style is approved. 8 characters: Jay, Didi, Papa, Ramesh Uncle, Salma Aunty, Arjun, Vikram Bhaiya,
-Neha Di. 7 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator.
+Neha Di. 8 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator,
+Jay's room.
 
 - **Mood:** from the logo: indigo and violet, coral and amber warmth, teal accents, small crystals.
 - **Time of day:** dusk for the village home, bright morning for the market and city street, sunset
-  for the rooftop, night lights for the mela, daylight for the shop and the incubator. The village
+  for the rooftop, night lights for the mela, daylight for the shop and the incubator, a starry evening for Jay's room. The village
   horizon stays rural (temple, water tank, trees); towers appear only in the city.
 - **Shapes:** flat fills only, no gradients, filters or images. Each object has a lit side, a shade
   side on the right, and one thin bright edge line, like the logo's facets.
@@ -295,8 +296,8 @@ Neha Di. 7 backgrounds: village home, market, rooftop, mela, mobile shop, city s
 - **Characters:** 200 wide, 350 tall for Jay and more for taller people, so at the same width all are
   at the same scale. Feet at the bottom centre, facing right. Faces, arms and legs come from
   `characters/parts.tsx`. Each person has their own height, build, hair or headwear, and main
-  colour. Elders welcome with open arms; younger people raise them. Two drawings only:
-  `idle` and `happy`. All other feelings and actions are movements in `moves.ts` (hop, tilt, flip,
+  colour. Elders welcome with open arms; younger people raise them. Three drawings:
+  `idle`, `happy` and `worried` (only the face changes). All other feelings and actions are movements in `moves.ts` (hop, tilt, flip,
   slide, slight squash), with the feet as the fixed point. The shadow belongs to `Actor`.
 - **Backgrounds:** `viewBox` 800 × 450, cropped at the sides on phones, so keep what matters in the
   middle 600 and leave an empty place to stand.
@@ -305,8 +306,9 @@ Neha Di. 7 backgrounds: village home, market, rooftop, mela, mobile shop, city s
   15 words, its tail points at the speaker), one big button. Only the character who enters or speaks
   moves. A pick that isn't best gets a gentle violet card and "Try again", never red or a cross.
 - **Storyteller lines** (no speaker) use a dark card with a teal border and no tail. Jay's notebook
-  (ticks or a counter) lies over the picture. The lesson is a teal card with 3 numbered points. Prompts
-  use tap-to-pick chips and one text box, and always say that no answer is wrong.
+  (ticks, a counter or a short note), his slate and his thought bubble lie over the picture, beside or
+  between the people, never on a face. The lesson is a teal card with 3 numbered points. Prompts
+  use tap-to-pick chips (if there is something to pick) and one text box, and always say that no answer is wrong.
 - **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
 
 ## 8. Performance budget (cheap Android)

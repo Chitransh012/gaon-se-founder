@@ -103,8 +103,23 @@ it("saves scenes, picks and answers, resumes, refuses a paused room, and complet
     { prompt_type: "what_would_you", picked_option: "own-idea", text: own.text, language: "en" },
   ]);
 
+  // Chapter 2 ends with a prompt that has nothing to tap: only the words are stored.
+  const two = (await loadChapter(2))!;
+  const second: StorySave = {
+    lastScene: "first-step",
+    completed: true,
+    choices: Object.fromEntries(["start-small", "free-first", "fix-free"].map((id, i) => [i + 1, { first: id, final: id, tries: 1 }])),
+    prompts: { what_would_you: { option: "friends", text: "", language: "hi" }, founder_plan: { option: "", text: "पानी की बोतल", language: "hi" } },
+  };
+  expect(await saveStory(db, id, two, second)).toEqual({ changed: true });
+  expect(await loadStory(db, id, 2)).toEqual({ ...second, points: 30 });
+  expect((await teacher.from("prompt_answers").select("picked_option, text").eq("chapter", 2).order("prompt_type")).data).toEqual([
+    { picked_option: null, text: "पानी की बोतल" },
+    { picked_option: "friends", text: null },
+  ]);
+
   // A classmate sees none of it and can't write into it; the teacher's dashboard shows it.
   expect(await listProgress(neha.db, id)).toEqual([]);
   await expect(saveStory(neha.db, id, chapter, { ...NEW_STORY, lastScene: "problem" })).rejects.toThrow();
-  expect((await loadRoom(teacher, roomId))?.students.map((s) => [s.nickname, s.completed])).toEqual([["Arjun", 1], ["Neha", 0]]);
+  expect((await loadRoom(teacher, roomId))?.students.map((s) => [s.nickname, s.completed])).toEqual([["Arjun", 2], ["Neha", 0]]);
 });

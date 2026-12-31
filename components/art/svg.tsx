@@ -6,8 +6,9 @@ export interface ArtProps {
   label?: string;
 }
 
-/** The two drawings every character has. Everything else is movement (moves.ts). */
-export type Pose = "idle" | "happy";
+/** The drawings every character has. Everything else is movement (moves.ts). */
+export const POSES = ["idle", "happy", "worried"] as const;
+export type Pose = (typeof POSES)[number];
 export interface CharacterProps extends ArtProps {
   pose?: Pose;
 }

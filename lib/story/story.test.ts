@@ -145,6 +145,14 @@ describe("progress rules", () => {
     expect(at({ what_would_you: say("own", "दुकान"), founder_plan: say("a", "sabko") })).toMatchObject({ completed: true, points: 0 });
   });
 
+  it("a prompt without options needs only words", () => {
+    const story = { chapter: 1, scenes: [{ id: "p", type: "prompt", prompt: { type: "founder_plan", title: "t", question: "q", ask: "a", options: [] } }] } as unknown as Chapter;
+    const at = (option: string, text: string) => mergeStory(story, NEW_STORY, parseSave(save("p", {}, true, { founder_plan: { option, text, language: "en" } }))!);
+    expect(at("", "")).toMatchObject({ completed: false, prompts: {} });
+    expect(at("water", "x")).toMatchObject({ completed: false, prompts: {} });
+    expect(at("", "Sell water")).toMatchObject({ completed: true, prompts: { founder_plan: { option: "", text: "Sell water" } } });
+  });
+
   it("typed text is tidied: any script, no control characters or broken emoji, 300 letters at most", () => {
     const parsed = (text: unknown) => parseSave({ ...save("s1"), prompts: { founder_plan: { option: "a", text, language: "hi" } } })?.prompts.founder_plan?.text;
     expect(parsed("  पानी\nki\u0000 dikkat 🙂\ud83d ")).toBe("पानी ki dikkat 🙂");

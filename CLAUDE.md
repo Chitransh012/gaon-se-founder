@@ -16,7 +16,7 @@
 
 ## Project status
 
-- **Phases done:** 0 to 6 and 7.1
+- **Phases done:** 0 to 6, 7.1 and 7.2
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
@@ -25,10 +25,11 @@
   - 4.2-4.3: student join and sign-in (`npm run check:students`)
   - 5.1: teacher rooms list and Create room (`npm run check:rooms`)
   - 5.2: room dashboard: real student list, detail panel, Pause/Reopen, Reset PIN, Remove student, Delete room, refresh every 30 s
-  - 6.1: story art: 8 characters (idle and happy poses) and 7 backgrounds in `components/art/`, shown on `/dev/art` (hidden in production)
+  - 6.1: story art: 8 characters (idle, happy and worried poses) and 8 backgrounds in `components/art/`, shown on `/dev/art` (hidden in production)
   - 6.2: story player, saving and resuming progress, real student map (`npm run check:story`)
   - 7.1: Chapter 1 "The Broken Screen": 9 story and choice scenes, lesson card, 2 prompts, option order mixed in every chapter
-- **Next step:** Phase 7.2: Chapter 2, from `docs/chapter-design.md`, in the same format as `content/chapters/ch1.json`. Add its line in `lib/story/chapter-files.ts` and its texts to both message files.
+  - 7.2: Chapter 2 "First Customer": 7 story and choice scenes, lesson card, 2 prompts; new `worried` pose, Jay's room, slate, thought bubble and typed-only prompts
+- **Next step:** Phase 7.3: Chapter 3, from `docs/chapter-design.md`, in the same format as `content/chapters/ch2.json`. Add its line in `lib/story/chapter-files.ts` and its texts to both message files.
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -51,7 +52,7 @@
 - **Migrations:** files in `migrations/` keep LF line endings (`.gitattributes`), because Amplify checks their checksums. Never edit an applied migration: add a new one.
 - **Story art:** follow "Story art" in `design/DESIGN.md`. Colours come only from `components/art/palette.ts`, and movement only through `components/art/actor.tsx` (Framer Motion, package `motion`). Only the story player and `/dev/art` import `components/art/cast.ts` (the whole set).
 - **Story chapters:** `content/chapters/ch<n>.json`; the format is described in `lib/story/format.ts`, and `npm test` finds mistakes in a file.
-  - Scene types: `story`, `choice`, `lesson` (the "What real founders do" card) and `prompt` (answers go to `prompt_answers`, one row per student, chapter and `prompt_type`).
+  - Scene types: `story`, `choice`, `lesson` (the "What real founders do" card) and `prompt` (answers go to `prompt_answers`, one row per student, chapter and `prompt_type`; a prompt with no options is typed only, and saves `picked_option` as null).
   - The design is in `docs/chapter-design.md` (planning notes, never committed). Hindi: simple and spoken, for a 12-year-old. Bubbles: under 15 words in both languages.
   - Texts are keys under `story` in both message files. They stay on the server; a chapter page sends only its own.
   - Voice files (Phase 9): `public/audio/<hi|en>/<name>.mp3`, and list the name in `content/audio.json`. Names not listed are skipped.
@@ -60,7 +61,7 @@
   - Progress is written to local storage first, then sent to `/student/save`. The server works out the points (`lib/story/progress.ts`); it never trusts the phone's.
   - A paused room: the database refuses student writes (restrictive policies using `private.my_room_is_open()`).
 - **Not done yet:**
-  - Chapters 2 to 5 have no story file yet (the map shows "Coming soon").
+  - Chapters 3 to 5 have no story file yet (the map shows "Coming soon").
   - Prompt answers are saved, but the AI coach doesn't reply yet (Phase 8).
   - On the room dashboard, "Ideas submitted" is always 0 and the student panel has no answers: both need the chapters.
 

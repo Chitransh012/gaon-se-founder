@@ -1,0 +1,370 @@
+{
+  "chapter": 2,
+  "scenes": [
+    {
+      "id": "only-500",
+      "type": "story",
+      "background": "jay-room",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch2.only-500.count",
+          "audio": "ch2-only-500-count"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch2.only-500.jay1",
+          "audio": "ch2-only-500-jay1",
+          "pose": "worried"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "dream",
+        "text": "story.ch2.only-500.price",
+        "from": 1
+      }
+    },
+    {
+      "id": "how-to-start",
+      "type": "choice",
+      "background": "jay-room",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "papa",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch2.how-to-start.question",
+          "audio": "ch2-how-to-start-question"
+        }
+      ],
+      "choice": {
+        "no": 1,
+        "options": [
+          {
+            "id": "wait",
+            "text": "story.ch2.how-to-start.wait",
+            "outcome": "story.ch2.how-to-start.waitOutcome",
+            "audio": "ch2-how-to-start-waitoutcome"
+          },
+          {
+            "id": "start-small",
+            "text": "story.ch2.how-to-start.small",
+            "best": true,
+            "outcome": "story.ch2.how-to-start.smallOutcome",
+            "audio": "ch2-how-to-start-smalloutcome"
+          },
+          {
+            "id": "papa-loan",
+            "text": "story.ch2.how-to-start.loan",
+            "outcome": "story.ch2.how-to-start.loanOutcome",
+            "audio": "ch2-how-to-start-loanoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "partner",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        },
+        {
+          "id": "arjun",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "arjun",
+          "text": "story.ch2.partner.arjun1",
+          "audio": "ch2-partner-arjun1"
+        },
+        {
+          "speaker": "arjun",
+          "text": "story.ch2.partner.arjun2",
+          "audio": "ch2-partner-arjun2"
+        },
+        {
+          "text": "story.ch2.partner.slate1",
+          "audio": "ch2-partner-slate1"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch2.partner.jay1",
+          "audio": "ch2-partner-jay1",
+          "pose": "happy"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch2.partner.jay2",
+          "audio": "ch2-partner-jay2"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "slate",
+        "text": "story.ch2.partner.slate",
+        "from": 2
+      }
+    },
+    {
+      "id": "nobody-comes",
+      "type": "choice",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch2.nobody-comes.wait",
+          "audio": "ch2-nobody-comes-wait"
+        },
+        {
+          "text": "story.ch2.nobody-comes.question",
+          "audio": "ch2-nobody-comes-question"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "slate",
+        "text": "story.ch2.partner.slate"
+      },
+      "choice": {
+        "no": 2,
+        "options": [
+          {
+            "id": "give-up",
+            "text": "story.ch2.nobody-comes.giveUp",
+            "outcome": "story.ch2.nobody-comes.giveUpOutcome",
+            "audio": "ch2-nobody-comes-giveupoutcome"
+          },
+          {
+            "id": "free-first",
+            "text": "story.ch2.nobody-comes.free",
+            "best": true,
+            "outcome": "story.ch2.nobody-comes.freeOutcome",
+            "audio": "ch2-nobody-comes-freeoutcome"
+          },
+          {
+            "id": "five-rupees",
+            "text": "story.ch2.nobody-comes.cheap",
+            "outcome": "story.ch2.nobody-comes.cheapOutcome",
+            "audio": "ch2-nobody-comes-cheapoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "word-spreads",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "ramesh-uncle",
+          "pose": "happy",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "ramesh-uncle",
+          "text": "story.ch2.word-spreads.ramesh1",
+          "audio": "ch2-word-spreads-ramesh1",
+          "pose": "happy"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch2.word-spreads.jay1",
+          "audio": "ch2-word-spreads-jay1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch2.word-spreads.spread",
+          "audio": "ch2-word-spreads-spread"
+        }
+      ],
+      "notebook": {
+        "type": "counter",
+        "to": 7,
+        "label": "story.ch2.word-spreads.counter",
+        "from": 2
+      }
+    },
+    {
+      "id": "complaint",
+      "type": "choice",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried"
+        },
+        {
+          "id": "salma-aunty",
+          "pose": "worried",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "salma-aunty",
+          "text": "story.ch2.complaint.salma1",
+          "audio": "ch2-complaint-salma1"
+        },
+        {
+          "text": "story.ch2.complaint.question",
+          "audio": "ch2-complaint-question"
+        }
+      ],
+      "choice": {
+        "no": 3,
+        "options": [
+          {
+            "id": "not-my-fault",
+            "text": "story.ch2.complaint.blame",
+            "outcome": "story.ch2.complaint.lostOutcome",
+            "audio": "ch2-complaint-lostoutcome"
+          },
+          {
+            "id": "fix-free",
+            "text": "story.ch2.complaint.fix",
+            "best": true,
+            "outcome": "story.ch2.complaint.fixOutcome",
+            "audio": "ch2-complaint-fixoutcome"
+          },
+          {
+            "id": "avoid",
+            "text": "story.ch2.complaint.avoid",
+            "outcome": "story.ch2.complaint.lostOutcome",
+            "audio": "ch2-complaint-lostoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-week",
+      "type": "story",
+      "background": "jay-room",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "arjun",
+          "pose": "happy",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "jay",
+          "text": "story.ch2.first-week.jay1",
+          "audio": "ch2-first-week-jay1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch2.first-week.teaser",
+          "audio": "ch2-first-week-teaser"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "page",
+        "text": "story.ch2.first-week.note"
+      }
+    },
+    {
+      "id": "lesson",
+      "type": "lesson",
+      "points": [
+        {
+          "text": "story.ch2.lesson.point1",
+          "audio": "ch2-lesson-point1"
+        },
+        {
+          "text": "story.ch2.lesson.point2",
+          "audio": "ch2-lesson-point2"
+        },
+        {
+          "text": "story.ch2.lesson.point3",
+          "audio": "ch2-lesson-point3"
+        }
+      ]
+    },
+    {
+      "id": "what-would-you",
+      "type": "prompt",
+      "prompt": {
+        "type": "what_would_you",
+        "title": "story.common.whatWouldYou",
+        "question": "story.ch2.what-would-you.question",
+        "audio": "ch2-what-would-you",
+        "options": [
+          {
+            "id": "friends",
+            "text": "story.ch2.what-would-you.friends"
+          },
+          {
+            "id": "announce",
+            "text": "story.ch2.what-would-you.announce"
+          },
+          {
+            "id": "whatsapp",
+            "text": "story.ch2.what-would-you.whatsapp"
+          },
+          {
+            "id": "free-trials",
+            "text": "story.ch2.what-would-you.neighbours"
+          },
+          {
+            "id": "own-idea",
+            "text": "story.common.ownIdea",
+            "ask": "story.common.askOwnIdea",
+            "write": true
+          }
+        ],
+        "ask": "story.common.askMore"
+      }
+    },
+    {
+      "id": "first-step",
+      "type": "prompt",
+      "prompt": {
+        "type": "founder_plan",
+        "title": "story.ch2.first-step.title",
+        "question": "story.ch2.first-step.question",
+        "audio": "ch2-first-step",
+        "options": [],
+        "ask": "story.ch2.first-step.ask",
+        "write": true
+      }
+    }
+  ]
+}

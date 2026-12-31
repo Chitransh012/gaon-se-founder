@@ -3,11 +3,11 @@
 // Every text value is a key into BOTH message files, like "story.ch1.home.papa1".
 // Every audio value is a file name without ".mp3": public/audio/hi/<name>.mp3 and .../en/<name>.mp3.
 // Names of files that exist are listed in content/audio.json; anything else is silently skipped.
-import type { Pose } from "@/components/art/svg";
+import { POSES, type Pose } from "@/components/art/svg";
 
 export const CHARACTER_IDS = ["jay", "didi", "papa", "ramesh-uncle", "salma-aunty", "arjun", "vikram-bhaiya", "neha-di"] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
-export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator"] as const;
+export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room"] as const;
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 /** Listed left to right as they stand on the stage, 3 at most. */
@@ -38,12 +38,18 @@ export interface Option {
   audio?: string;
 }
 
-/** A little notebook page on the picture. */
-export type Notebook =
+/** Something laid over the picture: a page of Jay's notebook, his slate or his dream. */
+export type Notebook = {
+  /** Appears with this bubble (0 is the first). Left out: there from the start. */
+  from?: number;
+} & (
   /** A tick for each person asked; the newest one is drawn while the student watches. */
   | { type: "ticks"; done: number; total: number }
-  /** Counts up to `to` out of `of` (10 at most: each one is a dot). `label` is a text key. */
-  | { type: "counter"; to: number; of: number; label: string };
+  /** Counts up to `to` (10 at most: each one is a dot), out of `of` if that is given. `label` is a text key. */
+  | { type: "counter"; to: number; of?: number; label: string }
+  /** A few words (`text` is a key): on a notebook page, on the slate, or as the price of the big shop Jay dreams of. */
+  | { type: "sign"; look: "page" | "slate" | "dream"; text: string }
+);
 
 interface SceneId {
   /** Unique in the chapter. Saved as last_scene, so don't rename it once students are playing. */
@@ -89,6 +95,7 @@ export interface Prompt {
   title: string;
   question: string;
   audio?: string;
+  /** Empty: the student only types. */
   options: PromptOption[];
   /** The question above the text box. */
   ask: string;
@@ -108,7 +115,7 @@ export const hasStage = (scene: Scene): scene is StageScene => scene.type === "s
 
 export const PROMPT_TEXT_MAX = 300;
 /** Does this answer need words, not only a tapped option? */
-export const needsText = (prompt: Prompt, option: string) => Boolean(prompt.write || prompt.options.find((o) => o.id === option)?.write);
+export const needsText = (prompt: Prompt, option: string) => Boolean(prompt.write || !prompt.options.length || prompt.options.find((o) => o.id === option)?.write);
 export interface Chapter {
   chapter: number;
   scenes: Scene[];
@@ -128,7 +135,7 @@ export function textKeys(chapter: Chapter): string[] {
     }
     return [
       ...s.bubbles.map((b) => b.text),
-      ...(s.notebook?.type === "counter" ? [s.notebook.label] : []),
+      ...(s.notebook?.type === "counter" ? [s.notebook.label] : s.notebook?.type === "sign" ? [s.notebook.text] : []),
       ...(s.type === "choice" ? s.choice.options.flatMap((o) => (o.outcome ? [o.text, o.outcome] : [o.text])) : []),
     ];
   });
@@ -166,7 +173,7 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
       if (!PROMPT_TYPES.includes(scene.prompt.type)) bad(`unknown prompt type "${scene.prompt.type}"`);
       if (prompts.has(scene.prompt.type)) bad(`has "${scene.prompt.type}" a second time`);
       prompts.add(scene.prompt.type);
-      checkOptions(scene.prompt.options, 6);
+      if (scene.prompt.options.length) checkOptions(scene.prompt.options, 6);
       continue;
     }
     if (!BACKGROUND_IDS.includes(scene.background)) bad(`unknown background "${scene.background}"`);
@@ -176,14 +183,14 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
     if (new Set(cast).size !== cast.length) bad("has the same character twice");
     for (const c of scene.characters) {
       if (!CHARACTER_IDS.includes(c.id)) bad(`unknown character "${c.id}"`);
-      if (!["idle", "happy"].includes(c.pose)) bad(`unknown pose "${c.pose}"`);
+      if (!POSES.includes(c.pose)) bad(`unknown pose "${c.pose}"`);
       if (c.enter !== undefined && !["left", "right"].includes(c.enter)) bad(`"enter" must be left or right`);
     }
 
     if (!scene.bubbles.length) bad("needs a speech bubble");
     for (const b of scene.bubbles) {
       if (b.speaker !== undefined && !cast.includes(b.speaker)) bad(`"${b.speaker}" speaks but isn't in the scene`);
-      if (b.pose !== undefined && !["idle", "happy"].includes(b.pose)) bad(`unknown pose "${b.pose}"`);
+      if (b.pose !== undefined && !POSES.includes(b.pose)) bad(`unknown pose "${b.pose}"`);
       for (const [lang, find] of Object.entries(texts)) {
         const words = wordCount(find(b.text) ?? "");
         if (words > MAX_BUBBLE_WORDS) bad(`"${b.text}" has ${words} words in ${lang} (at most ${MAX_BUBBLE_WORDS})`);
@@ -198,7 +205,10 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
       if (options.some((o) => !o.best && !o.outcome)) bad("every option that isn't best needs an outcome");
     } else if (scene.type !== "story") bad("type must be story, choice, lesson or prompt");
     const book = scene.notebook;
-    if (book && (book.type === "ticks" ? book.done > book.total || book.total > 6 : book.to > book.of || book.of > 10)) bad("has a notebook with too many ticks or dots");
+    if (book?.type === "ticks" && (book.done > book.total || book.total > 6)) bad("has a notebook with too many ticks");
+    if (book?.type === "counter" && (book.to > (book.of ?? 10) || (book.of ?? 0) > 10)) bad("has a notebook with too many dots");
+    if (book?.type === "sign" && !["page", "slate", "dream"].includes(book.look)) bad(`unknown look "${book.look}"`);
+    if (book?.from !== undefined && !scene.bubbles[book.from]) bad("the notebook appears after the last bubble");
   }
   for (const key of textKeys(chapter))
     for (const [lang, find] of Object.entries(texts)) if (!find(key)) out.push(`text "${key}" is missing in ${lang}`);

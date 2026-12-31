@@ -24,9 +24,10 @@ export function Head({ tone }: { tone: Skin }) {
 
 export function Face({ pose, tone, brow = c.ink, lashes = false }: { pose: Pose; tone: Skin; brow?: string; lashes?: boolean }) {
   const happy = pose === "happy";
+  const worried = pose === "worried"; // brows up in the middle, mouth turned down
   return (
     <>
-      <path d={happy ? "M83 72q8-6 15-2M113 70q8-4 14 2" : "M83 76q7-5 14-2M114 74q7-3 12 2"} stroke={brow} strokeWidth={lashes ? 3 : 4} />
+      <path d={happy ? "M83 72q8-6 15-2M113 70q8-4 14 2" : worried ? "M81 77q9-1 15-8M115 69q5 7 13 8" : "M83 76q7-5 14-2M114 74q7-3 12 2"} stroke={brow} strokeWidth={lashes ? 3 : 4} />
       <path d="M107 92q6 6-1 8" stroke={tone.shade} strokeWidth="3" />
       {happy ? (
         <>
@@ -41,7 +42,7 @@ export function Face({ pose, tone, brow = c.ink, lashes = false }: { pose: Pose;
           <ellipse cx="92" cy="88" rx="5" ry="7" fill={c.ink} />
           <ellipse cx="121" cy="88" rx="4.5" ry="7" fill={c.ink} />
           <path d="M94 85h0M123 85h0" stroke={c.white} strokeWidth="3.5" />
-          <path d="M95 108q10 7 20-1" stroke={c.ink} strokeWidth="3.5" />
+          <path d={worried ? "M95 112q10-9 20-1" : "M95 108q10 7 20-1"} stroke={c.ink} strokeWidth="3.5" />
         </>
       )}
       {lashes && <path d={happy ? "M83 90l-5-3M127 90l4-3" : "M87 84l-6-4M125 84l5-4"} stroke={c.ink} strokeWidth="2.5" />}

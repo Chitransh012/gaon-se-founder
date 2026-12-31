@@ -20,4 +20,5 @@ export const BACKGROUNDS = [
   { name: "Big mobile shop", time: "daytime", Art: BACKGROUND_ART["mobile-shop"] },
   { name: "City street", time: "morning", Art: BACKGROUND_ART["city-street"] },
   { name: "Incubator office", time: "daytime", Art: BACKGROUND_ART.incubator },
+  { name: "Jay's room", time: "evening", Art: BACKGROUND_ART["jay-room"] },
 ];

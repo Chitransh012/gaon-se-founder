@@ -42,7 +42,7 @@ export function Stage({ scene, bubble, texts, celebrate = false }: { scene: Stag
           />
         );
       })}
-      {scene.notebook && <NotebookPage key={scene.id} notebook={scene.notebook} texts={texts} />}
+      {scene.notebook && bubble >= (scene.notebook.from ?? 0) && <NotebookPage key={scene.id} notebook={scene.notebook} texts={texts} middle={scene.characters.length > 1} />}
     </div>
   );
 }
