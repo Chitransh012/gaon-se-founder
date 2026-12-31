@@ -9,3 +9,28 @@ amplify.local.json
 
 # PDFs (never commit)
 *.pdf
+
+# Amplify Gen 3 build output (never commit)
+/.amplify/
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js build output
+/.next/
+/out/
+/build
+*.tsbuildinfo
+next-env.d.ts
+
+# env files: hold the backend URL and key (never commit)
+.env*
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+/amplify.local.json

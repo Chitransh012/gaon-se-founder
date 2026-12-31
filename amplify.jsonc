@@ -1,0 +1,32 @@
+{
+  "name": "gaon-se-founder",
+  "env": {
+    "production": {},
+    "preview": {
+      // Preview only: also trust the dev server on this laptop (npm run dev).
+      // Production uses the root backend.auth below, which has no localhost.
+      "backend": {
+        "auth": {
+          "appName": "gaon-se-founder",
+          "emailAndPassword": {
+            "enabled": true
+          },
+          "trustedOrigins": ["http://localhost:3000"]
+        }
+      }
+    }
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "gaon-se-founder",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}
