@@ -16,7 +16,7 @@
 
 ## Project status
 
-- **Phases done:**
+- **Phases done:** 0 to 6 and 7.1
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
@@ -27,7 +27,8 @@
   - 5.2: room dashboard: real student list, detail panel, Pause/Reopen, Reset PIN, Remove student, Delete room, refresh every 30 s
   - 6.1: story art: 8 characters (idle and happy poses) and 7 backgrounds in `components/art/`, shown on `/dev/art` (hidden in production)
   - 6.2: story player, saving and resuming progress, real student map (`npm run check:story`)
-  - 7.1: Chapter 1 "The Broken Screen": 9 story and choice scenes, lesson card, 2 prompts
+  - 7.1: Chapter 1 "The Broken Screen": 9 story and choice scenes, lesson card, 2 prompts, option order mixed in every chapter
+- **Next step:** Phase 7.2: Chapter 2, from `docs/chapter-design.md`, in the same format as `content/chapters/ch1.json`. Add its line in `lib/story/chapter-files.ts` and its texts to both message files.
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
