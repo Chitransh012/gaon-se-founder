@@ -1,9 +1,10 @@
 import { BookOpen, CircleCheck, Flag, Lock, Play, Trophy } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { PlaceholderNote } from "@/components/auth-card";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { requireOpenRoom } from "@/lib/backend/student";
 import { CHAPTER_KEYS } from "@/lib/chapters";
 import { cn } from "@/lib/cn";
 
@@ -16,11 +17,12 @@ const SAMPLE = [
   { state: "locked", points: 0 },
 ] as const;
 
-export default function StudentMapPage() {
-  const t = useTranslations("map");
-  const tc = useTranslations("chapters");
-  const tch = useTranslations("chapter");
-  const ts = useTranslations("sample");
+export default async function StudentMapPage() {
+  await requireOpenRoom();
+  const t = await getTranslations("map");
+  const tc = await getTranslations("chapters");
+  const tch = await getTranslations("chapter");
+  const ts = await getTranslations("sample");
 
   return (
     <>

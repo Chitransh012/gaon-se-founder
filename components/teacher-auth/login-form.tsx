@@ -10,7 +10,8 @@ import { TextField } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { authErrorKey } from "@/lib/auth-errors";
 import { browserBackend } from "@/lib/backend/browser";
-import { sendCode, useHydrated } from "./codes";
+import { useHydrated } from "@/lib/use-hydrated";
+import { sendCode } from "./codes";
 import { FormAlert } from "./form-alert";
 
 export function LoginForm() {

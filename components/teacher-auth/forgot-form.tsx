@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { TextField } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { authErrorKey } from "@/lib/auth-errors";
-import { cleanCode, resetPasswordWithCode, sendCode, useHydrated, useResendCooldown } from "./codes";
+import { useHydrated } from "@/lib/use-hydrated";
+import { cleanCode, resetPasswordWithCode, sendCode, useResendCooldown } from "./codes";
 import { FormAlert } from "./form-alert";
 
 /** Forgot password: 1) email -> code sent, 2) code + new password, 3) done. */

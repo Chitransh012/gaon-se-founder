@@ -4,9 +4,11 @@ import { getTranslations } from "next-intl/server";
 import { PlaceholderNote } from "@/components/auth-card";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { requireOpenRoom } from "@/lib/backend/student";
 import { chapterKeyFromParam } from "@/lib/chapters";
 
 export default async function ChapterPage({ params }: PageProps<"/student/chapter/[n]">) {
+  await requireOpenRoom();
   const { n } = await params;
   const key = chapterKeyFromParam(n); // only 1..5 exist
   if (!key) notFound();

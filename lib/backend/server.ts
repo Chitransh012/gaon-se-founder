@@ -1,13 +1,13 @@
-// Server-side access to the backend AS THE SIGNED-IN USER. There is deliberately no
-// service_role (admin) client in app code: every database call carries the user's own JWT,
-// so row-level security decides what they can see and change.
+// Server-side access to the backend AS THE SIGNED-IN USER. Every database call here
+// carries the user's own JWT, so row-level security decides what they can see and change.
+// (The one exception, for student join and sign-in only, is lib/backend/service-role.ts.)
 import "server-only";
 import { createServerAuth } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
-function backendConfig() {
+export function backendConfig() {
   const url = process.env.AMPLIFY_BACKEND_URL;
   const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
   if (!url || !key) throw new Error("AMPLIFY_BACKEND_URL / AMPLIFY_BACKEND_PUBLISHABLE_KEY are not set.");

@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { authErrorKey } from "@/lib/auth-errors";
 import { browserBackend } from "@/lib/backend/browser";
+import { useHydrated } from "@/lib/use-hydrated";
 import { completeTeacherSetup } from "@/lib/teacher-actions";
-import { cleanCode, sendCode, useHydrated, useResendCooldown, verifyEmailCode } from "./codes";
+import { cleanCode, sendCode, useResendCooldown, verifyEmailCode } from "./codes";
 import { FormAlert } from "./form-alert";
 import { SCHOOL_KEY } from "./signup-form";
 

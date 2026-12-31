@@ -3,7 +3,7 @@
 // Emailed 6-digit codes (the backend's email-OTP plugin). The SDK has no named method for
 // these routes, so they go through auth.$fetch, which sends the publishable key and session
 // like every other SDK call and throws an AuthError (with .code, .status, .retryAfter) on failure.
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RESEND_WAIT_SECONDS } from "@/lib/auth-errors";
 import { browserBackend } from "@/lib/backend/browser";
 
@@ -55,16 +55,3 @@ export function useResendCooldown(purpose: CodePurpose) {
 
 /** Only 6 digits, whatever was typed or pasted ("123 456" -> "123456"). */
 export const cleanCode = (value: string) => value.replace(/\D/g, "").slice(0, 6);
-
-/**
- * False during the server render and until this page's JavaScript has started, true after.
- * Submit buttons stay disabled until then: a tap before that would make the browser send the
- * form by itself, without our code.
- */
-export function useHydrated() {
-  return useSyncExternalStore(
-    () => () => undefined,
-    () => true,
-    () => false,
-  );
-}

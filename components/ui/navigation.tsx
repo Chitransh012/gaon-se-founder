@@ -8,6 +8,13 @@ export interface NavItem {
   active?: boolean;
 }
 
+/** A bottom-nav item that does something (e.g. sign out) instead of opening a page. */
+export interface NavAction {
+  label: ReactNode;
+  icon: ReactNode;
+  action: () => Promise<void>;
+}
+
 /** Section tabs (teacher dashboard). 48px items; active = teal text + underline. */
 export function Tabs({ items, label }: { items: NavItem[]; label: string }) {
   return (
@@ -65,11 +72,14 @@ export function Segmented({
   );
 }
 
+const bottomNavItem =
+  "flex min-h-16 flex-col items-center justify-center gap-1 border-t-2 px-1 text-center text-xs font-semibold";
+
 /**
  * Student bottom navigation for phones: max 4 items, icon + bilingual label,
  * respects the bottom safe area. Set `fixed` on real pages.
  */
-export function BottomNav({ items, label, fixed = true }: { items: NavItem[]; label: string; fixed?: boolean }) {
+export function BottomNav({ items, label, fixed = true }: { items: (NavItem | NavAction)[]; label: string; fixed?: boolean }) {
   return (
     <nav
       aria-label={label}
@@ -79,21 +89,29 @@ export function BottomNav({ items, label, fixed = true }: { items: NavItem[]; la
       )}
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
-        {items.map((item) => (
-          <li key={item.href}>
-            <a
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={cn(
-                "flex min-h-16 flex-col items-center justify-center gap-1 border-t-2 px-1 text-center text-xs font-semibold",
-                item.active ? "border-teal text-teal" : "border-transparent text-text-muted",
-              )}
-            >
-              {item.icon}
-              {item.label}
-            </a>
-          </li>
-        ))}
+        {items.map((item) =>
+          "action" in item ? (
+            <li key="action">
+              <form action={item.action}>
+                <button type="submit" className={cn(bottomNavItem, "w-full cursor-pointer border-transparent text-text-muted")}>
+                  {item.icon}
+                  {item.label}
+                </button>
+              </form>
+            </li>
+          ) : (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={cn(bottomNavItem, item.active ? "border-teal text-teal" : "border-transparent text-text-muted")}
+              >
+                {item.icon}
+                {item.label}
+              </a>
+            </li>
+          ),
+        )}
       </ul>
     </nav>
   );

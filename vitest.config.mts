@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   resolve: {
     alias: [
       // Same "@/..." imports as the app (tsconfig "paths").
@@ -13,8 +13,10 @@ export default defineConfig({
       { find: /^server-only$/, replacement: `${root}test/server-only-stub.ts` },
     ],
   },
-  test: {
-    include: ["**/*.test.ts"],
-    exclude: ["node_modules/**", ".next/**", ".amplify/**"],
-  },
-});
+  test:
+    mode === "preview"
+      ? // npm run check:students: uses the PREVIEW backend, so it needs internet and AWS sign-in.
+        { include: ["lib/**/*.preview.ts"], testTimeout: 60_000, hookTimeout: 60_000, maxConcurrency: 6 }
+      : // npm test: needs neither.
+        { include: ["**/*.test.ts"], exclude: ["node_modules/**", ".next/**", ".amplify/**"] },
+}));
