@@ -132,6 +132,7 @@ async function main() {
   const prS = (await allowed("Student", "saves own progress", S.from("progress").insert({ student_id: stS, chapter: 1, last_scene: "s3", founder_points: 50 }).select("id")))?.id;
   const chS = (await allowed("Student", "saves own choice", S.from("choices").insert({ student_id: stS, chapter: 1, choice_no: 1, first_pick: "b" }).select("id")))?.id;
   const anS = (await allowed("Student", "saves own answer", S.from("prompt_answers").insert({ student_id: stS, chapter: 1, prompt_type: "idea", text: "Phone repair stall", language: "en" }).select("id")))?.id;
+  await refused("Student", "answers the same prompt twice", S.from("prompt_answers").insert({ student_id: stS, chapter: 1, prompt_type: "idea", text: "again", language: "en" }).select("id"));
   const qzS = (await allowed("Student", "saves own before-quiz", S.from("quiz_results").insert({ student_id: stS, phase: "before", answers: [1, 0, 2], score: 1 }).select("id")))?.id;
   const fpS = (await allowed("Student", "saves own founder plan", S.from("founder_plans").insert({ student_id: stS, plan: { problem: "phones" } }).select("id")))?.id;
   [[prS, "progress S"], [chS, "choice S"], [anS, "answer S"], [qzS, "quiz S"], [fpS, "plan S"]].forEach(([id, n]) => id && label.set(id, n));
@@ -214,7 +215,7 @@ async function main() {
   const newRows = {
     progress: { student_id: stS, chapter: 2 },
     choices: { student_id: stS, chapter: 1, choice_no: 2, first_pick: "a" },
-    prompt_answers: { student_id: stS, chapter: 1, prompt_type: "idea", text: "x", language: "en" },
+    prompt_answers: { student_id: stS, chapter: 2, prompt_type: "idea", text: "x", language: "en" },
     quiz_results: { student_id: stS, phase: "after", answers: [1], score: 1 },
     founder_plans: { student_id: stS },
   };

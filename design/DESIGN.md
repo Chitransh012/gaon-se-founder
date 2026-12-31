@@ -304,6 +304,9 @@ Neha Di. 7 backgrounds: village home, market, rooftop, mela, mobile shop, city s
 - **Story player** (`components/story/`): picture on top, one light speech bubble below it (at most
   15 words, its tail points at the speaker), one big button. Only the character who enters or speaks
   moves. A pick that isn't best gets a gentle violet card and "Try again", never red or a cross.
+- **Storyteller lines** (no speaker) use a dark card with a teal border and no tail. Jay's notebook
+  (ticks or a counter) lies over the picture. The lesson is a teal card with 3 numbered points. Prompts
+  use tap-to-pick chips and one text box, and always say that no answer is wrong.
 - **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
 
 ## 8. Performance budget (cheap Android)

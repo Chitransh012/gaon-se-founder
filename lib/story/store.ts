@@ -2,8 +2,8 @@
 // signed-in student, so row-level security applies: own rows only, and no writes in a paused room.
 import "server-only";
 import type { createClient } from "@aws-amplifygen3/backend-client-js";
-import type { Chapter } from "./format";
-import { mergeStory, NEW_STORY, type StoryProgress, type StorySave } from "./progress";
+import type { Chapter, PromptType } from "./format";
+import { mergeStory, NEW_STORY, type Answer, type StoryProgress, type StorySave } from "./progress";
 
 type StudentDb = ReturnType<typeof createClient>;
 type DbError = { code?: string; message?: string } | null;
@@ -30,18 +30,21 @@ export async function listProgress(db: StudentDb, studentId: string): Promise<Ch
 }
 
 async function read(db: StudentDb, studentId: string, chapter: number) {
-  const [progress, choices] = await Promise.all([
+  const [progress, choices, prompts] = await Promise.all([
     db.from("progress").select("last_scene, completed_at, founder_points").eq("student_id", studentId).eq("chapter", chapter).maybeSingle(),
     db.from("choices").select("choice_no, first_pick, final_pick, tries").eq("student_id", studentId).eq("chapter", chapter),
+    db.from("prompt_answers").select("prompt_type, picked_option, text, language").eq("student_id", studentId).eq("chapter", chapter),
   ]);
-  must("load the story", progress.error ?? choices.error);
+  must("load the story", progress.error ?? choices.error ?? prompts.error);
   const row = progress.data as { last_scene: string | null; completed_at: string | null; founder_points: number } | null;
   const picks = choices.data as { choice_no: number; first_pick: string; final_pick: string | null; tries: number }[];
+  const answers = prompts.data as { prompt_type: PromptType; picked_option: string | null; text: string | null; language: Answer["language"] }[];
   const story: StoryProgress = {
     lastScene: row?.last_scene ?? NEW_STORY.lastScene,
     completed: Boolean(row?.completed_at),
     points: row?.founder_points ?? 0,
     choices: Object.fromEntries(picks.map((p) => [p.choice_no, { first: p.first_pick, final: p.final_pick ?? p.first_pick, tries: p.tries }])),
+    prompts: Object.fromEntries(answers.map((a) => [a.prompt_type, { option: a.picked_option ?? "", text: a.text ?? "", language: a.language }])),
   };
   return { story, exists: row !== null };
 }
@@ -65,6 +68,16 @@ export async function saveStory(db: StudentDb, studentId: string, chapter: Chapt
       ? await db.from("choices").update({ final_pick: pick.final, tries: pick.tries }).eq("student_id", studentId).eq("chapter", n).eq("choice_no", Number(no)).select("id")
       : await db.from("choices").insert({ student_id: studentId, chapter: n, choice_no: Number(no), first_pick: pick.first, final_pick: pick.final, tries: pick.tries }).select("id");
     must("save the choice", error ?? (data?.length ? null : { code: "NO_ROW", message: "the update was refused" }));
+  }
+
+  for (const type of Object.keys(after.prompts) as PromptType[]) {
+    const answer = after.prompts[type];
+    if (!answer || before.prompts[type]) continue;
+    const { error } = await db
+      .from("prompt_answers")
+      .insert({ student_id: studentId, chapter: n, prompt_type: type, picked_option: answer.option, text: answer.text || null, language: answer.language })
+      .select("id");
+    must("save the answer", error);
   }
 
   const changed = after.points !== before.points || after.completed !== before.completed;

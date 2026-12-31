@@ -10,7 +10,7 @@ import { createRoom, loadRoom, setRoomStatus } from "@/lib/backend/rooms";
 import { joinRoom } from "@/lib/students/accounts";
 import { loadChapter } from "./chapter-files";
 import type { Chapter } from "./format";
-import { NEW_STORY } from "./progress";
+import { NEW_STORY, type StorySave } from "./progress";
 import { listProgress, loadStory, saveStory } from "./store";
 
 process.env.AWS_PROFILE = "gsf";
@@ -60,35 +60,51 @@ afterAll(async () => {
   for (const userId of userIds.reverse()) expect((await admin.deleteUser({ userId })).error).toBeNull();
 });
 
-it("saves scenes and picks, resumes, refuses a paused room, and completes once", async () => {
+it("saves scenes, picks and answers, resumes, refuses a paused room, and completes once", async () => {
   const { db, id } = arjun;
-  const save = (lastScene: string, picks: [string, string, number] | null, completed = false) =>
-    saveStory(db, id, chapter, { lastScene, completed, choices: picks ? { 1: { first: picks[0], final: picks[1], tries: picks[2] } } : {} });
+  const choices = {
+    1: { first: "forget", final: "ask-people", tries: 2 },
+    2: { first: "what-do-you-do", final: "what-do-you-do", tries: 1 },
+    3: { first: "careless", final: "time-and-money", tries: 3 },
+  };
+  const own = { option: "own-idea", text: "Main bus stand par poochta, सबसे!", language: "en" } as const;
+  const plan = { option: "water", text: "मम्मी को", language: "hi" } as const;
+  const save = (lastScene: string, more: Partial<StorySave> = {}) => saveStory(db, id, chapter, { lastScene, completed: false, choices: {}, prompts: {}, ...more });
   expect(await loadStory(db, id, 1)).toEqual(NEW_STORY);
 
-  expect(await save("market", null)).toEqual({ changed: false });
-  await save("market", ["wait", "wait", 1]);
-  expect(await loadStory(db, id, 1)).toEqual({ lastScene: "market", completed: false, points: 0, choices: { 1: { first: "wait", final: "wait", tries: 1 } } });
+  expect(await save("what-to-do")).toEqual({ changed: false });
+  await save("what-to-do", { choices: { 1: { first: "forget", final: "forget", tries: 1 } } });
+  expect(await loadStory(db, id, 1)).toEqual({ ...NEW_STORY, lastScene: "what-to-do", choices: { 1: { first: "forget", final: "forget", tries: 1 } } });
 
-  expect(await save("roof", ["wait", "ask-people", 2])).toEqual({ changed: true });
-  const solved = { lastScene: "roof", completed: false, points: 10, choices: { 1: { first: "wait", final: "ask-people", tries: 2 } } };
+  expect(await save("talk-ramesh", { choices: { 1: choices[1] } })).toEqual({ changed: true });
+  const solved = { ...NEW_STORY, lastScene: "talk-ramesh", points: 10, choices: { 1: choices[1] } };
   expect(await loadStory(db, id, 1)).toEqual(solved);
   // The same save again, then an old one that arrives late.
-  expect(await save("roof", ["wait", "ask-people", 2])).toEqual({ changed: false });
-  await save("market", ["wait", "wait", 1]);
+  expect(await save("talk-ramesh", { choices: { 1: choices[1] } })).toEqual({ changed: false });
+  await save("what-to-do", { choices: { 1: { first: "forget", final: "forget", tries: 1 } } });
   expect(await loadStory(db, id, 1)).toEqual(solved);
 
   // Paused: refused by the database, still readable. Then the same save works after reopening.
+  const all = { choices, prompts: { what_would_you: own, founder_plan: plan }, completed: true };
   expect(await setRoomStatus(teacher, roomId, "paused")).toBe(true);
-  await expect(save("roof", ["wait", "ask-people", 2], true)).rejects.toThrow("Could not save progress");
-  await expect(saveStory(neha.db, neha.id, chapter, { lastScene: "market", completed: false, choices: {} })).rejects.toThrow("Could not save progress");
+  await expect(save("your-problem", all)).rejects.toThrow("Could not save");
+  await expect(saveStory(neha.db, neha.id, chapter, { ...NEW_STORY, lastScene: "what-to-do" })).rejects.toThrow("Could not save progress");
   expect(await loadStory(db, id, 1)).toEqual(solved);
   expect(await setRoomStatus(teacher, roomId, "open")).toBe(true);
-  expect(await save("roof", ["wait", "ask-people", 2], true)).toEqual({ changed: true });
-  expect(await listProgress(db, id)).toEqual([{ chapter: 1, points: 10, completed: true }]);
+
+  expect(await save("your-problem", { ...all, completed: false, prompts: { what_would_you: own } })).toEqual({ changed: true });
+  expect(await save("your-problem", all)).toEqual({ changed: true });
+  expect(await save("your-problem", all)).toEqual({ changed: false });
+  expect(await loadStory(db, id, 1)).toEqual({ lastScene: "your-problem", points: 30, ...all });
+  expect(await listProgress(db, id)).toEqual([{ chapter: 1, points: 30, completed: true }]);
+  const rows = (await teacher.from("prompt_answers").select("prompt_type, picked_option, text, language").order("prompt_type")).data;
+  expect(rows).toEqual([
+    { prompt_type: "founder_plan", picked_option: "water", text: "मम्मी को", language: "hi" },
+    { prompt_type: "what_would_you", picked_option: "own-idea", text: own.text, language: "en" },
+  ]);
 
   // A classmate sees none of it and can't write into it; the teacher's dashboard shows it.
   expect(await listProgress(neha.db, id)).toEqual([]);
-  await expect(saveStory(neha.db, id, chapter, { lastScene: "home", completed: false, choices: {} })).rejects.toThrow();
+  await expect(saveStory(neha.db, id, chapter, { ...NEW_STORY, lastScene: "problem" })).rejects.toThrow();
   expect((await loadRoom(teacher, roomId))?.students.map((s) => [s.nickname, s.completed])).toEqual([["Arjun", 1], ["Neha", 0]]);
 });

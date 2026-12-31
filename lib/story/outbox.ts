@@ -4,7 +4,7 @@
 //
 // Kept per student, because classmates share phones: one student's work is only ever sent
 // while that same student is signed in.
-import type { StorySave } from "./progress";
+import { parseSave, type StorySave } from "./progress";
 
 /** "refused": the server answered, but trying again soon can't help (signed out, someone else). */
 export type SendResult = { ok: true; changed: boolean } | { ok: false; reason: "offline" | "paused" | "refused" };
@@ -53,12 +53,14 @@ export function createOutbox(store: () => Store | null, send: Send, retryAfter =
   function pending(studentId: string, chapter: number): StorySave | null {
     const raw = read(keyFor(studentId, chapter));
     if (!raw) return null;
+    let save: StorySave | null = null;
     try {
-      return JSON.parse(raw) as StorySave;
+      save = parseSave(JSON.parse(raw));
     } catch {
-      remove(keyFor(studentId, chapter)); // damaged: can't be read by anyone
-      return null;
+      /* not JSON */
     }
+    if (!save) remove(keyFor(studentId, chapter)); // damaged: can't be read by anyone
+    return save;
   }
 
   async function sendAll(studentId: string) {

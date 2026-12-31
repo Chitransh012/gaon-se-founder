@@ -6,10 +6,14 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
-import type { Chapter, Option } from "@/lib/story/format";
+import { hasStage, type Chapter, type Option } from "@/lib/story/format";
+import { mixOptions } from "@/lib/story/mix";
 import { outbox } from "@/lib/story/outbox";
-import { addPick, mergeStory, POINTS_PER_CHOICE, type StoryProgress } from "@/lib/story/progress";
+import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
+import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
+import { LessonCard } from "./lesson-card";
+import { PromptCard } from "./prompt-card";
 import { placeOf, Stage } from "./stage";
 
 export interface ScenePlayerProps {
@@ -39,7 +43,7 @@ export function ScenePlayer(props: ScenePlayerProps) {
   return <Playing {...props} />;
 }
 
-/** talk: bubbles and options. again: a gentle outcome. won: a short celebration. end: finished. */
+/** talk: bubbles, options, a lesson or a prompt. again: a gentle outcome. won: a short celebration. end: finished. */
 type Step = "talk" | "again" | "won" | "end";
 
 // Longer than an accidental double tap, too short to feel.
@@ -50,7 +54,6 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
   const t = useTranslations("player");
   const tc = useTranslations("chapter");
   const tu = useTranslations("ui");
-  const { scenes } = chapter;
   const n = chapter.chapter;
 
   const [story, setStory] = useState<StoryProgress>(() => {
@@ -59,6 +62,8 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
   });
   // Playing a finished chapter again starts at the beginning and saves nothing.
   const [replay] = useState(story.completed);
+  // ...and shows the student's answers. A prompt they never saw is left out: it couldn't be saved.
+  const [scenes] = useState(() => (replay ? chapter.scenes.filter((s) => s.type !== "prompt" || story.prompts[s.prompt.type]) : chapter.scenes));
   const [index, setIndex] = useState(() => (replay ? 0 : Math.max(0, scenes.findIndex((s) => s.id === story.lastScene))));
   const [bubble, setBubble] = useState(0);
   const [step, setStep] = useState<Step>("talk");
@@ -66,16 +71,23 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
   const [tried, setTried] = useState<string[]>([]);
 
   const scene = scenes[index];
-  const line = scene.bubbles[bubble];
-  const lastBubble = bubble === scene.bubbles.length - 1;
+  const stage = hasStage(scene) ? scene : null;
+  const line = stage?.bubbles[bubble];
+  const lastBubble = !stage || bubble === stage.bubbles.length - 1;
   const choosing = step === "talk" && scene.type === "choice" && lastBubble;
 
-  useVoice(step === "talk" ? line.audio : step === "again" ? picked?.audio : undefined, voices);
+  const speech =
+    step === "again" || step === "won" ? [picked?.audio]
+    : step === "end" ? []
+    : scene.type === "lesson" ? scene.points.map((p) => p.audio)
+    : scene.type === "prompt" ? [scene.prompt.audio]
+    : [line?.audio];
+  useVoice(speech, voices);
 
   /** Remembers progress on this phone at once, then sends it. */
-  function save(choices: StoryProgress["choices"], next: number) {
+  function save(next: number, added: Partial<Pick<StoryProgress, "choices" | "prompts">> = {}) {
     if (replay) return;
-    const update = { choices, lastScene: scenes[Math.min(next, scenes.length - 1)].id, completed: next >= scenes.length };
+    const update = { choices: story.choices, prompts: story.prompts, ...added, lastScene: scenes[Math.min(next, scenes.length - 1)].id, completed: next >= scenes.length };
     setStory(mergeStory(chapter, story, update));
     outbox.put(studentId, n, update);
   }
@@ -98,26 +110,34 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
 
   function next() {
     if (!lastBubble) return setBubble(bubble + 1);
-    save(story.choices, index + 1);
+    save(index + 1);
+    open(index + 1);
+  }
+
+  function answer(given: Answer) {
+    if (scene.type !== "prompt") return;
+    save(index + 1, { prompts: { ...story.prompts, [scene.prompt.type]: given } });
     open(index + 1);
   }
 
   function choose(option: Option) {
     if (scene.type !== "choice") return;
     const { no } = scene.choice;
-    save({ ...story.choices, [no]: addPick(story.choices[no], option.id) }, option.best ? index + 1 : index);
+    save(option.best ? index + 1 : index, { choices: { ...story.choices, [no]: addPick(story.choices[no], option.id) } });
     setPicked(option);
     if (!option.best) setTried([...tried, option.id]);
     setStep(option.best ? "won" : "again");
   }
 
-  // After the celebration the story moves on by itself. It is saved already.
+  // After the celebration the story moves on by itself, unless there is something to read.
+  // It is saved already.
+  const movesOn = step === "won" && !picked?.outcome;
   useEffect(() => {
-    if (step !== "won") return;
+    if (!movesOn) return;
     const timer = setTimeout(() => open(index + 1), CELEBRATE_MS);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open() only sets state
-  }, [step, index]);
+  }, [movesOn, index]);
 
   // When the button that was tapped is gone, keep keyboard and screen reader users in the story.
   const panel = useRef<HTMLDivElement>(null);
@@ -140,7 +160,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
     );
   }
 
-  const speaker = scene.characters.findIndex((c) => c.id === line.speaker);
+  const speaker = stage && line?.speaker ? stage.characters.findIndex((c) => c.id === line.speaker) : -1;
   return (
     <div className="flex flex-col gap-4 max-sm:gap-3">
       <div className="flex items-end gap-4">
@@ -151,17 +171,30 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
       </div>
       {replay && <p className="text-sm text-text-muted">{t("replay")}</p>}
 
-      <Stage scene={scene} bubble={bubble} celebrate={step === "won"} />
+      {stage && <Stage scene={stage} bubble={bubble} texts={texts} celebrate={step === "won"} />}
 
       <div ref={panel} tabIndex={-1} aria-live="polite" className="focus:outline-none">
-        {step === "talk" && (
+        {scene.type === "lesson" && <LessonCard scene={scene} texts={texts} />}
+        {scene.type === "prompt" && (
+          <PromptCard key={scene.id} prompt={scene.prompt} texts={texts} saved={replay ? story.prompts[scene.prompt.type] : undefined} onDone={answer} />
+        )}
+        {step === "talk" && stage && line && (
           // A new key for each line, so it slides in.
           <div
             key={`${scene.id} ${bubble}`}
-            className="relative min-h-28 rounded-card bg-text px-4 py-3 text-ink transition-[opacity,transform] duration-200 ease-out starting:translate-y-2 starting:opacity-0"
+            className={cn(
+              "relative rounded-card px-4 py-3 transition-[opacity,transform] duration-200 ease-out starting:translate-y-2 starting:opacity-0",
+              // The storyteller's lines look different from what a character says.
+              line.speaker ? "bg-text text-ink" : "border border-teal/40 bg-surface",
+              !choosing && "min-h-28",
+            )}
           >
-            <span aria-hidden="true" className="absolute -top-2 size-5 -translate-x-1/2 rotate-45 bg-text" style={{ left: `${placeOf(scene.characters, speaker)}%` }} />
-            <p className="relative text-sm font-bold text-ink/70">{names[line.speaker]}</p>
+            {line.speaker && (
+              <>
+                <span aria-hidden="true" className="absolute -top-2 size-5 -translate-x-1/2 rotate-45 bg-text" style={{ left: `${placeOf(stage.characters, speaker)}%` }} />
+                <p className="relative text-sm font-bold text-ink/70">{names[line.speaker]}</p>
+              </>
+            )}
             <p className="relative text-lg font-semibold">{texts[line.text]}</p>
           </div>
         )}
@@ -178,18 +211,18 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
           <div className="flex min-h-28 flex-col items-center justify-center rounded-card border border-success/40 bg-success-tint px-4 py-3 text-center">
             <p className="text-xl font-bold text-success">{t("wellDone")}</p>
             {!replay && <p className="text-3xl font-bold text-amber">{t("plusPoints", { points: POINTS_PER_CHOICE })}</p>}
+            {picked?.outcome && <p className="mt-1 text-lg">{texts[picked.outcome]}</p>}
           </div>
         )}
       </div>
 
       {choosing && scene.type === "choice" && (
-        <div role="group" aria-labelledby="choose" className="flex flex-col gap-3">
-          <h2 id="choose" className="font-semibold text-teal">{t("chooseTitle")}</h2>
-          {scene.choice.options.map((option) => {
+        <div role="group" aria-label={t("chooseTitle")} className="flex flex-col gap-3">
+          {mixOptions(scene, studentId, n).map((option) => {
             const used = tried.includes(option.id);
             return (
-              <Button key={option.id} size="lg" disabled={used} onClick={(e) => tap(e, () => choose(option))} className="w-full justify-between bg-surface-2 py-3 text-left">
-                {texts[option.text]}
+              <Button key={option.id} size="lg" disabled={used} onClick={(e) => tap(e, () => choose(option))} className="w-full bg-surface-2 py-2">
+                <span className="flex-1 text-left text-base sm:text-lg">{texts[option.text]}</span>
                 {used && <span className="text-sm">{t("tried")}</span>}
               </Button>
             );
@@ -201,8 +234,8 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
           {t("tryAgain")}
         </Button>
       )}
-      {step === "talk" && !choosing && (
-        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, next)}>
+      {((step === "talk" && !choosing && scene.type !== "prompt") || (step === "won" && !movesOn)) && (
+        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, step === "won" ? () => open(index + 1) : next)}>
           {t("next")}
           <ArrowRight className="size-5" aria-hidden="true" />
         </Button>
@@ -211,14 +244,25 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
   );
 }
 
-/** Plays a line's voice, if there is one. A missing file or a phone that refuses sound is fine. */
-function useVoice(name: string | undefined, voices: string[]) {
+/** Plays the voices there are, one after the other. A missing file or a phone that refuses sound is fine. */
+function useVoice(names: (string | undefined)[], voices: string[]) {
   const locale = useLocale();
-  const file = name && voices.includes(name) ? `/audio/${locale}/${name}.mp3` : null;
+  const files = names.filter((name) => name && voices.includes(name)).map((name) => `/audio/${locale}/${name}.mp3`).join(" ");
   useEffect(() => {
-    if (!file) return;
-    const audio = new Audio(file);
-    audio.play().catch(() => undefined);
-    return () => audio.pause();
-  }, [file]);
+    if (!files) return;
+    const queue = files.split(" ");
+    const audio = new Audio();
+    const next = () => {
+      const file = queue.shift();
+      if (!file) return;
+      audio.src = file;
+      audio.play().catch(() => undefined);
+    };
+    audio.addEventListener("ended", next);
+    next();
+    return () => {
+      audio.removeEventListener("ended", next);
+      audio.pause();
+    };
+  }, [files]);
 }

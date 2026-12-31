@@ -7,6 +7,9 @@ design/references/
 .secrets/
 amplify.local.json
 
+# Planning notes (never commit)
+/docs/
+
 # PDFs (never commit)
 *.pdf
 

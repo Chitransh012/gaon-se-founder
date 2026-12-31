@@ -8,7 +8,7 @@ import voices from "@/content/audio.json";
 import { requireOpenRoom } from "@/lib/backend/student";
 import { chapterKeyFromParam } from "@/lib/chapters";
 import { loadChapter } from "@/lib/story/chapter-files";
-import { textKeys } from "@/lib/story/format";
+import { hasStage, textKeys } from "@/lib/story/format";
 import { openChapter } from "@/lib/story/progress";
 import { listProgress, loadStory } from "@/lib/story/store";
 
@@ -53,7 +53,7 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
 
   // The keys come from the chapter file; npm test checks that they all exist in both languages.
   const text = (await getTranslations()) as unknown as (key: string) => string;
-  const cast = [...new Set(chapter.scenes.flatMap((s) => s.characters.map((c) => c.id)))];
+  const cast = [...new Set(chapter.scenes.filter(hasStage).flatMap((s) => s.characters.map((c) => c.id)))];
   return (
     <>
       {heading}

@@ -2,50 +2,402 @@
   "chapter": 1,
   "scenes": [
     {
-      "id": "home",
+      "id": "problem",
       "type": "story",
       "background": "village-home",
       "characters": [
-        { "id": "jay", "pose": "idle", "enter": "left" },
-        { "id": "papa", "pose": "idle", "enter": "right" }
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        },
+        {
+          "id": "didi",
+          "pose": "idle"
+        }
       ],
       "bubbles": [
-        { "speaker": "papa", "text": "story.ch1.home.papa1", "audio": "ch1-home-papa1" },
-        { "speaker": "jay", "text": "story.ch1.home.jay1", "audio": "ch1-home-jay1", "pose": "happy" }
+        {
+          "speaker": "didi",
+          "text": "story.ch1.problem.didi1",
+          "audio": "ch1-problem-didi1"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch1.problem.jay1",
+          "audio": "ch1-problem-jay1"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch1.problem.jay2",
+          "audio": "ch1-problem-jay2"
+        }
       ]
     },
     {
-      "id": "market",
+      "id": "what-to-do",
       "type": "choice",
-      "background": "market",
+      "background": "village-home",
       "characters": [
-        { "id": "jay", "pose": "idle", "enter": "left" },
-        { "id": "ramesh-uncle", "pose": "idle" }
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "didi",
+          "pose": "idle"
+        }
       ],
       "bubbles": [
-        { "speaker": "ramesh-uncle", "text": "story.ch1.market.ramesh1", "audio": "ch1-market-ramesh1" }
+        {
+          "text": "story.ch1.what-to-do.question",
+          "audio": "ch1-what-to-do-question"
+        }
       ],
       "choice": {
         "no": 1,
         "options": [
-          { "id": "big-shop", "text": "story.ch1.market.bigShop", "outcome": "story.ch1.market.bigShopOutcome", "audio": "ch1-market-big-shop" },
-          { "id": "ask-people", "text": "story.ch1.market.askPeople", "best": true },
-          { "id": "wait", "text": "story.ch1.market.wait", "outcome": "story.ch1.market.waitOutcome", "audio": "ch1-market-wait" }
+          {
+            "id": "forget",
+            "text": "story.ch1.what-to-do.forget",
+            "outcome": "story.ch1.what-to-do.forgetOutcome",
+            "audio": "ch1-what-to-do-forgetoutcome"
+          },
+          {
+            "id": "ask-people",
+            "text": "story.ch1.what-to-do.ask",
+            "best": true,
+            "outcome": "story.ch1.what-to-do.askOutcome",
+            "audio": "ch1-what-to-do-askoutcome"
+          },
+          {
+            "id": "big-loan",
+            "text": "story.ch1.what-to-do.loan",
+            "outcome": "story.ch1.what-to-do.loanOutcome",
+            "audio": "ch1-what-to-do-loanoutcome"
+          }
         ]
       }
     },
     {
-      "id": "roof",
+      "id": "talk-ramesh",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        },
+        {
+          "id": "ramesh-uncle",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "ramesh-uncle",
+          "text": "story.ch1.talk-ramesh.ramesh1",
+          "audio": "ch1-talk-ramesh-ramesh1"
+        }
+      ],
+      "notebook": {
+        "type": "ticks",
+        "done": 1,
+        "total": 3
+      }
+    },
+    {
+      "id": "talk-salma",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "salma-aunty",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "salma-aunty",
+          "text": "story.ch1.talk-salma.salma1",
+          "audio": "ch1-talk-salma-salma1"
+        }
+      ],
+      "notebook": {
+        "type": "ticks",
+        "done": 2,
+        "total": 3
+      }
+    },
+    {
+      "id": "talk-arjun",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "arjun",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "arjun",
+          "text": "story.ch1.talk-arjun.arjun1",
+          "audio": "ch1-talk-arjun-arjun1"
+        }
+      ],
+      "notebook": {
+        "type": "ticks",
+        "done": 3,
+        "total": 3
+      }
+    },
+    {
+      "id": "what-to-ask",
+      "type": "choice",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "ramesh-uncle",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch1.what-to-ask.question",
+          "audio": "ch1-what-to-ask-question"
+        }
+      ],
+      "choice": {
+        "no": 2,
+        "options": [
+          {
+            "id": "will-you-pay",
+            "text": "story.ch1.what-to-ask.pay",
+            "outcome": "story.ch1.what-to-ask.maybeOutcome",
+            "audio": "ch1-what-to-ask-maybeoutcome"
+          },
+          {
+            "id": "what-do-you-do",
+            "text": "story.ch1.what-to-ask.life",
+            "best": true,
+            "outcome": "story.ch1.what-to-ask.lifeOutcome",
+            "audio": "ch1-what-to-ask-lifeoutcome"
+          },
+          {
+            "id": "like-my-idea",
+            "text": "story.ch1.what-to-ask.like",
+            "outcome": "story.ch1.what-to-ask.maybeOutcome",
+            "audio": "ch1-what-to-ask-maybeoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "discovery",
+      "type": "story",
+      "background": "village-home",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch1.discovery.found1",
+          "audio": "ch1-discovery-found1"
+        },
+        {
+          "text": "story.ch1.discovery.found2",
+          "audio": "ch1-discovery-found2"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch1.discovery.jay1",
+          "audio": "ch1-discovery-jay1",
+          "pose": "happy"
+        }
+      ],
+      "notebook": {
+        "type": "counter",
+        "to": 8,
+        "of": 10,
+        "label": "story.ch1.discovery.counter"
+      }
+    },
+    {
+      "id": "real-problem",
+      "type": "choice",
+      "background": "village-home",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "didi",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch1.real-problem.question",
+          "audio": "ch1-real-problem-question"
+        }
+      ],
+      "choice": {
+        "no": 3,
+        "options": [
+          {
+            "id": "bad-phones",
+            "text": "story.ch1.real-problem.quality",
+            "outcome": "story.ch1.real-problem.lookOutcome",
+            "audio": "ch1-real-problem-lookoutcome"
+          },
+          {
+            "id": "time-and-money",
+            "text": "story.ch1.real-problem.time",
+            "best": true,
+            "outcome": "story.ch1.real-problem.timeOutcome",
+            "audio": "ch1-real-problem-timeoutcome"
+          },
+          {
+            "id": "careless",
+            "text": "story.ch1.real-problem.careless",
+            "outcome": "story.ch1.real-problem.lookOutcome",
+            "audio": "ch1-real-problem-lookoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rooftop",
       "type": "story",
       "background": "rooftop",
       "characters": [
-        { "id": "jay", "pose": "idle" },
-        { "id": "didi", "pose": "idle", "enter": "right" }
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        }
       ],
       "bubbles": [
-        { "speaker": "didi", "text": "story.ch1.roof.didi1", "audio": "ch1-roof-didi1" },
-        { "speaker": "jay", "text": "story.ch1.roof.jay1", "audio": "ch1-roof-jay1", "pose": "happy" }
+        {
+          "speaker": "jay",
+          "text": "story.ch1.rooftop.jay1",
+          "audio": "ch1-rooftop-jay1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch1.rooftop.teaser",
+          "audio": "ch1-rooftop-teaser"
+        }
       ]
+    },
+    {
+      "id": "lesson",
+      "type": "lesson",
+      "points": [
+        {
+          "text": "story.ch1.lesson.point1",
+          "audio": "ch1-lesson-point1"
+        },
+        {
+          "text": "story.ch1.lesson.point2",
+          "audio": "ch1-lesson-point2"
+        },
+        {
+          "text": "story.ch1.lesson.point3",
+          "audio": "ch1-lesson-point3"
+        }
+      ]
+    },
+    {
+      "id": "what-would-you",
+      "type": "prompt",
+      "prompt": {
+        "type": "what_would_you",
+        "title": "story.common.whatWouldYou",
+        "question": "story.ch1.what-would-you.question",
+        "audio": "ch1-what-would-you",
+        "options": [
+          {
+            "id": "school",
+            "text": "story.ch1.what-would-you.school"
+          },
+          {
+            "id": "family",
+            "text": "story.ch1.what-would-you.family"
+          },
+          {
+            "id": "repair-shop",
+            "text": "story.ch1.what-would-you.shop"
+          },
+          {
+            "id": "whatsapp",
+            "text": "story.ch1.what-would-you.whatsapp"
+          },
+          {
+            "id": "own-idea",
+            "text": "story.common.ownIdea",
+            "ask": "story.common.askOwnIdea",
+            "write": true
+          }
+        ],
+        "ask": "story.common.askMore"
+      }
+    },
+    {
+      "id": "your-problem",
+      "type": "prompt",
+      "prompt": {
+        "type": "founder_plan",
+        "title": "story.ch1.your-problem.title",
+        "question": "story.ch1.your-problem.question",
+        "audio": "ch1-your-problem",
+        "options": [
+          {
+            "id": "water",
+            "text": "story.ch1.your-problem.water"
+          },
+          {
+            "id": "transport",
+            "text": "story.ch1.your-problem.transport"
+          },
+          {
+            "id": "phone",
+            "text": "story.ch1.your-problem.phone"
+          },
+          {
+            "id": "money",
+            "text": "story.ch1.your-problem.money"
+          },
+          {
+            "id": "other",
+            "text": "story.ch1.your-problem.other",
+            "ask": "story.ch1.your-problem.askOther"
+          }
+        ],
+        "ask": "story.ch1.your-problem.ask",
+        "write": true
+      }
     }
   ]
 }

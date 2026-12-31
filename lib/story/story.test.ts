@@ -5,6 +5,7 @@ import hi from "@/messages/hi.json";
 import voices from "@/content/audio.json";
 import { loadChapter } from "./chapter-files";
 import { chapterProblems, wordCount, type Chapter } from "./format";
+import { mixOptions } from "./mix";
 import { createOutbox, type SendResult } from "./outbox";
 import { addPick, mergeStory, NEW_STORY, openChapter, parseSave, type StorySave } from "./progress";
 
@@ -52,13 +53,43 @@ describe("chapter files", () => {
   });
 });
 
+describe("option order", () => {
+  const students = Array.from({ length: 300 }, (_, i) => `student-${i}`);
+  const all = files.map((f) => JSON.parse(readFileSync(`content/chapters/${f}`, "utf8")) as Chapter);
+  const choicesOf = (c: Chapter) => c.scenes.filter((s) => s.type === "choice");
+  const bestAt = (options: { best?: boolean }[]) => options.findIndex((o) => o.best);
+
+  it("keeps every option, and stays the same for the same student", () => {
+    for (const c of all) for (const s of choicesOf(c)) for (const student of students.slice(0, 20)) {
+      const mixed = mixOptions(s, student, c.chapter);
+      expect(mixed.map((o) => o.id).sort()).toEqual(s.choice.options.map((o) => o.id).sort());
+      expect(mixOptions(s, student, c.chapter)).toEqual(mixed);
+    }
+  });
+
+  it("in every chapter, the best option moves from choice to choice", () => {
+    for (const c of all) for (const student of students) {
+      const places = choicesOf(c).slice(0, 3).map((s) => bestAt(mixOptions(s, student, c.chapter)));
+      expect(new Set(places).size, `${student}, chapter ${c.chapter}`).toBe(places.length);
+    }
+  });
+
+  it("classmates see it in different places, about equally often", () => {
+    for (const c of all) for (const s of choicesOf(c)) {
+      const counts = s.choice.options.map((_, i) => students.filter((student) => bestAt(mixOptions(s, student, c.chapter)) === i).length);
+      const fair = students.length / counts.length;
+      for (const n of counts) expect(Math.abs(n - fair)).toBeLessThan(fair * 0.35);
+    }
+  });
+});
+
 const option = (id: string, best = false) => ({ id, text: id, best, outcome: id });
 const scene = (id: string, no?: number) => ({
   id, background: "mela" as const, characters: [], bubbles: [],
   ...(no ? { type: "choice" as const, choice: { no, options: [option("bad"), option("worse"), option("good", true)] } } : { type: "story" as const }),
 });
 const chapter = { chapter: 1, scenes: [scene("s1"), scene("c1", 1), scene("s2"), scene("c2", 2), scene("s3")] } as Chapter;
-const save = (lastScene: string | null, choices: StorySave["choices"] = {}, completed = false): StorySave => ({ lastScene, choices, completed });
+const save = (lastScene: string | null, choices: StorySave["choices"] = {}, completed = false, prompts: StorySave["prompts"] = {}): StorySave => ({ lastScene, choices, completed, prompts });
 const good = { first: "good", final: "good", tries: 1 };
 
 describe("progress rules", () => {
@@ -68,7 +99,7 @@ describe("progress rules", () => {
 
   it("10 points for each solved choice, once, however often the save arrives", () => {
     const one = mergeStory(chapter, NEW_STORY, save("s2", { 1: good }));
-    expect(one).toEqual({ lastScene: "s2", completed: false, choices: { 1: good }, points: 10 });
+    expect(one).toEqual({ lastScene: "s2", completed: false, choices: { 1: good }, prompts: {}, points: 10 });
     expect(mergeStory(chapter, one, save("s2", { 1: good }))).toEqual(one);
     expect(mergeStory(chapter, one, save("s3", { 1: good, 2: { first: "bad", final: "good", tries: 2 } })).points).toBe(20);
   });
@@ -98,6 +129,28 @@ describe("progress rules", () => {
     expect(parseSave(save("s1", { 1: good }))).toEqual(save("s1", { 1: good }));
     for (const bad of [null, "x", {}, save("s1", [] as never), save("x".repeat(41)), save("s1", { x: good }), save("s1", { 1: { ...good, tries: 0 } }), save("s1", { 1: { ...good, tries: 1.5 } }), save("s1", { 1: null as never })])
       expect(parseSave(bad)).toBeNull();
+  });
+
+  it("a prompt must be answered, with words where they are needed; the first answer stays", () => {
+    const prompt = (type: string, write: boolean) => ({ id: type, type: "prompt", prompt: { type, title: "t", question: "q", ask: "a", write, options: [{ id: "a", text: "a" }, { id: "own", text: "own", write: true }] } });
+    const story = { chapter: 1, scenes: [scene("s1"), prompt("what_would_you", false), prompt("founder_plan", true)] } as unknown as Chapter;
+    const say = (option: string, text = "") => ({ option, text, language: "hi" as const });
+    const at = (p: StorySave["prompts"]) => mergeStory(story, NEW_STORY, save("founder_plan", {}, true, p));
+    expect(at({})).toMatchObject({ lastScene: "what_would_you", completed: false });
+    expect(at({ what_would_you: say("own") }).prompts).toEqual({});
+    expect(at({ what_would_you: say("nope", "x") }).prompts).toEqual({});
+    expect(at({ what_would_you: say("a"), founder_plan: say("a") })).toMatchObject({ lastScene: "founder_plan", completed: false });
+    const first = at({ what_would_you: say("a") });
+    expect(mergeStory(story, first, save(null, {}, false, { what_would_you: say("own", "later") })).prompts).toEqual(first.prompts);
+    expect(at({ what_would_you: say("own", "दुकान"), founder_plan: say("a", "sabko") })).toMatchObject({ completed: true, points: 0 });
+  });
+
+  it("typed text is tidied: any script, no control characters or broken emoji, 300 letters at most", () => {
+    const parsed = (text: unknown) => parseSave({ ...save("s1"), prompts: { founder_plan: { option: "a", text, language: "hi" } } })?.prompts.founder_plan?.text;
+    expect(parsed("  पानी\nki\u0000 dikkat 🙂\ud83d ")).toBe("पानी ki dikkat 🙂");
+    expect(parsed("🙂".repeat(400))).toBe("🙂".repeat(300));
+    expect(parsed(5)).toBeUndefined();
+    expect(parseSave({ lastScene: null, completed: false, choices: {} })).toEqual(save(null)); // from before prompts existed
   });
 
   it("chapters open one by one", () => {

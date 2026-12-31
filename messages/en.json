@@ -63,11 +63,11 @@
     "teacherSections": "Class sections"
   },
   "chapters": {
-    "c1": "The Broken Phone",
-    "c2": "Finding Customers",
-    "c3": "Cost & Profit",
-    "c4": "The Backup Plan",
-    "c5": "The Big Dream"
+    "c1": "The Broken Screen",
+    "c2": "First Customer",
+    "c3": "Money Math",
+    "c4": "Everything Goes Wrong",
+    "c5": "Flight to the City"
   },
   "home": {
     "eyebrow": "For classes 6–10",
@@ -343,7 +343,13 @@
     "offline": "No internet right now. Your progress is safe on this phone. We'll send it when the internet is back.",
     "pausedSave": "Your teacher has paused this room. Your progress is safe on this phone. We'll send it when the room opens again.",
     "refused": "We couldn't save your progress yet. It is safe on this phone. Join your class again to send it.",
-    "joinAgain": "Join again"
+    "joinAgain": "Join again",
+    "lessonTitle": "What real founders do",
+    "tapAnswer": "Tap one answer.",
+    "pickFirst": "Tap the answer you like first.",
+    "writeLine": "Write one line in your own words.",
+    "writeHelp": "Hindi, English or Hinglish. No phone numbers or addresses.",
+    "noWrong": "No answer is wrong."
   },
   "story": {
     "cast": {
@@ -356,22 +362,84 @@
       "vikram-bhaiya": "Vikram Bhaiya",
       "neha-di": "Neha Di"
     },
+    "common": {
+      "whatWouldYou": "What would you have done?",
+      "ownIdea": "My own idea",
+      "askOwnIdea": "Write your idea",
+      "askMore": "Want to say more? (you can skip this)"
+    },
     "ch1": {
-      "home": {
-        "papa1": "Jay, my phone has stopped working. The repair shop is very far away.",
-        "jay1": "Don't worry, Papa. Maybe I can find an answer right here!"
+      "problem": {
+        "didi1": "My screen broke again! How will I fill my college form?",
+        "jay1": "The repair shop is in the city, 20 km away.",
+        "jay2": "The bus goes once a day."
       },
-      "market": {
-        "ramesh1": "Many phones break here, but nobody repairs them. What will you do first?",
-        "bigShop": "Open a big shop today",
-        "bigShopOutcome": "A big shop costs a lot of money. First find out what people really need.",
-        "askPeople": "Ask people about their phone problems",
-        "wait": "Wait for someone else to do it",
-        "waitOutcome": "If everyone waits, nothing changes. You can take one small step yourself."
+      "what-to-do": {
+        "question": "What should Jay do?",
+        "forget": "Forget it, it's Didi's problem.",
+        "forgetOutcome": "A week later, Didi's friend's phone breaks too.",
+        "ask": "Ask people if it happens to them too.",
+        "askOutcome": "Jay takes his notebook and heads to the market.",
+        "loan": "Borrow Rs 20,000 and open a big shop now.",
+        "loanOutcome": "Papa asks: “How do you know anyone will come?”"
       },
-      "roof": {
-        "didi1": "You listened to people before spending money. Founders think like that!",
-        "jay1": "Tomorrow I will talk to ten more people."
+      "talk-ramesh": {
+        "ramesh1": "Broke 2 months ago. Who has time to go to the city?"
+      },
+      "talk-salma": {
+        "salma1": "I closed my shop a whole day to get it fixed."
+      },
+      "talk-arjun": {
+        "arjun1": "My charging port is broken. I charge at my cousin's house."
+      },
+      "what-to-ask": {
+        "question": "What should Jay ask people?",
+        "pay": "Will you pay me to fix your phone?",
+        "life": "What do you do now when your phone breaks, and what does it cost you?",
+        "lifeOutcome": "Now people tell their real stories!",
+        "like": "Do you like my idea?",
+        "maybeOutcome": "They shrug: “Maybe.” People say yes to be polite. Ask about their life, not your idea."
+      },
+      "discovery": {
+        "found1": "8 out of 10 people had a phone problem this year.",
+        "found2": "Each lost a full day and Rs 300 bus fare.",
+        "jay1": "This isn't just Didi's problem. It's everyone's!",
+        "counter": "had a phone problem"
+      },
+      "real-problem": {
+        "question": "What is the real problem?",
+        "quality": "Phones are bad quality.",
+        "time": "People lose a full day and money to get phones fixed.",
+        "timeOutcome": "Distance, time and money. Jay can solve that.",
+        "careless": "People are careless.",
+        "lookOutcome": "Can Jay fix that? Look at what people kept saying."
+      },
+      "rooftop": {
+        "jay1": "Maybe I can fix this, right here in our town.",
+        "teaser": "But Jay has only Rs 500. How will he start?"
+      },
+      "lesson": {
+        "point1": "Big businesses start from small problems you see every day.",
+        "point2": "Ask people about their problems, not about your idea.",
+        "point3": "If many people face the same problem, it is worth solving."
+      },
+      "what-would-you": {
+        "question": "Jay asked people in the market. What would you have done differently to check if the problem is real?",
+        "school": "Ask at school",
+        "family": "Ask my family",
+        "shop": "Watch people at the repair shop",
+        "whatsapp": "Ask on WhatsApp"
+      },
+      "your-problem": {
+        "title": "Your own problem",
+        "question": "Think of your own village or basti. What problem do people complain about?",
+        "water": "Water",
+        "transport": "Transport",
+        "phone": "Phone and internet",
+        "money": "Money and jobs",
+        "other": "Something else",
+        "ask": "Who faces it most?",
+        "askOther": "What is the problem, and who faces it most?"
       }
     }
   }
