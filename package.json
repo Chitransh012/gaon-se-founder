@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check:rls": "node scripts/check-rls.mjs",
     "check:students": "vitest run --mode preview lib/students",
-    "check:rooms": "vitest run --mode preview lib/backend/rooms"
+    "check:rooms": "vitest run --mode preview lib/backend/rooms",
+    "check:story": "vitest run --mode preview lib/story"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

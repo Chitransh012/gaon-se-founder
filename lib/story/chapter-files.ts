@@ -1,0 +1,14 @@
+// Finds a chapter's story. After adding content/chapters/ch2.json, add its line here
+// (npm test fails if a file is missing from this list).
+import type { Chapter } from "./format";
+
+const FILES: Record<number, () => Promise<{ default: unknown }>> = {
+  1: () => import("@/content/chapters/ch1.json"),
+};
+
+export const hasStory = (n: number) => n in FILES;
+
+export async function loadChapter(n: number): Promise<Chapter | null> {
+  // JSON imports are typed loosely ("type": string); chapterProblems() checks the real shape in npm test.
+  return hasStory(n) ? ((await FILES[n]()).default as Chapter) : null;
+}

@@ -1,0 +1,51 @@
+{
+  "chapter": 1,
+  "scenes": [
+    {
+      "id": "home",
+      "type": "story",
+      "background": "village-home",
+      "characters": [
+        { "id": "jay", "pose": "idle", "enter": "left" },
+        { "id": "papa", "pose": "idle", "enter": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "papa", "text": "story.ch1.home.papa1", "audio": "ch1-home-papa1" },
+        { "speaker": "jay", "text": "story.ch1.home.jay1", "audio": "ch1-home-jay1", "pose": "happy" }
+      ]
+    },
+    {
+      "id": "market",
+      "type": "choice",
+      "background": "market",
+      "characters": [
+        { "id": "jay", "pose": "idle", "enter": "left" },
+        { "id": "ramesh-uncle", "pose": "idle" }
+      ],
+      "bubbles": [
+        { "speaker": "ramesh-uncle", "text": "story.ch1.market.ramesh1", "audio": "ch1-market-ramesh1" }
+      ],
+      "choice": {
+        "no": 1,
+        "options": [
+          { "id": "big-shop", "text": "story.ch1.market.bigShop", "outcome": "story.ch1.market.bigShopOutcome", "audio": "ch1-market-big-shop" },
+          { "id": "ask-people", "text": "story.ch1.market.askPeople", "best": true },
+          { "id": "wait", "text": "story.ch1.market.wait", "outcome": "story.ch1.market.waitOutcome", "audio": "ch1-market-wait" }
+        ]
+      }
+    },
+    {
+      "id": "roof",
+      "type": "story",
+      "background": "rooftop",
+      "characters": [
+        { "id": "jay", "pose": "idle" },
+        { "id": "didi", "pose": "idle", "enter": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "didi", "text": "story.ch1.roof.didi1", "audio": "ch1-roof-didi1" },
+        { "speaker": "jay", "text": "story.ch1.roof.jay1", "audio": "ch1-roof-jay1", "pose": "happy" }
+      ]
+    }
+  ]
+}

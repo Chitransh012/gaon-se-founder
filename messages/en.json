@@ -160,17 +160,18 @@
   },
   "map": {
     "title": "Your journey",
-    "start": "Start: before-quiz",
+    "start": "Start here",
     "finish": "Finish: final quiz & certificate",
     "completed": "Completed",
     "earned": "★ +{points} pts",
     "playNow": "Play now",
     "locked": "Unlocks after Chapter {n}",
     "planTitle": "My founder plan",
-    "problem": "Problem",
-    "customer": "Customer",
-    "nextStep": "Next step",
-    "viewNotebook": "View notebook"
+    "viewNotebook": "View notebook",
+    "continue": "Continue",
+    "again": "Play again",
+    "soon": "Coming soon",
+    "planText": "Your plan will grow here as you play the chapters."
   },
   "chapter": {
     "title": "Chapter {n}",
@@ -312,10 +313,7 @@
   "sample": {
     "className": "Class 8-B · Govt School Tonk",
     "teacherName": "Sunita Sharma",
-    "studentName": "Arjun",
-    "planProblem": "Phone repair",
-    "planCustomer": "30+ students",
-    "planNextStep": "Buy tools"
+    "studentName": "Arjun"
   },
   "authErrors": {
     "wrongPassword": "That email and password don't match. Check them and try again.",
@@ -328,5 +326,53 @@
     "rateLimited": "Too many tries. Please wait {seconds} seconds and try again.",
     "offline": "Can't reach the server. Check your internet and try again.",
     "generic": "Something went wrong. Please try again."
+  },
+  "player": {
+    "loading": "Opening the story…",
+    "scene": "Scene {n} of {total}",
+    "next": "Next",
+    "chooseTitle": "What would you do?",
+    "tried": "Tried",
+    "thinkAgain": "Let's think again",
+    "tryAgain": "Try again",
+    "wellDone": "Well done!",
+    "plusPoints": "★ +{points}",
+    "doneTitle": "Chapter {n} complete!",
+    "donePoints": "You earned {points} Founder Points.",
+    "replay": "You're playing this chapter again. Your points are already safe.",
+    "offline": "No internet right now. Your progress is safe on this phone. We'll send it when the internet is back.",
+    "pausedSave": "Your teacher has paused this room. Your progress is safe on this phone. We'll send it when the room opens again.",
+    "refused": "We couldn't save your progress yet. It is safe on this phone. Join your class again to send it.",
+    "joinAgain": "Join again"
+  },
+  "story": {
+    "cast": {
+      "jay": "Jay",
+      "didi": "Didi",
+      "papa": "Papa",
+      "ramesh-uncle": "Ramesh Uncle",
+      "salma-aunty": "Salma Aunty",
+      "arjun": "Arjun",
+      "vikram-bhaiya": "Vikram Bhaiya",
+      "neha-di": "Neha Di"
+    },
+    "ch1": {
+      "home": {
+        "papa1": "Jay, my phone has stopped working. The repair shop is very far away.",
+        "jay1": "Don't worry, Papa. Maybe I can find an answer right here!"
+      },
+      "market": {
+        "ramesh1": "Many phones break here, but nobody repairs them. What will you do first?",
+        "bigShop": "Open a big shop today",
+        "bigShopOutcome": "A big shop costs a lot of money. First find out what people really need.",
+        "askPeople": "Ask people about their phone problems",
+        "wait": "Wait for someone else to do it",
+        "waitOutcome": "If everyone waits, nothing changes. You can take one small step yourself."
+      },
+      "roof": {
+        "didi1": "You listened to people before spending money. Founders think like that!",
+        "jay1": "Tomorrow I will talk to ten more people."
+      }
+    }
   }
 }

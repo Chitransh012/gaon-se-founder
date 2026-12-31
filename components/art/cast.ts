@@ -1,0 +1,42 @@
+// Every character and background, by the id used in content/chapters/*.json. Only the story player
+// and /dev/art import this. The whole set is one small file that the phone keeps, so a scene can
+// always be drawn, even if the internet drops in the middle of a chapter.
+import type { ComponentType } from "react";
+import { CityStreet } from "./backgrounds/city-street";
+import { Incubator } from "./backgrounds/incubator";
+import { Market } from "./backgrounds/market";
+import { Mela } from "./backgrounds/mela";
+import { MobileShop } from "./backgrounds/mobile-shop";
+import { Rooftop } from "./backgrounds/rooftop";
+import { VillageHome } from "./backgrounds/village-home";
+import { Arjun } from "./characters/arjun";
+import { Didi } from "./characters/didi";
+import { Jay } from "./characters/jay";
+import { NehaDi } from "./characters/neha-di";
+import { Papa } from "./characters/papa";
+import { RameshUncle } from "./characters/ramesh-uncle";
+import { SalmaAunty } from "./characters/salma-aunty";
+import { VikramBhaiya } from "./characters/vikram-bhaiya";
+import type { ArtProps, CharacterProps } from "./svg";
+import type { BackgroundId, CharacterId } from "@/lib/story/format";
+
+export const CHARACTER_ART: Record<CharacterId, ComponentType<CharacterProps>> = {
+  jay: Jay,
+  didi: Didi,
+  papa: Papa,
+  "ramesh-uncle": RameshUncle,
+  "salma-aunty": SalmaAunty,
+  arjun: Arjun,
+  "vikram-bhaiya": VikramBhaiya,
+  "neha-di": NehaDi,
+};
+
+export const BACKGROUND_ART: Record<BackgroundId, ComponentType<ArtProps>> = {
+  "village-home": VillageHome,
+  market: Market,
+  rooftop: Rooftop,
+  mela: Mela,
+  "mobile-shop": MobileShop,
+  "city-street": CityStreet,
+  incubator: Incubator,
+};

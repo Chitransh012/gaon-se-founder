@@ -26,6 +26,7 @@
   - 5.1: teacher rooms list and Create room (`npm run check:rooms`)
   - 5.2: room dashboard: real student list, detail panel, Pause/Reopen, Reset PIN, Remove student, Delete room, refresh every 30 s
   - 6.1: story art: 8 characters (idle and happy poses) and 7 backgrounds in `components/art/`, shown on `/dev/art` (hidden in production)
+  - 6.2: story player, saving and resuming progress, real student map (`npm run check:story`)
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -46,12 +47,16 @@
   - `students.last_active_at` changes only through the `student_seen()` database function, called when a student opens a page.
 - **Database errors:** for signed-in users, a duplicate row comes back as `WRITE_CONFLICT`, not `23505`.
 - **Migrations:** files in `migrations/` keep LF line endings (`.gitattributes`), because Amplify checks their checksums. Never edit an applied migration: add a new one.
-- **Story art:** follow "Story art" in `design/DESIGN.md`. Colours come only from `components/art/palette.ts`, and movement only through `components/art/actor.tsx` (Framer Motion, package `motion`). Story pages import only the drawings they need.
+- **Story art:** follow "Story art" in `design/DESIGN.md`. Colours come only from `components/art/palette.ts`, and movement only through `components/art/actor.tsx` (Framer Motion, package `motion`). Only the story player and `/dev/art` import `components/art/cast.ts` (the whole set).
+- **Story chapters:** `content/chapters/ch<n>.json`; the format is described in `lib/story/format.ts`, and `npm test` finds mistakes in a file.
+  - Texts are keys under `story` in both message files. They stay on the server; a chapter page sends only its own.
+  - Voice files (Phase 9): `public/audio/<hi|en>/<name>.mp3`, and list the name in `content/audio.json`. Names not listed are skipped.
+  - Don't rename scene or option ids once students are playing: they are saved in the database.
+  - Progress is written to local storage first, then sent to `/student/save`. The server works out the points (`lib/story/progress.ts`); it never trusts the phone's.
+  - A paused room: the database refuses student writes (restrictive policies using `private.my_room_is_open()`).
 - **Not done yet:**
-  - The story art isn't used on any student page yet.
-  - The student map still shows sample data, and the chapters are placeholders.
+  - `ch1.json` is a 3-scene sample. The real chapters and titles come in Phase 7.
   - On the room dashboard, "Ideas submitted" is always 0 and the student panel has no answers: both need the chapters.
-  - A paused room blocks pages only: the database doesn't yet refuse answers saved in a paused room. Do this with the chapters.
 
 ## AWS profile (project rule — takes precedence over everything below)
 

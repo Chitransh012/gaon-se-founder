@@ -7,14 +7,15 @@ import { getTranslations } from "next-intl/server";
 import { StudentBottomNav } from "@/components/student-bottom-nav";
 import { StudentAvatar } from "@/components/student/pictures";
 import { SwitchStudentButton } from "@/components/student/switch-student-button";
+import { SaveSync } from "@/components/story/save-sync";
 import { AppHeader, LanguageToggle } from "@/components/ui/app-header";
 import { requireStudent } from "@/lib/backend/student";
+import { listProgress } from "@/lib/story/store";
 
 export default async function StudentPlayLayout({ children }: LayoutProps<"/student">) {
   const student = await requireStudent();
   const t = await getTranslations("ui");
-  const { data } = await student.db.from("progress").select("founder_points").eq("student_id", student.id);
-  const points = ((data ?? []) as { founder_points: number }[]).reduce((sum, row) => sum + row.founder_points, 0);
+  const points = (await listProgress(student.db, student.id)).reduce((sum, chapter) => sum + chapter.points, 0);
   return (
     <>
       <AppHeader logoHref="/student/map">
@@ -32,6 +33,7 @@ export default async function StudentPlayLayout({ children }: LayoutProps<"/stud
       {/* Bottom padding so nothing hides behind the fixed bottom nav on phones. */}
       <main id="main" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-6 pb-28 sm:px-6 md:pb-10">
         {children}
+        <SaveSync studentId={student.id} />
       </main>
       <StudentBottomNav />
     </>

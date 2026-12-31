@@ -208,6 +208,37 @@ async function main() {
   await refused("Signed out", "calls student_seen", anon.rpc("student_seen"));
   await refused("Signed out", "saves progress", anon.from("progress").insert({ student_id: stD, chapter: 2 }).select("id"));
 
+  // ===== Paused room: the database refuses the student's writes; reading still works =====
+  await allowed("Teacher A", "pauses her room", A.from("rooms").update({ status: "paused" }).eq("id", roomA).select("id"));
+  const who = "Paused student";
+  const newRows = {
+    progress: { student_id: stS, chapter: 2 },
+    choices: { student_id: stS, chapter: 1, choice_no: 2, first_pick: "a" },
+    prompt_answers: { student_id: stS, chapter: 1, prompt_type: "idea", text: "x", language: "en" },
+    quiz_results: { student_id: stS, phase: "after", answers: [1], score: 1 },
+    founder_plans: { student_id: stS },
+  };
+  // Every student has one plan row at most, so take it away first: the refusal must come from the pause.
+  await svc.from("founder_plans").delete().eq("id", fpS);
+  for (const [table, row] of Object.entries(newRows)) await refused(who, `adds to ${table}`, S.from(table).insert(row).select("id"));
+  const fpS2 = await setup("founder_plans", { student_id: stS, plan: { problem: "phones" } }, "plan S");
+  const changes = {
+    progress: [prS, { founder_points: 80 }],
+    choices: [chS, { final_pick: "a", tries: 2 }],
+    prompt_answers: [anS, { text: "changed" }],
+    quiz_results: [qzS, { score: 3 }],
+    founder_plans: [fpS2, { plan: { problem: "changed" } }],
+  };
+  for (const [table, [id, change]] of Object.entries(changes)) await refused(who, `changes ${table}`, S.from(table).update(change).eq("id", id).select("id"));
+  for (const [table, [id]] of Object.entries(changes)) await sees(who, S, table, [id]);
+  await sees(who, S, "coach_replies", [crS]);
+
+  await allowed("Teacher A", "reopens her room", A.from("rooms").update({ status: "open" }).eq("id", roomA).select("id"));
+  await svc.from("founder_plans").delete().eq("id", fpS2);
+  for (const [table, row] of Object.entries(newRows)) await allowed("Reopened student", `adds to ${table}`, S.from(table).insert(row).select("id"));
+  for (const table of ["progress", "choices", "prompt_answers"]) await allowed("Reopened student", `changes ${table}`, S.from(table).update(changes[table][1]).eq("id", changes[table][0]).select("id"));
+  await allowed("Reopened student", "changes founder_plans", S.from("founder_plans").update({ plan: { problem: "new" } }).eq("student_id", stS).select("id"));
+
   // ===== Nothing above changed A's data behind the scenes =====
   const { data: still } = await svc.from("rooms").select("id, status").eq("id", roomA).single();
   check("Server check", "room A still exists and is open", still?.status === "open");

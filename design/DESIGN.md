@@ -301,6 +301,9 @@ Neha Di. 7 backgrounds: village home, market, rooftop, mela, mobile shop, city s
 - **Backgrounds:** `viewBox` 800 × 450, cropped at the sides on phones, so keep what matters in the
   middle 600 and leave an empty place to stand.
 - **Size:** at most about 2 KB compressed per file. No `id`s inside the art.
+- **Story player** (`components/story/`): picture on top, one light speech bubble below it (at most
+  15 words, its tail points at the speaker), one big button. Only the character who enters or speaks
+  moves. A pick that isn't best gets a gentle violet card and "Try again", never red or a cross.
 - **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
 
 ## 8. Performance budget (cheap Android)

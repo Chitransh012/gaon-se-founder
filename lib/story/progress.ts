@@ -1,0 +1,101 @@
+// The rules for a student's progress in one chapter. Used by the phone (to resume, also from a
+// save that hasn't been sent yet) and by the server (which never trusts the phone's points).
+import type { Chapter, ChoiceScene } from "./format";
+
+export const POINTS_PER_CHOICE = 10;
+const MAX_TRIES = 1000;
+
+export interface Pick {
+  first: string;
+  final: string;
+  tries: number;
+}
+
+/** What the phone sends. The points aren't in it: the server works them out from the choices. */
+export interface StorySave {
+  /** The scene to open next time (saved as last_scene). */
+  lastScene: string | null;
+  completed: boolean;
+  /** By choice number. */
+  choices: Record<string, Pick>;
+}
+export interface StoryProgress extends StorySave {
+  points: number;
+}
+
+export const NEW_STORY: StoryProgress = { lastScene: null, completed: false, choices: {}, points: 0 };
+
+const isBest = (scene: ChoiceScene, id: string) => scene.choice.options.some((o) => o.id === id && o.best);
+
+/** A student's pick, added to their earlier ones for this choice. */
+export const addPick = (before: Pick | undefined, option: string): Pick =>
+  before ? { ...before, final: option, tries: Math.min(before.tries + 1, MAX_TRIES) } : { first: option, final: option, tries: 1 };
+
+/**
+ * Adds a save to what is already stored. It only ever moves forward, so sending the same save
+ * twice, or an old one late, changes nothing:
+ * - the first pick never changes, and a choice solved with a best option stays solved;
+ * - nobody gets past a choice that isn't solved, and each solved choice counts 10 points once;
+ * - a completed chapter is final (playing it again changes nothing).
+ */
+export function mergeStory(chapter: Chapter, stored: StoryProgress, save: StorySave): StoryProgress {
+  if (stored.completed) return stored;
+  const choices = { ...stored.choices };
+  const { scenes } = chapter;
+  let solved = 0;
+  let furthest = scenes.length;
+
+  scenes.forEach((scene, i) => {
+    if (scene.type !== "choice") return;
+    const no = scene.choice.no;
+    const known = (id: string) => scene.choice.options.some((o) => o.id === id);
+    const mine = choices[no];
+    const sent = save.choices[no];
+    if (sent && known(sent.first) && known(sent.final)) {
+      if (!mine) choices[no] = sent;
+      else if (!isBest(scene, mine.final)) {
+        const newer = isBest(scene, sent.final) || sent.tries >= mine.tries;
+        choices[no] = { first: mine.first, final: newer ? sent.final : mine.final, tries: Math.max(mine.tries, sent.tries) };
+      }
+    }
+    if (choices[no] && isBest(scene, choices[no].final)) solved++;
+    else furthest = Math.min(furthest, i);
+  });
+
+  const at = (id: string | null) => scenes.findIndex((s) => s.id === id);
+  const scene = Math.min(Math.max(at(stored.lastScene), at(save.lastScene), 0), furthest, scenes.length - 1);
+  const completed = save.completed && furthest === scenes.length;
+  return {
+    choices,
+    completed,
+    lastScene: scenes[completed ? scenes.length - 1 : scene].id,
+    points: Math.max(stored.points, solved * POINTS_PER_CHOICE),
+  };
+}
+
+/** Checks a save that came over the internet. Null: not one of ours. */
+export function parseSave(input: unknown): StorySave | null {
+  if (typeof input !== "object" || input === null) return null;
+  const { lastScene, completed, choices } = input as Record<string, unknown>;
+  const short = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 40;
+  if (lastScene !== null && !short(lastScene)) return null;
+  if (typeof completed !== "boolean" || typeof choices !== "object" || choices === null || Array.isArray(choices)) return null;
+  const clean: Record<string, Pick> = {};
+  const entries = Object.entries(choices);
+  if (entries.length > 50) return null;
+  for (const [no, pick] of entries) {
+    const { first, final, tries } = (pick ?? {}) as Record<string, unknown>;
+    if (!/^[1-9]\d?$/.test(no) || !short(first) || !short(final)) return null;
+    if (!Number.isInteger(tries) || (tries as number) < 1 || (tries as number) > MAX_TRIES) return null;
+    clean[no] = { first, final, tries: tries as number };
+  }
+  return { lastScene: lastScene as string | null, completed, choices: clean };
+}
+
+/** Chapters open one by one: the first one that isn't completed (6 when all five are). */
+export function openChapter(completed: Iterable<number>): number {
+  const done = new Set(completed);
+  let n = 1;
+  while (done.has(n)) n++;
+  return n;
+}

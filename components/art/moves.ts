@@ -7,7 +7,7 @@ export interface Move {
   pose: Pose;
   /** Where on the stage it starts, so it isn't seen in its place for a moment first. */
   from?: { x: string };
-  /** Across the stage. "-75%" starts outside the left edge. */
+  /** Across the stage. "-100%" starts outside the left edge, "100%" outside the right one. */
   travel?: TargetAndTransition;
   /** The body itself: hop, tilt, squash. */
   body?: TargetAndTransition;
@@ -22,11 +22,21 @@ export const MOVES = {
   // Six little steps: up and down, leaning from foot to foot.
   walkIn: {
     pose: "idle",
-    from: { x: "-75%" },
-    travel: { x: ["-75%", "0%"], transition: { duration: 2.1, ease: "linear" } },
+    from: { x: "-100%" },
+    travel: { x: ["-100%", "0%"], transition: { duration: 2.1, ease: "linear" } },
     body: {
       y: [0, -10, 0, -10, 0, -10, 0, -10, 0, -10, 0, -10, 0],
       rotate: [2, 5, 2, -2, 2, 5, 2, -2, 2, 5, 2, -2, 0],
+      transition: { duration: 2.1, ease: "easeInOut" },
+    },
+  },
+  walkInRight: {
+    pose: "idle",
+    from: { x: "100%" },
+    travel: { x: ["100%", "0%"], transition: { duration: 2.1, ease: "linear" } },
+    body: {
+      y: [0, -10, 0, -10, 0, -10, 0, -10, 0, -10, 0, -10, 0],
+      rotate: [-2, -5, -2, 2, -2, -5, -2, 2, -2, -5, -2, 2, 0],
       transition: { duration: 2.1, ease: "easeInOut" },
     },
   },

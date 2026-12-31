@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Devanagari } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
 
 // Self-hosted by next/font: no request to Google from the student's phone.
@@ -35,6 +35,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale(); // from the cookie (i18n/request.ts)
   const t = await getTranslations("common");
+  // The story texts of all chapters stay on the server; the chapter page sends just its own.
+  const messages = { ...(await getMessages()), story: undefined };
   return (
     <html lang={locale} className={`${inter.variable} ${devanagari.variable} antialiased`}>
       <body className="min-h-dvh bg-bg text-text">
@@ -45,7 +47,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {t("skipToContent")}
         </a>
         {/* Gives client components (e.g. the password field) the same messages. */}
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

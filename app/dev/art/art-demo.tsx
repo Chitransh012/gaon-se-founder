@@ -9,6 +9,7 @@ import { BACKGROUNDS, CHARACTERS } from "./cast";
 
 const buttons: { move: MoveName; label: string }[] = [
   { move: "walkIn", label: "Walk in" },
+  { move: "walkInRight", label: "From right" },
   { move: "bounce", label: "Bounce" },
   { move: "happy", label: "Happy" },
 ];
@@ -38,7 +39,7 @@ export function ArtDemo() {
         <background.Art label={background.name} className="absolute inset-0 size-full" />
         <Actor key={play.n} character={character.Art} move={play.move} label={character.name} className="bottom-[5%] left-[26%] w-[24%] sm:left-[32%] sm:w-[19%]" />
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:flex">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
         {buttons.map(({ move, label }) => (
           <Button key={move} variant={play.move === move ? "teal" : "secondary"} className="px-2 sm:px-5" onClick={() => setPlay({ move, n: play.n + 1 })}>
             {label}
