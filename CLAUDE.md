@@ -20,10 +20,11 @@
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
-  - 3: database + RLS (76 checks pass, `npm run check:rls`)
+  - 3: database + RLS (79 checks pass, `npm run check:rls`)
   - 4.1: teacher sign-in (tested with a real email)
   - 4.2-4.3: student join and sign-in (`npm run check:students`)
   - 5.1: teacher rooms list and Create room (`npm run check:rooms`)
+  - 5.2: room dashboard: real student list, detail panel, Pause/Reopen, Reset PIN, Remove student, Delete room, refresh every 30 s
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -32,7 +33,7 @@
   - The free tier allows about 500 requests a day.
 - **Email:** Amplify's built-in sender, no SES.
 - **service_role:** server code can act as `service_role` and skip RLS.
-  - Only student join, student login and PIN reset may use it, each with full checks.
+  - Only student join, student login, PIN reset, and deleting the hidden login accounts (Remove student, Delete room) may use it, each with full checks. The teacher's buttons first check that she owns the room.
   - Everything else runs as the signed-in user.
   - Only `lib/student-actions.ts` may import `lib/backend/service-role.ts`; a unit test enforces this.
 - **Student accounts:**
@@ -40,13 +41,14 @@
   - After a correct PIN, the server sets a new random password, signs in with it and forgets it. No password is stored.
   - PIN tries are counted in the database before the PIN is checked. Every 5th wrong try locks: 15 min, 1 h, then 24 h.
   - The backend checks only about 3 passwords at once (429 otherwise), so the server waits its turn, up to 40 s.
+  - SQL can't delete a login account, so `deleteStudentLogins` does it first; the student's row and work go with it (cascade).
+  - `students.last_active_at` changes only through the `student_seen()` database function, called when a student opens a page.
 - **Database errors:** for signed-in users, a duplicate row comes back as `WRITE_CONFLICT`, not `23505`.
 - **Migrations:** files in `migrations/` keep LF line endings (`.gitattributes`), because Amplify checks their checksums. Never edit an applied migration: add a new one.
 - **Not done yet:**
-  - The room dashboard (`/teacher/rooms/[id]`) and the student map still show sample data.
-  - The Reset PIN and Pause room buttons do nothing. `resetStudentPin` in `lib/students/accounts.ts` is written and tested.
-  - A paused room blocks pages only: the database doesn't yet refuse answers saved in a paused room.
-- **Next step:** Phase 5.2, the room dashboard with the real student list, Reset PIN and Pause room.
+  - The student map still shows sample data, and the chapters are placeholders.
+  - On the room dashboard, "Ideas submitted" is always 0 and the student panel has no answers: both need the chapters.
+  - A paused room blocks pages only: the database doesn't yet refuse answers saved in a paused room. Do this with the chapters.
 
 ## AWS profile (project rule — takes precedence over everything below)
 

@@ -20,6 +20,7 @@ export function ProgressBar({
       </div>
       <div
         role="progressbar"
+        aria-label={typeof label === "string" ? label : undefined}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={v}

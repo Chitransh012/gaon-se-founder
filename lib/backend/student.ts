@@ -42,11 +42,15 @@ export const getStudent = cache(async () => {
   if (!data.session) return null;
 
   const db = dbAs(data.session.access_token);
-  const [student, room] = await Promise.all([
+  const [student, room, seen] = await Promise.all([
     // No filter needed: row-level security returns only the student's own row.
     db.from("students").select("id, nickname, avatar").maybeSingle(),
     db.rpc("my_room").maybeSingle(),
+    // "Last active" on the teacher's dashboard.
+    db.rpc("student_seen"),
   ]);
+  // Not worth breaking the student's page for.
+  if (seen.error) console.error("could not save last active", seen.error.code, seen.error.message);
   if (student.error || room.error) {
     const e = student.error ?? room.error;
     throw new Error(`Could not load the student: ${e?.code} ${e?.message}`);

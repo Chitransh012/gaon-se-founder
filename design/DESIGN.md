@@ -195,9 +195,14 @@ with `aria-valuenow`.
 ### Tables — `StudentTable`
 - `md` and up: real `<table>`; `surface-2` header row with bilingual column names; rows 64 px;
   numbers right-aligned `tabular-nums`; row actions as secondary buttons.
-- **Phones: the same data as a stacked card list** (one card per student: avatar, name, chapter
-  chips, points, last active, actions). No horizontal scrolling.
-- Footer: "Showing 5 of 28 students" + 48 px pagination buttons.
+- Columns: student (avatar + nickname), chapters 1–5 progress bar, last active, "View" button.
+  Tapping anywhere on a row opens the student's detail panel.
+- **Phones: the same data as a stacked card list** (one card per student). No horizontal scrolling.
+
+### Dialogs — `Dialog`
+- The browser's own `<dialog>` (focus stays inside, Esc closes). `rounded-sheet` box in the middle;
+  with `panel`, a 448 px panel from the right (full screen on phones).
+- Confirmation: says what is lost, Cancel first (it gets the focus), then the `danger` button.
 
 ### Header — `AppHeader`
 - Height 64 px, `surface` with bottom hairline, sticky.

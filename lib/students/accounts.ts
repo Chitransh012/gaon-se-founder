@@ -1,4 +1,4 @@
-// Student join, sign-in and PIN reset. This is the ONLY code that uses service_role (the
+// Student join, sign-in, PIN reset and account deletion. This is the ONLY code that uses service_role (the
 // server's admin power, which skips row-level security), so each function checks everything
 // itself and trusts nothing it is given.
 //
@@ -249,4 +249,30 @@ export async function resetStudentPin(sr: ServiceRole, teacherUserId: string, st
   const revoked = await sr.admin.revokeUserSessions({ userId: data.user_id });
   if (revoked.error) fail("end old sessions", revoked.error);
   return pin;
+}
+
+/**
+ * Deletes the hidden sign-in accounts of one student, or of everyone in a room, before the teacher
+ * removes them. `teacherUserId` must come from the teacher's own session. Only students in rooms
+ * she owns are ever found, so for anyone else this does nothing. Returns how many were deleted.
+ *
+ * The database deletes a student's row and all their work along with their sign-in account.
+ * Accounts go first: if something fails halfway, the students still there stay on her list and she
+ * can simply try again. The other way round, a failure would leave accounts nobody can find.
+ */
+export async function deleteStudentLogins(sr: ServiceRole, teacherUserId: string, which: { studentId: string } | { roomId: string }): Promise<number> {
+  const giveUpAt = Date.now() + BUSY_LIMIT_MS;
+  let deleted = 0;
+  // Looks again after each group: that also catches a student who joins in the meantime.
+  for (;;) {
+    const mine = sr.db.from("students").select("user_id, rooms!inner(teacher_id)").eq("rooms.teacher_id", teacherUserId).not("user_id", "is", null);
+    const { data, error } = await ("studentId" in which ? mine.eq("id", which.studentId) : mine.eq("room_id", which.roomId)).limit(10);
+    if (error) fail("find student accounts", error);
+    const userIds = (data as unknown as { user_id: string }[]).map((s) => s.user_id);
+    if (userIds.length === 0) return deleted;
+    const results = await Promise.all(userIds.map((userId) => waitForTurn(giveUpAt, () => sr.admin.deleteUser({ userId }), adminBusy)));
+    const ok = results.filter((r) => !r.error).length;
+    if (ok === 0) fail("delete student accounts", results[0].error);
+    deleted += ok;
+  }
 }

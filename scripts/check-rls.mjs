@@ -185,6 +185,8 @@ async function main() {
   for (const t of ["rooms", "class_reports", "teacher_profiles"]) await sees("Student", S, t, []);
   await allowed("Student", "updates own progress", S.from("progress").update({ founder_points: 70 }).eq("id", prS).select("id"));
   await allowed("Student", "changes own nickname", S.from("students").update({ nickname: "Arjun K" }).eq("id", stS).select("id"));
+  await refused("Student", "writes their own last-active time", S.from("students").update({ last_active_at: "2020-01-01" }).eq("id", stS).select("id"));
+  await refused("Student", "removes themselves", S.from("students").delete().eq("id", stS).select("id"));
   await refused("Student", "saves progress for another student", S.from("progress").insert({ student_id: stD, chapter: 2 }).select("id"));
   await refused("Student", "edits another student's progress", S.from("progress").update({ founder_points: 0 }).eq("id", prD).select("id"));
   await refused("Student", "changes own before-quiz score", S.from("quiz_results").update({ score: 3 }).eq("id", qzS).select("id"));
@@ -203,6 +205,7 @@ async function main() {
   await refused("Signed out", "reads teacher profiles", anon.from("teacher_profiles").select("id"));
   await refused("Signed out", "reads PIN hashes", anon.from("students").select("id, pin_hash"));
   await refused("Signed out", "creates a room", anon.from("rooms").insert({ name: "Anon", code: roomCode() }).select("id"));
+  await refused("Signed out", "calls student_seen", anon.rpc("student_seen"));
   await refused("Signed out", "saves progress", anon.from("progress").insert({ student_id: stD, chapter: 2 }).select("id"));
 
   // ===== Nothing above changed A's data behind the scenes =====

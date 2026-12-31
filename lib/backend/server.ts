@@ -1,6 +1,6 @@
 // Server-side access to the backend AS THE SIGNED-IN USER. Every database call here
 // carries the user's own JWT, so row-level security decides what they can see and change.
-// (The one exception, for student join and sign-in only, is lib/backend/service-role.ts.)
+// (The one exception, for the hidden student accounts only, is lib/backend/service-role.ts.)
 import "server-only";
 import { createServerAuth } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";

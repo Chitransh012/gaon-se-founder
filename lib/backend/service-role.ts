@@ -1,6 +1,6 @@
 // The server's admin clients (service_role): they SKIP row-level security.
-// Only lib/student-actions.ts may import this file, for student join and sign-in (and the
-// teacher's PIN reset, when its button is built). lib/students/rules.test.ts checks.
+// Only lib/student-actions.ts may import this file, for student join and sign-in, the
+// teacher's PIN reset, and deleting the accounts of students she removes. lib/students/rules.test.ts checks.
 // Everything else runs as the signed-in user (lib/backend/server.ts).
 import "server-only";
 import { createServerAdmin } from "@aws-amplifygen3/auth-js/server";

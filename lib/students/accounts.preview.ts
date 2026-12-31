@@ -1,4 +1,4 @@
-// Student join, sign-in and PIN reset, tested against the PREVIEW backend with the app's real code.
+// Student join, sign-in, PIN reset and account deletion, tested against the PREVIEW backend with the app's real code.
 //
 //   npm run check:students
 //
@@ -10,7 +10,7 @@ import { createServerAdmin, createServerAuth } from "@aws-amplifygen3/auth-js/se
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { checkRoom, joinRoom, resetStudentPin, signInStudent, type ServiceRole, type StudentSessionToken } from "./accounts";
+import { checkRoom, deleteStudentLogins, joinRoom, resetStudentPin, signInStudent, type ServiceRole, type StudentSessionToken } from "./accounts";
 
 process.env.AWS_PROFILE = "gsf";
 process.env.AWS_REGION = "ap-south-1";
@@ -235,6 +235,43 @@ describe.concurrent("teacher's PIN reset", () => {
   });
 });
 
+describe.concurrent("deleting the hidden sign-in accounts", () => {
+  const loginExists = async (userId: string) => Boolean((await sr.admin.getUser({ id: userId })).data?.user);
+
+  it("Remove student: only the room's own teacher; the account, session, row and work all go", async () => {
+    const room = await newRoom();
+    const neha = await join(room.code, "Neha");
+    const arjun = await join(room.code, "Arjun");
+    const [nehaUser, arjunUser] = [neha.session.user.id, arjun.session.user.id];
+    const studentId = (await studentsIn(room.id)).find((s) => s.nickname === "Neha")!.id;
+    await neha.db.from("progress").insert({ student_id: studentId, chapter: 1 });
+
+    expect(await deleteStudentLogins(sr, teachers[1].id, { studentId }), "another teacher").toBe(0);
+    expect(await deleteStudentLogins(sr, nehaUser, { studentId }), "the student").toBe(0);
+    expect(await loginExists(nehaUser)).toBe(true);
+
+    expect(await deleteStudentLogins(sr, teachers[0].id, { studentId })).toBe(1);
+    expect(await loginExists(nehaUser)).toBe(false);
+    expect(await sessionOf(neha.token)).toBeNull();
+    expect((await sr.db.from("progress").select("id").eq("student_id", studentId)).data).toEqual([]);
+    expect((await studentsIn(room.id)).map((s) => s.nickname)).toEqual(["Arjun"]);
+    expect(await loginExists(arjunUser), "classmate").toBe(true);
+  });
+
+  it("Delete room: only that room's accounts, and only for its own teacher", async () => {
+    const [room, next] = [await newRoom(), await newRoom()];
+    const inRoom = [await join(room.code, "Neha"), await join(room.code, "Arjun")].map((s) => s.session.user.id);
+    const elsewhere = (await join(next.code, "Pinky")).session.user.id;
+
+    expect(await deleteStudentLogins(sr, teachers[1].id, { roomId: room.id }), "another teacher").toBe(0);
+    expect(await Promise.all(inRoom.map(loginExists))).toEqual([true, true]);
+
+    expect(await deleteStudentLogins(sr, teachers[0].id, { roomId: room.id })).toBe(2);
+    expect(await Promise.all(inRoom.map(loginExists))).toEqual([false, false]);
+    expect(await loginExists(elsewhere), "her other room").toBe(true);
+  });
+});
+
 describe.concurrent("a student can't become a teacher", () => {
   it("creating a teacher profile fails, even if their email were marked verified", async () => {
     const room = await newRoom();
@@ -279,7 +316,7 @@ describe.concurrent("the server-only parts are closed to everyone else", () => {
 
 // Runs after the others: it keeps the backend's password checks busy on purpose.
 describe("a whole class at once", () => {
-  it("30 students press Join together: all get in", async () => {
+  it("30 students press Join together: all get in; deleting the room removes all 30 accounts", async () => {
     const room = await newRoom();
     const started = Date.now();
     const seconds: number[] = [];
@@ -292,5 +329,10 @@ describe("a whole class at once", () => {
     );
     console.log("seconds each student waited:", seconds.join(" "));
     expect(results).toEqual(Array(30).fill("in"));
+
+    const start = Date.now();
+    expect(await deleteStudentLogins(sr, teachers[0].id, { roomId: room.id })).toBe(30);
+    console.log("seconds to delete 30 accounts:", (Date.now() - start) / 1000);
+    expect(await studentsIn(room.id)).toEqual([]);
   });
 });

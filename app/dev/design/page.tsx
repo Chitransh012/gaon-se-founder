@@ -88,11 +88,12 @@ const textColours = [
   ["amber", "text-amber", "9.3:1"],
 ] as const;
 
+const NOW = "2027-01-04T10:00:00Z";
 const students: StudentRow[] = [
-  { id: "arjun", name: "Arjun", points: 340, lastActive: "2 mins ago", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "progress", progress: 60 }, { state: "locked" }] },
-  { id: "neha", name: "Neha", points: 480, lastActive: "15 mins ago", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }] },
-  { id: "rajesh", name: "Rajesh", points: 190, lastActive: "1 hr ago", chapters: [{ state: "done" }, { state: "done" }, { state: "progress", progress: 30 }, { state: "locked" }, { state: "locked" }] },
-  { id: "pinky", name: "Pinky", points: 410, lastActive: "Active now", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "current" }] },
+  { id: "arjun", nickname: "Arjun", avatar: "dog", completed: 3, lastActiveAt: "2027-01-04T09:55:00Z" },
+  { id: "neha", nickname: "Neha", avatar: "bird", completed: 5, lastActiveAt: "2027-01-04T09:59:30Z" },
+  { id: "rajesh", nickname: "Rajesh", avatar: "turtle", completed: 2, lastActiveAt: "2027-01-04T08:30:00Z" },
+  { id: "pinky", nickname: "Pinky", avatar: null, completed: 0, lastActiveAt: "2027-01-01T10:00:00Z" },
 ];
 
 export default async function DesignSystemPage() {
@@ -405,7 +406,7 @@ export default async function DesignSystemPage() {
         {/* 8. Table */}
         <Section id="table" title="Student progress table" hi="छात्रों की प्रगति">
           <p className="text-sm text-text-muted">A table from tablet width up; a card list on phones (no sideways scrolling).</p>
-          <StudentTable students={students} total={28} />
+          <StudentTable students={students} now={NOW} />
         </Section>
 
         {/* 9. Empty states */}

@@ -2,11 +2,12 @@
 // (npm run check:rooms). Two throwaway teachers, deleted at the end with their rooms.
 import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { createServerAdmin } from "@aws-amplifygen3/auth-js/server";
+import { createServerAdmin, createServerAuth } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { createRoom, listRooms, newRoomCode } from "./rooms";
+import { joinRoom } from "@/lib/students/accounts";
+import { createRoom, deleteRoom, listRooms, loadRoom, newRoomCode, removeStudent, setRoomStatus } from "./rooms";
 
 process.env.AWS_PROFILE = "gsf";
 process.env.AWS_REGION = "ap-south-1";
@@ -16,10 +17,14 @@ let admin: ReturnType<typeof createServerAdmin>;
 let setup: Db; // service_role: only to add test students, never used by the rooms code
 let a: Db;
 let b: Db;
+let url: string;
+let key: string;
 const userIds: string[] = [];
 
 beforeAll(async () => {
   const info = JSON.parse(execSync("aws amplifygen3 backend info -e preview --output json", { encoding: "utf8" }));
+  url = info.BackendUrl;
+  key = info.PublishableKey;
   const awsCredentialsProvider = fromIni({ profile: "gsf" });
   admin = createServerAdmin({ baseUrl: `${info.BackendUrl}/auth`, awsCredentialsProvider });
   setup = createClient(info.BackendUrl, { awsCredentialsProvider });
@@ -69,4 +74,70 @@ it("a code that is already used is replaced by another one", async () => {
 
 it("someone without a teacher profile can't create a room", async () => {
   await expect(createRoom(b, "Not allowed")).rejects.toThrow("Could not create the room");
+});
+
+/** Joins with the app's real code; returns a database client that runs as that student. */
+async function join(code: string, nickname: string): Promise<Db> {
+  const result = await joinRoom({ admin, db: setup, url, key }, { code, nickname, avatar: "bird", pin: "1234" });
+  if (!result.ok) throw new Error(`join: ${result.reason}`);
+  const auth = createServerAuth({ baseUrl: `${url}/auth`, publishableKey: key, cookies: { "__Host-amplifygen3.session_token": result.session.value } });
+  const session = (await auth.getSession()).data.session;
+  if (!session) throw new Error("no session after joining");
+  userIds.push(session.user.id);
+  return createClient(url, key, { webTokenProvider: () => session.access_token });
+}
+
+it("the dashboard shows real progress; only the owner can see, pause, remove or delete", async () => {
+  const { id, code } = await createRoom(a, "Dashboard");
+  expect(await loadRoom(a, id)).toMatchObject({ name: "Dashboard", code, status: "open", students: [], averageCompleted: 0 });
+
+  const neha = await join(code, "Neha");
+  const arjun = await join(code, "Arjun");
+  const idOf = async (db: Db) => (await db.from("students").select("id").single()).data!.id as string;
+  const [nehaId, arjunId] = [await idOf(neha), await idOf(arjun)];
+  const done = new Date().toISOString();
+  const saved = await neha.from("progress").insert([
+    { student_id: nehaId, chapter: 1, completed_at: done },
+    { student_id: nehaId, chapter: 2, completed_at: done },
+    { student_id: nehaId, chapter: 3, completed_at: done },
+    { student_id: nehaId, chapter: 4 },
+  ]).select("id");
+  expect(saved.error).toBeNull();
+
+  const room = await loadRoom(a, id);
+  expect(room?.students.map((s) => [s.nickname, s.avatar, s.completed])).toEqual([["Arjun", "bird", 0], ["Neha", "bird", 3]]);
+  expect(room?.students[1].chapters).toEqual(["done", "done", "done", "started", "new"]);
+  expect(room?.averageCompleted).toBe(1.5);
+
+  // Last active: move both into the past, then only Neha opens a page.
+  const past = "2026-01-01T00:00:00+00:00";
+  await setup.from("students").update({ last_active_at: past }).eq("room_id", id);
+  expect((await neha.rpc("student_seen")).error).toBeNull();
+  const seen = (await loadRoom(a, id))!;
+  expect(Date.parse(seen.students[0].lastActiveAt)).toBe(Date.parse(past));
+  expect(Math.abs(Date.parse(seen.now) - Date.parse(seen.students[1].lastActiveAt))).toBeLessThan(60_000);
+
+  // Another signed-in person, and a student in the room, can do none of it.
+  for (const other of [b, arjun]) {
+    expect(await loadRoom(other, id)).toBeNull();
+    expect(await setRoomStatus(other, id, "paused")).toBe(false);
+    expect(await removeStudent(other, nehaId)).toBe(false);
+    expect(await deleteRoom(other, id)).toBe(false);
+  }
+  expect(await loadRoom(a, "not-an-id")).toBeNull();
+
+  expect(await setRoomStatus(a, id, "paused")).toBe(true);
+  expect((await loadRoom(a, id))?.status).toBe("paused");
+  expect(await setRoomStatus(a, id, "open")).toBe(true);
+
+  const progressOf = async (student: string) => (await setup.from("progress").select("id").eq("student_id", student)).data?.length;
+  expect(await progressOf(nehaId)).toBe(4);
+  expect(await removeStudent(a, nehaId)).toBe(true);
+  expect(await progressOf(nehaId)).toBe(0);
+  expect(await removeStudent(a, nehaId)).toBe(false);
+  expect((await loadRoom(a, id))?.students.map((s) => s.nickname)).toEqual(["Arjun"]);
+
+  expect(await deleteRoom(a, id)).toBe(true);
+  expect(await loadRoom(a, id)).toBeNull();
+  expect((await setup.from("students").select("id").eq("id", arjunId)).data).toEqual([]);
 });

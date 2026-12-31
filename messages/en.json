@@ -37,14 +37,9 @@
     "copyFailed": "Couldn't copy. Please write it down.",
     "student": "Student",
     "chapters": "Chapters 1–5",
-    "points": "Founder points",
-    "pointsValue": "{points} pts",
     "pointsStar": "★ {points}",
     "lastActive": "Last active",
     "actions": "Actions",
-    "viewAnswers": "View answers",
-    "showingStudents": "Showing {shown} of {total} students",
-    "pages": "Pages",
     "chapterShort": "Ch{n}",
     "chapterLabel": "Chapter {n}: {state}",
     "chapterState": {
@@ -53,7 +48,11 @@
       "current": "current chapter",
       "locked": "locked"
     },
-    "required": "required"
+    "required": "required",
+    "activeNow": "Active now",
+    "chaptersDone": "{done} of {total} chapters",
+    "view": "View",
+    "viewStudent": "View {name}"
   },
   "nav": {
     "main": "Main",
@@ -258,30 +257,49 @@
     "paused": "Paused"
   },
   "room": {
-    "tabDashboard": "Class dashboard",
-    "tabAi": "AI class report",
-    "tabIdeas": "Ideas wall",
-    "tabQuiz": "Quiz analysis",
-    "tabSettings": "Room settings",
+    "back": "All rooms",
     "pause": "Pause room",
-    "resetPin": "Reset student PIN",
-    "refresh": "Refresh data",
+    "reopen": "Reopen room",
+    "refresh": "Refresh",
+    "pausedNotice": "Room paused.",
+    "reopenedNotice": "Room is open again.",
+    "pausedInfo": "This room is paused. No one new can join, and students can only read their notebook.",
     "statJoined": "Students joined",
-    "statJoinedChange": "+3 joined today",
-    "statProgress": "Avg. chapter progress",
+    "statProgress": "Average chapters completed",
     "statProgressBar": "Class average",
-    "statProgressChange": "22 finished Chapter 3",
-    "statIdeas": "Business ideas",
-    "statIdeasUnit": "ideas",
-    "statIdeasChange": "12 new today",
-    "statQuiz": "Quiz improvement",
-    "statQuizChange": "Before 1.1/3 → after 2.4/3",
-    "progressTitle": "Student progress",
-    "aiTitle": "AI class report",
-    "aiNew": "New",
-    "aiThemes": "Top problem themes (Ch 1–2)",
-    "aiStudents": "{count, plural, one {# student} other {# students}}",
-    "back": "All rooms"
+    "statIdeas": "Ideas submitted",
+    "statIdeasSoon": "Counting starts when the chapters are ready.",
+    "progressTitle": "Students",
+    "emptyTitle": "No students yet.",
+    "emptyText": "Share code {code}.",
+    "updated": "Updated at {time}. Refreshes every 30 seconds.",
+    "offline": "Can't refresh right now. This is from {time}. Trying again soon.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "joinedOn": "Joined on",
+    "workTitle": "Choices and answers",
+    "workSoon": "This student's choices and answers will show here, chapter by chapter, once the chapters are ready.",
+    "chapterStatus": {
+      "done": "Completed",
+      "started": "Started",
+      "new": "Not started"
+    },
+    "resetPin": "Reset PIN",
+    "resetting": "Making a new PIN…",
+    "resetHelp": "Makes a new PIN. The old one stops working, and the student is signed out on every phone.",
+    "newPinTitle": "{name}'s new PIN",
+    "newPinHow": "{name} opens the join page, types code {code} and their nickname, then taps these pictures in this order.",
+    "newPinOnce": "Write it down now. You won't see it again.",
+    "newPinDone": "I've written it down",
+    "removeStudent": "Remove student",
+    "removeTitle": "Remove {name}?",
+    "removeWarning": "All of {name}'s progress and answers will be removed permanently. This can't be undone.",
+    "removedNotice": "{name} was removed.",
+    "deleteRoom": "Delete room",
+    "deleteHelp": "Finished with this class? Deleting the room removes it and all its student data.",
+    "deleteTitle": "Delete {name}?",
+    "deleteWarning": "All student data will be removed permanently: {count, plural, one {# student} other {# students}} and all their work. This can't be undone.",
+    "gone": "This student or room is no longer here."
   },
   "demo": {
     "title": "Try Gaon Se Founder",
@@ -297,24 +315,7 @@
     "studentName": "Arjun",
     "planProblem": "Phone repair",
     "planCustomer": "30+ students",
-    "planNextStep": "Buy tools",
-    "students": {
-      "arjun": "Arjun",
-      "neha": "Neha",
-      "rajesh": "Rajesh",
-      "pinky": "Pinky"
-    },
-    "lastActive": {
-      "mins2": "2 mins ago",
-      "mins15": "15 mins ago",
-      "hour1": "1 hour ago",
-      "now": "Active now"
-    },
-    "themes": {
-      "water": "Water supply",
-      "tools": "Farm tools",
-      "transport": "Rural transport"
-    }
+    "planNextStep": "Buy tools"
   },
   "authErrors": {
     "wrongPassword": "That email and password don't match. Check them and try again.",
