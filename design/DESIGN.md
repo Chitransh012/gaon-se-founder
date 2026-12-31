@@ -1,0 +1,291 @@
+# Gaon Se Founder — Design System
+
+**Version 1 · Step 2.0.** The single source of truth for how Gaon Se Founder looks and behaves.
+Tokens live in `app/globals.css` (`@theme`); components live in `components/ui/`; every component
+is shown on **`/dev/design`**.
+
+## 1. Principles
+
+1. **Built for a ₹7,000 Android phone on 3G.** One dark theme, system-light assets, no blur
+   effects, no autoplay video, no heavy animation libraries. Every screen must work at **360 px**
+   wide and stay usable on a slow network.
+2. **Bilingual by default.** Every label is English + Hindi (`Sign In / लॉगिन करें`). Hindi is
+   never an afterthought: it gets its own font, its own line height, and enough width to wrap.
+3. **Thumbs first.** Every tap target is **at least 48 × 48 px** with **8 px** between targets.
+   Primary actions sit where a thumb reaches (bottom of the screen on phones).
+4. **One loud thing per screen.** Only one gradient (primary) button per screen. Glow is a
+   highlight for "what to do next", not decoration.
+5. **Kind and clear.** Short words, real examples from village life (Ramesh Uncle's shop, a
+   broken phone), never jargon. Errors say what happened and how to fix it.
+6. **Original.** The visual language comes from our own logo and mockups. Third-party reference
+   screenshots (00–09 in `design/references/`) inspired only mood and spacing: their text, logo,
+   product names and graphics are never used.
+
+### Where the style comes from
+
+| Source | What we took |
+|---|---|
+| **Logo** (`public/brand/logo.png`) | The palette: teal → indigo → violet → coral → magenta on near-black; isometric "village to skyline" staircase. |
+| **Our mockups** ("sign in", "teacher dashboard", "student dashboard") | Layouts and components: dark navy surfaces, rounded cards with thin borders, teal active states, coral→magenta CTA, amber room-code highlight, bilingual labels, chapter chips, map-style student journey, bottom navigation. **Followed closely.** |
+| **Reference screenshots 00–09** (another company) | Mood only: calm near-black canvas, 1 px hairline borders, small uppercase "eyebrow" labels with a coloured dot, big confident headings with muted continuation text, generous section spacing, isometric illustration as the hero idea. |
+
+## 2. Colour
+
+One **dark** theme (the logo and all mockups are dark). Colour is never the only signal: status
+always pairs colour with an icon and/or text.
+
+### 2.1 Surfaces and text
+
+| Token | Hex | Use |
+|---|---|---|
+| `bg` | `#0B1120` | Page background |
+| `surface` | `#121A2C` | Cards, header, panels |
+| `surface-2` | `#1A2438` | Raised: table header, hovered row, inner panels |
+| `surface-3` | `#222E46` | Pressed / hovered controls |
+| `input` | `#0E1626` | Input fields (recessed) |
+| `border` | `#2A3550` | Decorative hairlines (cards, dividers) |
+| `border-strong` | `#64739A` | Control outlines (inputs, secondary buttons) — **3.69:1** on surface |
+| `text` | `#F1F5F9` | Primary text — **15.8:1** on surface |
+| `text-muted` | `#A7B1C4` | Secondary text — **7.2:1** on surface-2 |
+| `text-subtle` | `#8692A8` | Captions, placeholders — **4.9:1** on surface-2 |
+| `ink` | `#0B1120` | Text on bright fills (gradient button, teal fill) |
+
+### 2.2 Brand (from the logo)
+
+| Token | Hex | Contrast as text on `surface-2` | Use |
+|---|---|---|---|
+| `teal` | `#2DD4BF` | 8.3:1 | Active tab, links, focus ring, "Hindi" accent, progress start |
+| `teal-soft` | `#5EEAD4` | — | Text on teal tint |
+| `indigo` | `#818CF8` | 5.2:1 | Progress middle, secondary accents |
+| `violet` | `#C084FC` | 5.9:1 | "Play now" highlight, AI features |
+| `coral` | `#FF6B4A` | 6.0:1 (`coral-soft` `#FF7A59`) | CTA start, "after" values, energy |
+| `magenta` | `#D946EF` | — | CTA end |
+| `pink` | `#F472B6` | 5.9:1 | Celebration accents |
+| `amber` | `#FBBF24` | 9.3:1 | Room code, pause/warning, points (★) |
+
+**Gradients**
+
+- `--gradient-cta`: `#FF6B4A → #D946EF` (primary button). **Text on it is `ink` (dark), 6.7:1 /
+  5.5:1.** White text would only reach 2.8:1, so the mockup's white label is changed to dark for
+  readability; the gradient itself is unchanged.
+- `--gradient-brand`: `#2DD4BF → #818CF8 → #C084FC → #FF6B4A` (wordmark, progress fill, hero line).
+
+### 2.3 Status
+
+Each status has a text colour and a tint background (all ≥ 8.9:1).
+
+| Status | Text / icon | Tint | Example |
+|---|---|---|---|
+| Success | `#4ADE80` | `#10291C` | "Completed ✓", "Open" |
+| Warning | `#FBBF24` | `#2E2410` | "Paused", room code |
+| Danger | `#FCA5A5` (solid `#F87171`) | `#301417` | Errors, "Remove student" |
+| Info / active | `#5EEAD4` | `#12332F` | "Active now", selected chapter |
+| AI | `#D8B4FE` | `#24183A` | AI report, AI feedback |
+
+## 3. Typography
+
+- **English: Inter.** **Hindi: Noto Sans Devanagari.** One font stack: `Inter, Noto Sans
+  Devanagari, system-ui, sans-serif`; Inter has no Devanagari glyphs, so the browser draws Hindi
+  with Noto automatically, even inside a mixed sentence.
+- Loaded with `next/font/google` (self-hosted, `display: swap`, only the `latin` and `devanagari`
+  subsets) — no request to Google from the student's phone.
+- **Body text is 16 px minimum** on phones (never smaller for anything a student must read).
+  12 px is allowed only for non-essential captions.
+- **Hindi needs room:** text marked `lang="hi"` (or the `.hi` class) gets `line-height: 1.7`
+  (English body uses 1.5). Never truncate Hindi; let it wrap.
+
+| Role | Size / line height | Weight | Tailwind |
+|---|---|---|---|
+| Display (home hero) | 36 / 40 → 48 / 52 on `lg` | 700 | `text-4xl lg:text-5xl font-bold` |
+| H1 page title | 30 / 36 | 700 | `text-3xl font-bold` |
+| H2 section | 24 / 32 | 600 | `text-2xl font-semibold` |
+| H3 card title | 18 / 28 | 600 | `text-lg font-semibold` |
+| Body | 16 / 24 | 400 | `text-base` |
+| Label / button | 16 / 24 | 600 | `text-base font-semibold` |
+| Small / helper | 14 / 20 | 400 | `text-sm` |
+| Eyebrow | 12 / 16, uppercase, `tracking-wider` | 600 | `text-xs font-semibold uppercase tracking-wider` |
+| Numbers in stats/tables | tabular figures | 600–700 | `tabular-nums` |
+
+**Bilingual label pattern:** `English / हिंदी` on one line when it fits; on narrow screens the
+Hindi part wraps below in `text-muted`. Component: `<Bi en="…" hi="…" />`.
+
+## 4. Spacing, layout and size
+
+- **4 px grid** (Tailwind's default scale). Use 8 / 12 / 16 / 24 / 32 / 48 for most gaps.
+- **Tap target token:** `--spacing-tap: 48px` → `h-tap`, `min-h-tap`, `size-tap`.
+  Large CTA: 56 px (`h-14`).
+- **Page gutters:** 16 px phone → 24 px `sm` → 32 px `lg`. Content max width: `max-w-6xl`
+  (1152 px) for dashboards, `max-w-md` (448 px) for sign-in and single-task screens.
+- **Section rhythm:** 24 px between cards, 32 px between sections on phones, 48–64 px on desktop.
+- **Breakpoints (Tailwind defaults), mobile first:** base = phone (360–639), `sm` 640, `md` 768
+  (tablet), `lg` 1024 (laptop: side-by-side panels), `xl` 1280.
+- Use `min-h-dvh`, never `100vh` (mobile browser bars).
+
+## 5. Shape, elevation and motion
+
+| Token | Value | Use |
+|---|---|---|
+| `rounded-control` | 12 px | Buttons, inputs, chips, tabs |
+| `rounded-card` | 16 px | Cards, table container, panels |
+| `rounded-sheet` | 24 px | Sign-in card, bottom sheets, dialogs |
+| `rounded-full` | — | Avatars, pills, toggles |
+
+On a dark UI, black shadows barely show, so elevation = **lighter surface + hairline border**;
+glow is reserved for emphasis.
+
+| Token | Use |
+|---|---|
+| `shadow-card` | Default card: faint top highlight + soft drop shadow |
+| `shadow-glow-teal` | Selected / "you are here" (active chapter, focused AI panel) |
+| `shadow-glow-cta` | Primary button only |
+
+**Motion:** 150 ms for press/hover colour changes, 200 ms for panels, `ease-out`; animate only
+`opacity` and `transform`. Everything respects `prefers-reduced-motion` (animations off).
+No parallax, no animated backgrounds, no `backdrop-filter` blur (slow on cheap phones).
+
+## 6. Components
+
+All live in `components/ui/` and are demonstrated on `/dev/design`.
+
+### Buttons — `Button`
+| Variant | Look | Use |
+|---|---|---|
+| `primary` | CTA gradient, **dark ink text**, glow | The one main action per screen ("Sign In / लॉगिन करें", "Play now / खेलें") |
+| `secondary` | Transparent, `border-strong` outline, text | Second actions ("View Answers", "View Notebook") |
+| `teal` | Teal tint, teal text | Positive secondary ("Create class") |
+| `warning` | Amber outline + amber text | Reversible caution ("Pause Room / रूम रोकें") |
+| `danger` | Red tint + red text | Destructive, always confirmed ("Remove student") |
+| `ghost` | Text only, hover surface | Low-emphasis (Forgot password, toolbar) |
+
+Sizes: `md` 48 px (default), `lg` 56 px (full-width mobile CTA). Icon-only buttons are 48 × 48
+with an `aria-label`. Loading: spinner + "Saving… / सहेज रहे हैं…", button disabled.
+Disabled: 45 % opacity, `cursor-not-allowed`, `disabled` attribute.
+
+### Inputs — `TextField`, `PasswordField`, `Checkbox`
+- Visible bilingual **label above** (never placeholder-only), 48 px tall, `input` background,
+  `border-strong` outline, 12 px radius, optional leading icon.
+- Helper text below in `text-subtle`; **error** below in danger colour with an icon, linked by
+  `aria-describedby`, border turns danger.
+- Focus: 2 px teal ring with offset (never removed).
+- Correct mobile keyboards: `type="email"`, `inputMode="numeric"` for room codes and PINs,
+  `autoComplete` set so password managers work; paste always allowed.
+- Password field has a 48 px "Show / दिखाएँ" toggle.
+- Checkbox: 24 px box inside a 48 px tap row; the whole label is clickable.
+
+### Cards — `Card`, `StatCard`
+- `Card`: `surface`, 1 px `border`, `rounded-card`, 16 px padding (24 px on `md`).
+- `StatCard` (teacher dashboard): eyebrow label (bilingual), big tabular number, small change line
+  ("+3 joined today"), optional progress bar or icon.
+- Highlight card (AI report, "play now"): add `shadow-glow-teal` or violet border.
+
+### Badges and chips — `Badge`, `ChapterChip`
+- `Badge`: pill, tint background + status text + icon: Completed ✓, Locked 🔒, Open, Active now,
+  Paused.
+- `ChapterChip`: 48 px square-ish chip "Ch 1" with state — done (green check), in progress
+  (coral mini-bar), locked (lock icon, muted), current (teal glow).
+
+### Progress — `ProgressBar`
+8 px track on `surface-3`, brand-gradient fill, label + percentage beside it, `role="progressbar"`
+with `aria-valuenow`.
+
+### Tables — `StudentTable`
+- `md` and up: real `<table>`; `surface-2` header row with bilingual column names; rows 64 px;
+  numbers right-aligned `tabular-nums`; row actions as secondary buttons.
+- **Phones: the same data as a stacked card list** (one card per student: avatar, name, chapter
+  chips, points, last active, actions). No horizontal scrolling.
+- Footer: "Showing 5 of 28 students" + 48 px pagination buttons.
+
+### Header — `AppHeader`
+- Height 64 px, `surface` with bottom hairline, sticky.
+- Left: logo mark (40 px) + wordmark "GAON SE FOUNDER" (gradient) with "गांव से फाउंडर" below.
+- Right: language toggle "हिं / EN" (48 px), then context — teacher: notification bell + teacher
+  chip; student: points (★ 340 pts) + avatar + sound toggle.
+- Teacher extras (desktop): class pill ("Class 8-B · Open") and amber **room code** pill with copy
+  button. On phones these move into a row under the header.
+
+### Navigation — `Tabs`, `BottomNav`
+- `Tabs` (teacher sections, sign-in Teacher/Student switch): 48 px items, active = teal text +
+  teal underline (or teal-tinted segment), icons + labels; scroll-free (wraps to a second line or
+  becomes a select on very narrow screens).
+- `BottomNav` (student, phones): max 4 items — Map / नक्शा, Notebook / नोटबुक, Certificate /
+  सर्टिफिकेट, Switch user; icon + bilingual label; active item teal with top indicator; respects
+  the bottom safe area.
+
+### Empty states — `EmptyState`
+Centered in a card: simple line icon in a tinted circle, one-line title, one-line help, one action.
+Always tell the user what to do next:
+- Teacher, no students: "No students yet / अभी कोई छात्र नहीं" · "Share room code GSF-482 on the
+  board" · [Copy room code].
+- Student, no ideas: "Your notebook is empty / आपकी नोटबुक खाली है" · [Start Chapter 1].
+- Network error: "No internet / इंटरनेट नहीं है" · "Your answers are saved on this phone" · [Try again].
+
+## 7. Page layouts
+
+Phones first; the `lg` note says what changes on a laptop.
+
+### Home page (`/`)
+1. Header (logo, language toggle, "Sign in").
+2. Hero: eyebrow ("● FOR CLASSES 6–10 · कक्षा 6–10"), display heading "From your gaon to your
+   first business" with Hindi line, one paragraph, primary CTA "Join with room code / रूम कोड से
+   जुड़ें", secondary "I'm a teacher / मैं शिक्षक हूँ". Logo illustration below the text on phones,
+   right of it on `lg`.
+3. "How it works" — 3 numbered cards (Play a story chapter → Answer in your words → Get your
+   founder plan). 1 column → 3 columns on `lg`.
+4. The 5-chapter journey as a vertical list of chapter chips with titles.
+5. For teachers: 3 benefit cards (room code, live progress, AI class report).
+6. Footer: bilingual tagline, links.
+
+### Sign-in pages (`/sign-in`)
+Follows the "sign in" mockup. Centered `rounded-sheet` card, `max-w-md`, full-bleed on phones.
+Logo at top → language toggle top-right → segmented control **Teacher Login / Student Join** →
+- **Teacher:** title "Teacher Sign In / शिक्षक लॉगिन", email, password (+ Forgot password link,
+  48 px), "Remember me" checkbox, primary "Sign In / लॉगिन करें →", divider "OR / या", "New
+  teacher? Create an account" link.
+- **Student:** big 6-character **room code** field (`inputMode` text, uppercase, letter-spaced),
+  name, 4-digit PIN (numeric), primary "Join class / क्लास से जुड़ें".
+- Bottom hint chip pointing to the other mode.
+
+### Teacher dashboard (`/teacher`)
+Follows the "teacher dashboard" mockup.
+1. Header with class pill, amber room code, language toggle, bell, teacher chip.
+2. Tabs: Class Dashboard · AI Class Report · Ideas Wall · Quiz Analysis · Room Settings; room
+   actions on the right on `lg` (Pause Room = warning button, Reset Student PIN, Refresh), in an
+   actions row on phones.
+3. 4 stat cards: Students Joined (28/32), Avg. Chapter Progress (bar), Business Ideas Submitted,
+   Quiz Improvement. 1 column (phone) → 2 (`sm`) → 4 (`lg`).
+4. Main area: Student Progress table (cards on phones) **+** AI Class Report panel (violet/coral
+   glow border) — stacked on phones, 2/3 + 1/3 side by side on `lg`.
+5. Status footer line ("● Connected").
+
+### Student dashboard (`/play`)
+Follows the "student dashboard" mockup.
+1. Compact header: logo mark, student name + room, ★ points, language toggle, sound toggle.
+2. **Journey map**: chapters as a vertical winding path from START (bottom) to FINISH (top); each
+   chapter = illustration tile + bilingual title + state badge (Completed ✓ +50 pts / Play now /
+   Locked "Unlocks after Chapter 4"). The current chapter has the teal glow and the only primary
+   button "Play now / खेलें ▶". Illustrations are lightweight WebP/SVG, lazy-loaded below the fold.
+3. "My Founder Plan / मेरा फाउंडर प्लान" summary card (problem, customer, next step) with
+   secondary "View Notebook" button.
+4. Fixed `BottomNav` (Map, Notebook, Certificate, Switch user); page content gets bottom padding
+   so nothing hides behind it.
+
+## 8. Performance budget (cheap Android)
+
+- First load JS for student pages: keep under ~150 KB gzipped; no UI kit, no animation library.
+- Icons: `lucide-react` line icons, imported one by one (tree-shaken, ~1 KB each), 20–24 px,
+  stroke 2, `aria-hidden` when next to text.
+- Images: `next/image` with explicit width/height (no layout shift), WebP/AVIF, `loading="lazy"`
+  below the fold. The logo is shown at 40 px in headers (served resized, not the 520 px original).
+- Fonts: 2 families, `swap`, only needed subsets; no icon fonts.
+- No `backdrop-filter`, no large box-shadow stacks on scrolling lists, no autoplay media.
+
+## 9. Accessibility checklist
+
+- Text contrast ≥ 4.5:1 (all pairs above are measured); control borders ≥ 3:1.
+- Visible focus ring (teal, 2 px + offset) on every interactive element; logical tab order.
+- Every input has a visible label; errors are specific, placed under the field, announced.
+- Icon-only buttons have `aria-label`; decorative icons `aria-hidden`.
+- Status never by colour alone (icon + text).
+- `lang="hi"` on Hindi text so screen readers pronounce it correctly.
+- Zoom never disabled; layouts survive 200 % text size and landscape.
+- Reduced motion respected.

@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
+/*
+ * Gaon Se Founder design tokens. Source of truth: design/DESIGN.md.
+ * Each token becomes Tailwind classes, e.g. --color-surface -> bg-surface,
+ * --radius-card -> rounded-card, --spacing-tap -> h-tap / min-h-tap / size-tap.
+ */
+@theme {
+  /* Fonts: next/font sets the two variables in app/layout.tsx.
+     Inter has no Devanagari glyphs, so Hindi falls through to Noto. */
+  --font-sans: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
+
+  /* Surfaces and text (one dark theme) */
+  --color-bg: #0b1120;
+  --color-surface: #121a2c;
+  --color-surface-2: #1a2438;
+  --color-surface-3: #222e46;
+  --color-input: #0e1626;
+  --color-border: #2a3550; /* decorative hairlines */
+  --color-border-strong: #64739a; /* control outlines, 3.69:1 */
+  --color-text: #f1f5f9;
+  --color-text-muted: #a7b1c4;
+  --color-text-subtle: #8692a8;
+  --color-ink: #0b1120; /* text on bright fills */
+
+  /* Brand, from the logo */
+  --color-teal: #2dd4bf;
+  --color-teal-soft: #5eead4;
+  --color-indigo: #818cf8;
+  --color-violet: #c084fc;
+  --color-coral: #ff6b4a;
+  --color-coral-soft: #ff7a59;
+  --color-magenta: #d946ef;
+  --color-pink: #f472b6;
+  --color-amber: #fbbf24;
+
+  /* Status: text colour + tint background (all >= 8.9:1) */
+  --color-success: #4ade80;
+  --color-success-tint: #10291c;
+  --color-warning: #fbbf24;
+  --color-warning-tint: #2e2410;
+  --color-danger: #fca5a5;
+  --color-danger-solid: #f87171;
+  --color-danger-tint: #301417;
+  --color-info: #5eead4;
+  --color-info-tint: #12332f;
+  --color-ai: #d8b4fe;
+  --color-ai-tint: #24183a;
+
+  /* Size: minimum tap target */
+  --spacing-tap: 3rem; /* 48px */
+
+  /* Corner radius */
+  --radius-control: 0.75rem; /* 12px: buttons, inputs, chips */
+  --radius-card: 1rem; /* 16px: cards, panels */
+  --radius-sheet: 1.5rem; /* 24px: sign-in card, sheets */
+
+  /* Elevation: lighter surface + hairline; glow only for emphasis */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-glow-teal: 0 0 0 1px rgb(45 212 191 / 0.55), 0 0 24px rgb(45 212 191 / 0.22);
+  --shadow-glow-violet: 0 0 0 1px rgb(192 132 252 / 0.55), 0 0 24px rgb(217 70 239 / 0.2);
+  --shadow-glow-cta: 0 6px 20px rgb(217 70 239 / 0.3);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gradient-cta: linear-gradient(90deg, #ff6b4a, #d946ef);
+  --gradient-brand: linear-gradient(90deg, #2dd4bf, #818cf8, #c084fc, #ff6b4a);
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+  /* Hindi needs taller lines for matras above and below the letters. */
+  :lang(hi),
+  .hi {
+    line-height: 1.7;
+  }
+  a,
+  button,
+  [role="button"],
+  label[for],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation; /* no 300ms tap delay */
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility bg-gradient-cta {
+  background-image: var(--gradient-cta);
+}
+@utility bg-gradient-brand {
+  background-image: var(--gradient-brand);
+}
+/* Gradient text, e.g. the "GAON SE FOUNDER" wordmark */
+@utility text-gradient-brand {
+  background-image: var(--gradient-brand);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
 }
