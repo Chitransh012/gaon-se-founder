@@ -1,4 +1,5 @@
 import { Check, CircleDot, Lock, Pause, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -57,13 +58,6 @@ const chipStates: Record<ChapterState, string> = {
   locked: "border-border bg-surface text-text-subtle",
 };
 
-const chipLabels: Record<ChapterState, string> = {
-  done: "completed",
-  progress: "in progress",
-  current: "current chapter",
-  locked: "locked",
-};
-
 /** "Ch 1" chip with its state; the state is in the accessible name too. */
 export function ChapterChip({
   chapter,
@@ -75,16 +69,17 @@ export function ChapterChip({
   /** 0-100, shown as a mini bar when state is "progress" */
   progress?: number;
 }) {
+  const t = useTranslations("ui");
   return (
     <span
       role="img"
-      aria-label={`Chapter ${chapter}: ${chipLabels[state]}`}
+      aria-label={t("chapterLabel", { n: chapter, state: t(`chapterState.${state}`) })}
       className={cn(
         "inline-flex h-tap min-w-12 flex-col items-center justify-center gap-0.5 rounded-control border px-2 text-sm font-semibold",
         chipStates[state],
       )}
     >
-      <span>Ch{chapter}</span>
+      <span aria-hidden="true">{t("chapterShort", { n: chapter })}</span>
       {state === "done" && <Check className="size-4" aria-hidden="true" />}
       {state === "locked" && <Lock className="size-3.5" aria-hidden="true" />}
       {state === "progress" && (

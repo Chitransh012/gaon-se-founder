@@ -1,5 +1,7 @@
 import { LoaderCircle } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "teal" | "warning" | "danger" | "ghost";
@@ -38,7 +40,7 @@ export function Button({
   variant = "secondary",
   size = "md",
   loading = false,
-  loadingLabel = "Please wait…",
+  loadingLabel,
   icon,
   className,
   children,
@@ -52,6 +54,7 @@ export function Button({
   loadingLabel?: ReactNode;
   icon?: ReactNode;
 }) {
+  const t = useTranslations("ui");
   return (
     <button
       type={type}
@@ -65,8 +68,31 @@ export function Button({
       ) : (
         icon
       )}
-      {loading ? loadingLabel : children}
+      {loading ? (loadingLabel ?? t("pleaseWait")) : children}
     </button>
+  );
+}
+
+/** A link that looks like a Button (same variants and 48px+ height). */
+export function ButtonLink({
+  href,
+  variant = "secondary",
+  size = "md",
+  icon,
+  className,
+  children,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & {
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: ReactNode;
+}) {
+  return (
+    <Link href={href} className={buttonClasses(variant, size, className)} {...props}>
+      {icon}
+      {children}
+    </Link>
   );
 }
 

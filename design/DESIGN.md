@@ -9,8 +9,10 @@ is shown on **`/dev/design`**.
 1. **Built for a ₹7,000 Android phone on 3G.** One dark theme, system-light assets, no blur
    effects, no autoplay video, no heavy animation libraries. Every screen must work at **360 px**
    wide and stay usable on a slow network.
-2. **Bilingual by default.** Every label is English + Hindi (`Sign In / लॉगिन करें`). Hindi is
-   never an afterthought: it gets its own font, its own line height, and enough width to wrap.
+2. **Bilingual by default.** Every text exists in Hindi and English (`messages/hi.json`,
+   `messages/en.json`, via next-intl); the **हिं / EN** toggle in the header picks one, remembered
+   in the `NEXT_LOCALE` cookie (default Hindi). The wordmark always shows both. Hindi is never an
+   afterthought: it gets its own font, its own line height, and enough width to wrap.
 3. **Thumbs first.** Every tap target is **at least 48 × 48 px** with **8 px** between targets.
    Primary actions sit where a thumb reaches (bottom of the screen on phones).
 4. **One loud thing per screen.** Only one gradient (primary) button per screen. Glow is a
@@ -106,8 +108,10 @@ Each status has a text colour and a tint background (all ≥ 8.9:1).
 | Eyebrow | 12 / 16, uppercase, `tracking-wider` | 600 | `text-xs font-semibold uppercase tracking-wider` |
 | Numbers in stats/tables | tabular figures | 600–700 | `tabular-nums` |
 
-**Bilingual label pattern:** `English / हिंदी` on one line when it fits; on narrow screens the
-Hindi part wraps below in `text-muted`. Component: `<Bi en="…" hi="…" />`.
+**Language:** pages show one language at a time, from the message files (`useTranslations`);
+never hard-code visible text. `<html lang>` follows the chosen language. The `<Bi en hi />`
+"English / हिंदी" pattern is kept only for places that must show both at once (the design page,
+and future bilingual hints such as the room-code card).
 
 ## 4. Spacing, layout and size
 

@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "title": "Gaon Se Founder",
+    "description": "A story game that teaches founder thinking to students in villages and bastis."
+  },
+  "brand": {
+    "wordmark": "GAON SE FOUNDER",
+    "wordmarkHi": "गांव से फाउंडर",
+    "logoAlt": "Gaon Se Founder logo"
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "signIn": "Sign in",
+    "back": "Back",
+    "backHome": "Back to home",
+    "comingSoon": "Coming soon",
+    "placeholderNote": "This page is a placeholder. The real feature comes in a later step."
+  },
+  "language": {
+    "label": "Language",
+    "hi": "हिं",
+    "en": "EN",
+    "switchToHi": "Switch to Hindi",
+    "switchToEn": "Switch to English"
+  },
+  "ui": {
+    "show": "Show",
+    "hide": "Hide",
+    "pleaseWait": "Please wait…",
+    "notifications": "Notifications",
+    "teacher": "Teacher",
+    "roomCode": "ROOM CODE: {code}",
+    "writeOnBoard": "Write on the board",
+    "copyRoomCode": "Copy room code {code}",
+    "student": "Student",
+    "chapters": "Chapters 1–5",
+    "points": "Founder points",
+    "pointsValue": "{points} pts",
+    "pointsStar": "★ {points}",
+    "lastActive": "Last active",
+    "actions": "Actions",
+    "viewAnswers": "View answers",
+    "showingStudents": "Showing {shown} of {total} students",
+    "pages": "Pages",
+    "chapterShort": "Ch{n}",
+    "chapterLabel": "Chapter {n}: {state}",
+    "chapterState": {
+      "done": "completed",
+      "progress": "in progress",
+      "current": "current chapter",
+      "locked": "locked"
+    },
+    "required": "required"
+  },
+  "nav": {
+    "main": "Main",
+    "map": "Map",
+    "notebook": "Notebook",
+    "certificate": "Certificate",
+    "switchUser": "Switch user",
+    "teacherSections": "Class sections"
+  },
+  "chapters": {
+    "c1": "The Broken Phone",
+    "c2": "Finding Customers",
+    "c3": "Cost & Profit",
+    "c4": "The Backup Plan",
+    "c5": "The Big Dream"
+  },
+  "home": {
+    "eyebrow": "For classes 6–10",
+    "title": "From your gaon to your first business",
+    "subtitle": "Play short story chapters with Ramesh Uncle, think like a founder, and build your own business plan. In Hindi or English, on any phone.",
+    "ctaJoin": "Join with room code",
+    "ctaTeacher": "I'm a teacher",
+    "howTitle": "How it works",
+    "step1Title": "Play a story chapter",
+    "step1Text": "Each chapter is a 10-minute story about a real village problem.",
+    "step2Title": "Answer in your own words",
+    "step2Text": "Write your ideas in Hindi, English or Hinglish. There are no wrong answers.",
+    "step3Title": "Get your founder plan",
+    "step3Text": "Your answers become a simple plan: problem, customer and next step.",
+    "journeyTitle": "Your five-chapter journey",
+    "teacherTitle": "For teachers",
+    "teacher1": "Students join with one room code. No email needed.",
+    "teacher2": "See every student's progress live.",
+    "teacher3": "Get an AI summary of your class's ideas.",
+    "tryDemo": "Try the demo"
+  },
+  "join": {
+    "title": "Join your class",
+    "subtitle": "Ask your teacher for the room code on the board.",
+    "switchLabel": "Who are you?",
+    "studentTab": "Student join",
+    "teacherTab": "Teacher login",
+    "roomCode": "Room code",
+    "roomCodeHelp": "6 letters and numbers, like GSF482.",
+    "name": "Your name",
+    "namePlaceholder": "Arjun",
+    "pin": "4-digit PIN",
+    "pinHelp": "Make up 4 numbers and remember them. You need them to come back.",
+    "submit": "Join class",
+    "teacherHint": "Are you a teacher? Sign in here"
+  },
+  "map": {
+    "title": "Your journey",
+    "start": "Start: before-quiz",
+    "finish": "Finish: final quiz & certificate",
+    "completed": "Completed",
+    "earned": "★ +{points} pts",
+    "playNow": "Play now",
+    "locked": "Unlocks after Chapter {n}",
+    "planTitle": "My founder plan",
+    "problem": "Problem",
+    "customer": "Customer",
+    "nextStep": "Next step",
+    "viewNotebook": "View notebook"
+  },
+  "chapter": {
+    "title": "Chapter {n}",
+    "storyTitle": "The story is being written",
+    "storyText": "This chapter's story, questions and quiz will appear here.",
+    "backToMap": "Back to map"
+  },
+  "notebook": {
+    "title": "My notebook",
+    "emptyTitle": "Your notebook is empty",
+    "emptyText": "Play Chapter 1 and your answers will appear here.",
+    "startChapter1": "Start Chapter 1"
+  },
+  "teacherAuth": {
+    "loginTitle": "Teacher sign in",
+    "loginSubtitle": "Sign in to manage your classes and see class reports.",
+    "email": "Email address",
+    "emailPlaceholder": "teacher@school.org",
+    "password": "Password",
+    "forgot": "Forgot password?",
+    "remember": "Remember me",
+    "signIn": "Sign in",
+    "or": "or",
+    "newTeacher": "New teacher? Create an account",
+    "studentHint": "Students: have a room code? Join here",
+    "signupTitle": "Create a teacher account",
+    "signupSubtitle": "Free for teachers. Set up your first class in two minutes.",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "Sunita Sharma",
+    "school": "School name",
+    "schoolPlaceholder": "Govt School, Tonk",
+    "passwordHelp": "At least 8 characters.",
+    "createAccount": "Create account",
+    "haveAccount": "Already have an account? Sign in",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email. We'll send you a link to set a new password.",
+    "sendLink": "Send reset link",
+    "sentTitle": "Check your email",
+    "sentText": "If an account exists for that address, a reset link is on its way. It can take a minute.",
+    "backToLogin": "Back to sign in"
+  },
+  "rooms": {
+    "title": "Your classes",
+    "subtitle": "Each class has its own room code for students to join.",
+    "createRoom": "Create class",
+    "emptyTitle": "No classes yet",
+    "emptyText": "Create your first class to get a room code for your students.",
+    "students": "{count, plural, one {# student} other {# students}}",
+    "open": "Open",
+    "openDashboard": "Open dashboard",
+    "sampleLabel": "Sample class"
+  },
+  "room": {
+    "tabDashboard": "Class dashboard",
+    "tabAi": "AI class report",
+    "tabIdeas": "Ideas wall",
+    "tabQuiz": "Quiz analysis",
+    "tabSettings": "Room settings",
+    "pause": "Pause room",
+    "resetPin": "Reset student PIN",
+    "refresh": "Refresh data",
+    "statJoined": "Students joined",
+    "statJoinedChange": "+3 joined today",
+    "statProgress": "Avg. chapter progress",
+    "statProgressBar": "Class average",
+    "statProgressChange": "22 finished Chapter 3",
+    "statIdeas": "Business ideas",
+    "statIdeasUnit": "ideas",
+    "statIdeasChange": "12 new today",
+    "statQuiz": "Quiz improvement",
+    "statQuizChange": "Before 1.1/3 → after 2.4/3",
+    "progressTitle": "Student progress",
+    "aiTitle": "AI class report",
+    "aiNew": "New",
+    "aiThemes": "Top problem themes (Ch 1–2)",
+    "aiStudents": "{count, plural, one {# student} other {# students}}",
+    "back": "All classes"
+  },
+  "demo": {
+    "title": "Try Gaon Se Founder",
+    "text": "Look around with sample data. Nothing you do here is saved.",
+    "asStudent": "Try as a student",
+    "asStudentText": "See the chapter map, your points and your notebook.",
+    "asTeacher": "Try as a teacher",
+    "asTeacherText": "See a class dashboard with sample students."
+  },
+  "sample": {
+    "className": "Class 8-B · Govt School Tonk",
+    "teacherName": "Sunita Sharma",
+    "studentName": "Arjun",
+    "planProblem": "Phone repair",
+    "planCustomer": "30+ students",
+    "planNextStep": "Buy tools",
+    "students": {
+      "arjun": "Arjun",
+      "neha": "Neha",
+      "rajesh": "Rajesh",
+      "pinky": "Pinky"
+    },
+    "lastActive": {
+      "mins2": "2 mins ago",
+      "mins15": "15 mins ago",
+      "hour1": "1 hour ago",
+      "now": "Active now"
+    },
+    "themes": {
+      "water": "Water supply",
+      "tools": "Farm tools",
+      "transport": "Rural transport"
+    }
+  }
+}

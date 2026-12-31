@@ -1,11 +1,12 @@
 "use client";
 
 import { Eye, EyeOff, Lock } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { FieldShell, inputClasses } from "./field";
 
-/** Password input with a 48px "Show / दिखाएँ" toggle. Paste and password managers work. */
+/** Password input with a 48px Show/Hide toggle. Paste and password managers work. */
 export function PasswordField({
   label,
   helper,
@@ -19,6 +20,7 @@ export function PasswordField({
   error?: ReactNode;
   trailingLabel?: ReactNode;
 }) {
+  const t = useTranslations("ui");
   const autoId = useId();
   const id = givenId ?? autoId;
   const [visible, setVisible] = useState(false);
@@ -57,7 +59,7 @@ export function PasswordField({
           ) : (
             <Eye className="size-5" aria-hidden="true" />
           )}
-          {visible ? "Hide" : "Show"}
+          {visible ? t("hide") : t("show")}
         </button>
       </div>
     </FieldShell>

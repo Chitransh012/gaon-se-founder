@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
 // Self-hosted by next/font: no request to Google from the student's phone.
@@ -16,10 +18,13 @@ const devanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Gaon Se Founder",
-  description: "Gaon Se Founder: coming soon",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    title: { default: t("title"), template: `%s · ${t("title")}` },
+    description: t("description"),
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -27,10 +32,21 @@ export const viewport: Viewport = {
   themeColor: "#0b1120",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale(); // from the cookie (i18n/request.ts)
+  const t = await getTranslations("common");
   return (
-    <html lang="en" className={`${inter.variable} ${devanagari.variable} antialiased`}>
-      <body className="min-h-dvh bg-bg text-text">{children}</body>
+    <html lang={locale} className={`${inter.variable} ${devanagari.variable} antialiased`}>
+      <body className="min-h-dvh bg-bg text-text">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3"
+        >
+          {t("skipToContent")}
+        </a>
+        {/* Gives client components (e.g. the password field) the same messages. */}
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

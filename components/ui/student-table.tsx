@@ -1,12 +1,15 @@
-import { Bi } from "./bi";
+import { useTranslations } from "next-intl";
+import { Avatar } from "./app-header";
 import { ChapterChip, type ChapterState } from "./badge";
 import { Button } from "./button";
-import { Avatar } from "./app-header";
 
 export interface StudentRow {
+  id: string;
+  /** Already translated by the caller. */
   name: string;
   chapters: { state: ChapterState; progress?: number }[];
   points: number;
+  /** Already translated by the caller. */
   lastActive: string;
 }
 
@@ -25,22 +28,23 @@ function Chips({ student }: { student: StudentRow }) {
  * stacked card list, so there is never horizontal scrolling.
  */
 export function StudentTable({ students, total }: { students: StudentRow[]; total: number }) {
+  const t = useTranslations("ui");
   return (
     <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
       {/* Phones: card list */}
       <ul className="divide-y divide-border md:hidden">
         {students.map((s) => (
-          <li key={s.name} className="flex flex-col gap-3 p-4">
+          <li key={s.id} className="flex flex-col gap-3 p-4">
             <div className="flex items-center gap-3">
               <Avatar name={s.name} />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{s.name}</p>
                 <p className="text-sm text-text-subtle">{s.lastActive}</p>
               </div>
-              <p className="font-semibold tabular-nums text-amber">★ {s.points}</p>
+              <p className="font-semibold tabular-nums text-amber">{t("pointsStar", { points: s.points })}</p>
             </div>
             <Chips student={s} />
-            <Button className="w-full">View Answers</Button>
+            <Button className="w-full">{t("viewAnswers")}</Button>
           </li>
         ))}
       </ul>
@@ -49,26 +53,18 @@ export function StudentTable({ students, total }: { students: StudentRow[]; tota
       <table className="hidden w-full text-left md:table">
         <thead className="bg-surface-2 text-sm text-text-muted">
           <tr>
+            <th scope="col" className="px-4 py-3 font-semibold">{t("student")}</th>
+            <th scope="col" className="px-4 py-3 font-semibold">{t("chapters")}</th>
+            <th scope="col" className="px-4 py-3 text-right font-semibold">{t("points")}</th>
+            <th scope="col" className="px-4 py-3 font-semibold">{t("lastActive")}</th>
             <th scope="col" className="px-4 py-3 font-semibold">
-              <Bi en="Student" hi="छात्र" />
-            </th>
-            <th scope="col" className="px-4 py-3 font-semibold">
-              Chapters 1–5
-            </th>
-            <th scope="col" className="px-4 py-3 text-right font-semibold">
-              Founder Points
-            </th>
-            <th scope="col" className="px-4 py-3 font-semibold">
-              Last Active
-            </th>
-            <th scope="col" className="px-4 py-3 font-semibold">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("actions")}</span>
             </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {students.map((s) => (
-            <tr key={s.name} className="hover:bg-surface-2/60">
+            <tr key={s.id} className="hover:bg-surface-2/60">
               <th scope="row" className="px-4 py-3 font-semibold">
                 <span className="flex items-center gap-3">
                   <Avatar name={s.name} />
@@ -78,10 +74,10 @@ export function StudentTable({ students, total }: { students: StudentRow[]; tota
               <td className="px-4 py-3">
                 <Chips student={s} />
               </td>
-              <td className="px-4 py-3 text-right tabular-nums">{s.points} pts</td>
+              <td className="px-4 py-3 text-right tabular-nums">{t("pointsValue", { points: s.points })}</td>
               <td className="px-4 py-3 text-text-muted">{s.lastActive}</td>
               <td className="px-4 py-3">
-                <Button>View Answers</Button>
+                <Button>{t("viewAnswers")}</Button>
               </td>
             </tr>
           ))}
@@ -89,10 +85,8 @@ export function StudentTable({ students, total }: { students: StudentRow[]; tota
       </table>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-text-subtle">
-        <span>
-          Showing {students.length} of {total} students
-        </span>
-        <nav aria-label="Pages" className="flex gap-2">
+        <span>{t("showingStudents", { shown: students.length, total })}</span>
+        <nav aria-label={t("pages")} className="flex gap-2">
           <Button aria-current="page" className="min-w-tap border-teal text-teal">
             1
           </Button>

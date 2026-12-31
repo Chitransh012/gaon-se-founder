@@ -69,10 +69,10 @@ export function Segmented({
  * Student bottom navigation for phones: max 4 items, icon + bilingual label,
  * respects the bottom safe area. Set `fixed` on real pages.
  */
-export function BottomNav({ items, fixed = true }: { items: NavItem[]; fixed?: boolean }) {
+export function BottomNav({ items, label, fixed = true }: { items: NavItem[]; label: string; fixed?: boolean }) {
   return (
     <nav
-      aria-label="Main"
+      aria-label={label}
       className={cn(
         "border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]",
         fixed && "fixed inset-x-0 bottom-0 z-30 md:hidden",

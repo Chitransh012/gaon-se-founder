@@ -89,10 +89,10 @@ const textColours = [
 ] as const;
 
 const students: StudentRow[] = [
-  { name: "Arjun", points: 340, lastActive: "2 mins ago", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "progress", progress: 60 }, { state: "locked" }] },
-  { name: "Neha", points: 480, lastActive: "15 mins ago", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }] },
-  { name: "Rajesh", points: 190, lastActive: "1 hr ago", chapters: [{ state: "done" }, { state: "done" }, { state: "progress", progress: 30 }, { state: "locked" }, { state: "locked" }] },
-  { name: "Pinky", points: 410, lastActive: "Active now", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "current" }] },
+  { id: "arjun", name: "Arjun", points: 340, lastActive: "2 mins ago", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "progress", progress: 60 }, { state: "locked" }] },
+  { id: "neha", name: "Neha", points: 480, lastActive: "15 mins ago", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }] },
+  { id: "rajesh", name: "Rajesh", points: 190, lastActive: "1 hr ago", chapters: [{ state: "done" }, { state: "done" }, { state: "progress", progress: 30 }, { state: "locked" }, { state: "locked" }] },
+  { id: "pinky", name: "Pinky", points: 410, lastActive: "Active now", chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "current" }] },
 ];
 
 export default async function DesignSystemPage() {
@@ -377,6 +377,7 @@ export default async function DesignSystemPage() {
           <div className="max-w-md overflow-hidden rounded-card border border-border">
             <p className="bg-surface-2 px-4 py-2 text-sm text-text-muted">Student bottom navigation (fixed on phones)</p>
             <BottomNav
+              label="Student navigation (demo)"
               fixed={false}
               items={[
                 { label: <Bi en="Map" hi="नक्शा" stacked />, href: "#navigation", active: true, icon: <MapIcon className={icon} aria-hidden="true" /> },
@@ -395,7 +396,7 @@ export default async function DesignSystemPage() {
                 <span className="font-semibold">Arjun</span>
                 <span className="text-sm text-amber">★ 340 pts</span>
               </span>
-              <LanguageToggle active="hi" />
+              <LanguageToggle />
               <IconButton label="Sound on"><Volume2 className={icon} aria-hidden="true" /></IconButton>
             </div>
           </Card>
