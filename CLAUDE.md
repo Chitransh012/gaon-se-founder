@@ -14,6 +14,27 @@
 - Never commit planning documents, PDFs or `design/references/`.
 - The user is learning: after each task, explain in simple words what changed and why.
 
+## Project status
+
+- **Phases done:**
+  - 0: setup
+  - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
+  - 2: design system, page skeleton
+  - 3: database + RLS (75 checks pass, `npm run check:rls`)
+  - 4.1: teacher sign-in (tested with a real email)
+- **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
+- **AI:**
+  - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
+  - `lib/safety.ts` runs before and after every call.
+  - The key is an Amplify secret.
+  - The free tier allows about 500 requests a day.
+- **Email:** Amplify's built-in sender, no SES.
+- **service_role:** server code can act as `service_role` and skip RLS.
+  - Only student join, student login and PIN reset may use it, each with full checks.
+  - Everything else runs as the signed-in user.
+- **Migrations:** files in `migrations/` keep LF line endings (`.gitattributes`), because Amplify checks their checksums. Never edit an applied migration: add a new one.
+- **Next step:** Phase 4.2, deciding the student sign-in design.
+
 ## AWS profile (project rule — takes precedence over everything below)
 
 - This project uses ONLY the AWS CLI profile `gsf`.
