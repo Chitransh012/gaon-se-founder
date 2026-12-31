@@ -1,0 +1,2 @@
+# Applied migrations are recorded by checksum: keep their bytes exactly (LF), on every OS.
+migrations/*.sql text eol=lf

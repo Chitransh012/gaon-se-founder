@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:rls": "node scripts/check-rls.mjs"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
+    "@aws-sdk/credential-providers": "^3.1200.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",
