@@ -9,7 +9,7 @@ export default async function TeacherRoomsLayout({ children }: LayoutProps<"/tea
   const { profile } = await requireTeacher();
   return (
     <>
-      <AppHeader logoHref="/teacher/rooms">
+      <AppHeader logoHref="/teacher/rooms" shortLogoOnPhone>
         <TeacherHeaderActions name={profile.display_name}>
           <SignOutButton />
         </TeacherHeaderActions>

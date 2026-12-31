@@ -1,4 +1,4 @@
-import { Bell, Copy } from "lucide-react";
+import { Bell } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -6,9 +6,10 @@ import type { ReactNode } from "react";
 import { setLocale } from "@/i18n/actions";
 import { cn } from "@/lib/cn";
 import { IconButton } from "./button";
+import { CopyCodeButton } from "./copy-button";
 
 /** Logo mark + bilingual wordmark, linking home. The PNG is served resized by next/image. */
-export function Logo({ compact = false, href = "/" }: { compact?: boolean; href?: string }) {
+export function Logo({ compact = false, shortOnPhone = false, href = "/" }: { compact?: boolean; shortOnPhone?: boolean; href?: string }) {
   const t = useTranslations("brand");
   return (
     <Link href={href} className="flex min-h-tap items-center gap-2.5 rounded-control">
@@ -24,7 +25,7 @@ export function Logo({ compact = false, href = "/" }: { compact?: boolean; href?
         />
       </span>
       {!compact && (
-        <span className="flex flex-col leading-tight">
+        <span className={cn("flex flex-col leading-tight", shortOnPhone && "max-sm:sr-only")}>
           <span className="text-gradient-brand text-sm font-bold tracking-wide whitespace-nowrap sm:text-base">
             {t("wordmark")}
           </span>
@@ -107,9 +108,7 @@ export function RoomCode({ code }: { code: string }) {
         <span className="font-bold tracking-wider text-amber tabular-nums">{t("roomCode", { code })}</span>
         <span className="text-xs text-text-muted">{t("writeOnBoard")}</span>
       </span>
-      <IconButton label={t("copyRoomCode", { code })} className="text-amber">
-        <Copy className="size-5" aria-hidden="true" />
-      </IconButton>
+      <CopyCodeButton code={code} className="text-amber" />
     </div>
   );
 }
@@ -119,15 +118,18 @@ export function AppHeader({
   children,
   center,
   logoHref,
+  shortLogoOnPhone,
 }: {
   children?: ReactNode;
   center?: ReactNode;
   logoHref?: string;
+  /** Phones: only the logo picture, when the right side has many buttons. */
+  shortLogoOnPhone?: boolean;
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
-        <Logo href={logoHref} />
+        <Logo href={logoHref} shortOnPhone={shortLogoOnPhone} />
         {center && (
           <div className="hidden flex-1 items-center justify-center gap-3 lg:flex">{center}</div>
         )}

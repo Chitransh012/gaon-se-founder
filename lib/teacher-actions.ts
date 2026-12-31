@@ -2,9 +2,22 @@
 
 // Server actions for teacher accounts. They run as the signed-in teacher (their JWT),
 // never as service_role, so the database's row-level security still applies.
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { createRoom } from "@/lib/backend/rooms";
 import { dbAs, getSession } from "@/lib/backend/server";
-import { readOwnProfile } from "@/lib/backend/teacher";
+import { readOwnProfile, requireTeacher } from "@/lib/backend/teacher";
+import { cleanRoomName } from "@/lib/room-name";
+
+/** Creates a room for the signed-in teacher. Null: the name is empty or too long. */
+export async function createRoomAction(nameInput: string): Promise<{ name: string; code: string } | null> {
+  const { db } = await requireTeacher(); // signed out: goes to the sign-in page
+  const name = cleanRoomName(nameInput);
+  if (!name) return null;
+  const room = await createRoom(db, name);
+  revalidatePath("/teacher/rooms"); // the list behind the form shows the new room
+  return { name: room.name, code: room.code };
+}
 
 export type SetupResult = { ok: false; reason: "signedOut" | "notVerified" | "failed" };
 

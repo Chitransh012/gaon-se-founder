@@ -15,7 +15,7 @@ export default defineConfig(({ mode }) => ({
   },
   test:
     mode === "preview"
-      ? // npm run check:students: uses the PREVIEW backend, so it needs internet and AWS sign-in.
+      ? // npm run check:students / check:rooms: use the PREVIEW backend, so they need internet and AWS sign-in.
         { include: ["lib/**/*.preview.ts"], testTimeout: 60_000, hookTimeout: 60_000, maxConcurrency: 6 }
       : // npm test: needs neither.
         { include: ["**/*.test.ts"], exclude: ["node_modules/**", ".next/**", ".amplify/**"] },
