@@ -25,7 +25,7 @@ export default function DemoPage() {
             <Laptop className="size-8 text-violet" aria-hidden="true" />
             <h2 className="text-lg font-semibold">{t("asTeacher")}</h2>
             <p className="text-text-muted">{t("asTeacherText")}</p>
-            <ButtonLink href="/teacher/rooms/demo" size="lg" className="mt-auto">{t("asTeacher")}</ButtonLink>
+            <ButtonLink href="/teacher/login" size="lg" className="mt-auto">{t("asTeacher")}</ButtonLink>
           </Card>
         </div>
       </main>

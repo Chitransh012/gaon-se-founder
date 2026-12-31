@@ -1,13 +1,18 @@
-// Shared frame for /teacher/rooms and /teacher/rooms/[id]: the teacher header.
-import { useTranslations } from "next-intl";
+// Shared frame for /teacher/rooms and /teacher/rooms/[id]: the teacher header with sign-out.
+// requireTeacher() sends anyone who isn't a signed-in, verified teacher away. Each page calls
+// it again too: a layout isn't re-run when moving between its pages, a page always is.
+import { SignOutButton } from "@/components/teacher-auth/sign-out-button";
 import { AppHeader, TeacherHeaderActions } from "@/components/ui/app-header";
+import { requireTeacher } from "@/lib/backend/teacher";
 
-export default function TeacherRoomsLayout({ children }: LayoutProps<"/teacher/rooms">) {
-  const t = useTranslations("sample");
+export default async function TeacherRoomsLayout({ children }: LayoutProps<"/teacher/rooms">) {
+  const { profile } = await requireTeacher();
   return (
     <>
       <AppHeader logoHref="/teacher/rooms">
-        <TeacherHeaderActions name={t("teacherName")} />
+        <TeacherHeaderActions name={profile.display_name}>
+          <SignOutButton />
+        </TeacherHeaderActions>
       </AppHeader>
       <main id="main" className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {children}

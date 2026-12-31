@@ -137,8 +137,8 @@ export function AppHeader({
   );
 }
 
-/** Teacher header right side: language, bell, teacher chip. */
-export function TeacherHeaderActions({ name }: { name: string }) {
+/** Teacher header right side: language, bell, teacher chip, then `children` (e.g. sign out). */
+export function TeacherHeaderActions({ name, children }: { name: string; children?: ReactNode }) {
   const t = useTranslations("ui");
   return (
     <>
@@ -153,6 +153,7 @@ export function TeacherHeaderActions({ name }: { name: string }) {
           <span className="text-xs text-text-muted">{t("teacher")}</span>
         </span>
       </span>
+      {children}
     </>
   );
 }

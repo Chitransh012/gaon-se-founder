@@ -88,10 +88,10 @@ const hashPin = (pin) => {
 
 // ---------- test users ----------
 const users = {}; // role -> { id, email, client }
-async function makeUser(role) {
+async function makeUser(role, { verified = true } = {}) {
   const email = `gsf-rls-${role}-${run}@example.com`;
   const password = randomBytes(18).toString("base64url");
-  const { data, error } = await admin.createUser({ email, password, name: `RLS test ${role}`, data: { emailVerified: true } });
+  const { data, error } = await admin.createUser({ email, password, name: `RLS test ${role}`, data: { emailVerified: verified } });
   if (error) throw new Error(`createUser ${role}: ${error.code ?? ""} ${error.message}`);
   const id = data?.user?.id ?? data?.id;
   users[role] = { id, email };
@@ -105,9 +105,11 @@ async function makeUser(role) {
 async function main() {
   const A = await makeUser("teacher-a");
   const B = await makeUser("teacher-b");
-  const S = await makeUser("student");
+  // Unverified, like the hidden student accounts planned for Phase 4.2.
+  const S = await makeUser("student", { verified: false });
 
-  // --- a user without a teacher profile can't create rooms ---
+  // --- an unverified account can't become a teacher, and so can't create rooms ---
+  await refused("Student", "creates a teacher profile (email not verified)", S.from("teacher_profiles").insert({ display_name: "Not a teacher" }).select("id"));
   await refused("Student", "creates a room (has no teacher profile)", S.from("rooms").insert({ name: "Hack", code: roomCode() }).select("id"));
 
   // --- teachers set themselves up (as themselves, through RLS) ---

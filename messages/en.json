@@ -135,7 +135,6 @@
     "emailPlaceholder": "teacher@school.org",
     "password": "Password",
     "forgot": "Forgot password?",
-    "remember": "Remember me",
     "signIn": "Sign in",
     "or": "or",
     "newTeacher": "New teacher? Create an account",
@@ -150,11 +149,34 @@
     "createAccount": "Create account",
     "haveAccount": "Already have an account? Sign in",
     "forgotTitle": "Reset your password",
-    "forgotSubtitle": "Enter your email. We'll send you a link to set a new password.",
-    "sendLink": "Send reset link",
-    "sentTitle": "Check your email",
-    "sentText": "If an account exists for that address, a reset link is on its way. It can take a minute.",
-    "backToLogin": "Back to sign in"
+    "forgotSubtitle": "Enter your email. We'll send you a 6-digit code to set a new password.",
+    "sendLink": "Send code",
+    "backToLogin": "Back to sign in",
+    "signingIn": "Signing in…",
+    "creatingAccount": "Creating account…",
+    "sendingCode": "Sending code…",
+    "verifyTitle": "Check your email",
+    "verifySubtitle": "We sent a 6-digit code to {email}. Enter it below to activate your account.",
+    "verifyEmailNote": "The email comes from Gaon Se Founder and is written in English. If you can't find it, check your spam folder.",
+    "code": "6-digit code",
+    "codeHelp": "The code works for 10 minutes.",
+    "verifyButton": "Verify email",
+    "verifying": "Checking…",
+    "resend": "Resend code",
+    "resendIn": "Resend code in {seconds}s",
+    "codeSent": "A new code is on its way.",
+    "finishing": "Setting up your account…",
+    "setupFailed": "We couldn't finish setting up your account. Please try again.",
+    "tryAgain": "Try again",
+    "changeEmail": "Use a different email",
+    "resetCodeSent": "If an account exists for {email}, we sent a 6-digit code to it.",
+    "newPassword": "New password",
+    "resetButton": "Set new password",
+    "resetting": "Saving…",
+    "resetDoneTitle": "Password changed",
+    "resetDoneText": "You can now sign in with your new password.",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
   },
   "rooms": {
     "title": "Your classes",
@@ -165,7 +187,8 @@
     "students": "{count, plural, one {# student} other {# students}}",
     "open": "Open",
     "openDashboard": "Open dashboard",
-    "sampleLabel": "Sample class"
+    "sampleLabel": "Sample class",
+    "paused": "Paused"
   },
   "room": {
     "tabDashboard": "Class dashboard",
@@ -199,7 +222,7 @@
     "asStudent": "Try as a student",
     "asStudentText": "See the chapter map, your points and your notebook.",
     "asTeacher": "Try as a teacher",
-    "asTeacherText": "See a class dashboard with sample students."
+    "asTeacherText": "Sign in as a teacher to open your own class dashboard."
   },
   "sample": {
     "className": "Class 8-B · Govt School Tonk",
@@ -225,5 +248,17 @@
       "tools": "Farm tools",
       "transport": "Rural transport"
     }
+  },
+  "authErrors": {
+    "wrongPassword": "That email and password don't match. Check them and try again.",
+    "emailTaken": "An account with this email already exists. Sign in instead, or reset your password.",
+    "passwordShort": "Use at least 8 characters for your password.",
+    "emailInvalid": "That email address doesn't look right.",
+    "codeWrong": "That code isn't right. Check the email and try again.",
+    "codeExpired": "That code has expired. Tap “Resend code” to get a new one.",
+    "tooManyTries": "Too many wrong codes. Tap “Resend code” to get a new one.",
+    "rateLimited": "Too many tries. Please wait {seconds} seconds and try again.",
+    "offline": "Can't reach the server. Check your internet and try again.",
+    "generic": "Something went wrong. Please try again."
   }
 }

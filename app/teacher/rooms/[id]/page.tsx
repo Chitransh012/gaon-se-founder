@@ -11,6 +11,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { PlaceholderNote } from "@/components/auth-card";
 import { RoomCode } from "@/components/ui/app-header";
@@ -20,15 +21,25 @@ import { Card, StatCard } from "@/components/ui/card";
 import { Tabs } from "@/components/ui/navigation";
 import { ProgressBar } from "@/components/ui/progress";
 import { StudentTable, type StudentRow } from "@/components/ui/student-table";
+import { requireTeacher } from "@/lib/backend/teacher";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function RoomDashboardPage({ params }: PageProps<"/teacher/rooms/[id]">) {
   const { id } = await params;
+  const { db } = await requireTeacher();
+  if (!UUID.test(id)) notFound();
+  // Runs as the teacher: another teacher's room simply isn't found (RLS), so it 404s.
+  const { data: room, error } = await db.from("rooms").select("id, name, code, status").eq("id", id).maybeSingle();
+  if (error) throw new Error(`Could not load the class: ${error.code} ${error.message}`);
+  if (!room) notFound();
+
   const t = await getTranslations("room");
   const ts = await getTranslations("sample");
   const icon = "size-5";
   const base = `/teacher/rooms/${encodeURIComponent(id)}`;
 
-  // Sample data until real rooms exist.
+  // Sample students and numbers until the student side is built (Phase 4).
   const students: StudentRow[] = [
     { id: "arjun", name: ts("students.arjun"), points: 340, lastActive: ts("lastActive.mins2"), chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "progress", progress: 60 }, { state: "locked" }] },
     { id: "neha", name: ts("students.neha"), points: 480, lastActive: ts("lastActive.mins15"), chapters: [{ state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }, { state: "done" }] },
@@ -48,8 +59,8 @@ export default async function RoomDashboardPage({ params }: PageProps<"/teacher/
       </ButtonLink>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <h1 className="text-2xl font-bold lg:text-3xl">{ts("className")}</h1>
-        <RoomCode code="GSF-482" />
+        <h1 className="text-2xl font-bold lg:text-3xl">{room.name}</h1>
+        <RoomCode code={room.code} />
       </div>
 
       <Tabs

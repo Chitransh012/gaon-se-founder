@@ -5,11 +5,22 @@
     "preview": {
       // Preview only: also trust the dev server on this laptop (npm run dev).
       // Production uses the root backend.auth below, which has no localhost.
+      // Keep this block the same as the root one apart from trustedOrigins.
       "backend": {
         "auth": {
-          "appName": "gaon-se-founder",
+          "appName": "Gaon Se Founder",
           "emailAndPassword": {
-            "enabled": true
+            "enabled": true,
+            // Deliberately NOT "requireEmailVerification": it is one switch for every
+            // account, and would also lock out the hidden student accounts (Phase 4.2).
+            // Teachers are held to verification by the app and by row-level security
+            // instead (see lib/backend/teacher.ts and the teacher_profiles policy).
+            "minPasswordLength": 8
+          },
+          // Emailed 6-digit codes for teacher email verification and password reset.
+          // disableSignUp: a code never creates an account on its own.
+          "plugins": {
+            "emailOtp": { "enabled": true, "otpLength": 6, "expiresIn": 600, "disableSignUp": true }
           },
           "trustedOrigins": ["http://localhost:3000"]
         }
@@ -23,9 +34,14 @@
   },
   "backend": {
     "auth": {
-      "appName": "gaon-se-founder",
+      "appName": "Gaon Se Founder",
       "emailAndPassword": {
-        "enabled": true
+        "enabled": true,
+        // See the note in env.preview: verification is enforced for teachers only.
+        "minPasswordLength": 8
+      },
+      "plugins": {
+        "emailOtp": { "enabled": true, "otpLength": 6, "expiresIn": 600, "disableSignUp": true }
       }
     }
   }
