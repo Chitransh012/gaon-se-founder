@@ -10,6 +10,9 @@ amplify.local.json
 # PDFs (never commit)
 *.pdf
 
+# Scratch files: test audio, experiments (never commit)
+/scratch/
+
 # Amplify Gen 3 build output (never commit)
 /.amplify/
 
