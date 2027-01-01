@@ -1,0 +1,566 @@
+{
+  "chapter": 5,
+  "scenes": [
+    {
+      "id": "to-jaipur",
+      "type": "story",
+      "background": "city-street",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried",
+          "enter": "left"
+        },
+        {
+          "id": "didi",
+          "pose": "idle",
+          "enter": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch5.to-jaipur.bus",
+          "audio": "ch5-to-jaipur-bus"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch5.to-jaipur.jay1",
+          "audio": "ch5-to-jaipur-jay1",
+          "pose": "worried"
+        },
+        {
+          "speaker": "didi",
+          "text": "story.ch5.to-jaipur.didi1",
+          "audio": "ch5-to-jaipur-didi1",
+          "pose": "happy"
+        }
+      ]
+    },
+    {
+      "id": "incubator",
+      "type": "story",
+      "background": "incubator",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "didi",
+          "pose": "idle"
+        },
+        {
+          "id": "neha-di",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "neha-di",
+          "text": "story.ch5.incubator.neha1",
+          "audio": "ch5-incubator-neha1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch5.incubator.team",
+          "audio": "ch5-incubator-team"
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "type": "job",
+      "job": "developer",
+      "title": {
+        "text": "story.ch5.developer.title",
+        "audio": "ch5-developer-title"
+      },
+      "work": {
+        "text": "story.ch5.developer.work",
+        "audio": "ch5-developer-work"
+      },
+      "like": {
+        "text": "story.ch5.developer.like",
+        "audio": "ch5-developer-like"
+      },
+      "start": {
+        "text": "story.ch5.developer.start",
+        "audio": "ch5-developer-start"
+      }
+    },
+    {
+      "id": "designer",
+      "type": "job",
+      "job": "designer",
+      "title": {
+        "text": "story.ch5.designer.title",
+        "audio": "ch5-designer-title"
+      },
+      "work": {
+        "text": "story.ch5.designer.work",
+        "audio": "ch5-designer-work"
+      },
+      "like": {
+        "text": "story.ch5.designer.like",
+        "audio": "ch5-designer-like"
+      },
+      "start": {
+        "text": "story.ch5.designer.start",
+        "audio": "ch5-designer-start"
+      }
+    },
+    {
+      "id": "marketer",
+      "type": "job",
+      "job": "marketer",
+      "title": {
+        "text": "story.ch5.marketer.title",
+        "audio": "ch5-marketer-title"
+      },
+      "work": {
+        "text": "story.ch5.marketer.work",
+        "audio": "ch5-marketer-work"
+      },
+      "like": {
+        "text": "story.ch5.marketer.like",
+        "audio": "ch5-marketer-like"
+      },
+      "start": {
+        "text": "story.ch5.marketer.start",
+        "audio": "ch5-marketer-start"
+      }
+    },
+    {
+      "id": "finance",
+      "type": "job",
+      "job": "finance",
+      "title": {
+        "text": "story.ch5.finance.title",
+        "audio": "ch5-finance-title"
+      },
+      "work": {
+        "text": "story.ch5.finance.work",
+        "audio": "ch5-finance-work"
+      },
+      "like": {
+        "text": "story.ch5.finance.like",
+        "audio": "ch5-finance-like"
+      },
+      "start": {
+        "text": "story.ch5.finance.start",
+        "audio": "ch5-finance-start"
+      }
+    },
+    {
+      "id": "one-team",
+      "type": "story",
+      "background": "incubator",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "didi",
+          "pose": "idle"
+        },
+        {
+          "id": "neha-di",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "neha-di",
+          "text": "story.ch5.one-team.neha1",
+          "audio": "ch5-one-team-neha1"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch5.one-team.jay1",
+          "audio": "ch5-one-team-jay1",
+          "pose": "happy"
+        },
+        {
+          "speaker": "didi",
+          "text": "story.ch5.one-team.didi1",
+          "audio": "ch5-one-team-didi1",
+          "pose": "happy"
+        }
+      ]
+    },
+    {
+      "id": "use-technology",
+      "type": "choice",
+      "background": "incubator",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "didi",
+          "pose": "idle"
+        },
+        {
+          "id": "neha-di",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch5.use-technology.question",
+          "audio": "ch5-use-technology-question"
+        }
+      ],
+      "choice": {
+        "no": 1,
+        "options": [
+          {
+            "id": "website",
+            "text": "story.ch5.use-technology.website",
+            "outcome": "story.ch5.use-technology.websiteOutcome",
+            "audio": "ch5-use-technology-websiteoutcome"
+          },
+          {
+            "id": "whatsapp-list",
+            "text": "story.ch5.use-technology.whatsapp",
+            "best": true,
+            "outcome": "story.ch5.use-technology.whatsappOutcome",
+            "audio": "ch5-use-technology-whatsappoutcome"
+          },
+          {
+            "id": "not-for-us",
+            "text": "story.ch5.use-technology.nothing",
+            "outcome": "story.ch5.use-technology.nothingOutcome",
+            "audio": "ch5-use-technology-nothingoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "start-pitch",
+      "type": "choice",
+      "background": "showcase",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch5.start-pitch.stage",
+          "audio": "ch5-start-pitch-stage"
+        },
+        {
+          "text": "story.ch5.start-pitch.pitch",
+          "audio": "ch5-start-pitch-pitch"
+        },
+        {
+          "text": "story.ch5.start-pitch.question",
+          "audio": "ch5-start-pitch-question"
+        }
+      ],
+      "choice": {
+        "no": 2,
+        "options": [
+          {
+            "id": "amazing",
+            "text": "story.ch5.start-pitch.amazing",
+            "outcome": "story.ch5.start-pitch.amazingOutcome",
+            "audio": "ch5-start-pitch-amazingoutcome"
+          },
+          {
+            "id": "real-problem",
+            "text": "story.ch5.start-pitch.problem",
+            "best": true,
+            "outcome": "story.ch5.start-pitch.problemOutcome",
+            "audio": "ch5-start-pitch-problemoutcome"
+          },
+          {
+            "id": "big-words",
+            "text": "story.ch5.start-pitch.words",
+            "outcome": "story.ch5.start-pitch.wordsOutcome",
+            "audio": "ch5-start-pitch-wordsoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "on-stage",
+      "type": "story",
+      "background": "showcase",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "jay",
+          "text": "story.ch5.on-stage.jay1",
+          "audio": "ch5-on-stage-jay1"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch5.on-stage.jay2",
+          "audio": "ch5-on-stage-jay2",
+          "pose": "happy"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "page",
+        "text": "story.ch5.on-stage.note"
+      }
+    },
+    {
+      "id": "why-trust",
+      "type": "story",
+      "background": "showcase",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch5.why-trust.ask",
+          "audio": "ch5-why-trust-ask"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch5.why-trust.jay1",
+          "audio": "ch5-why-trust-jay1"
+        },
+        {
+          "text": "story.ch5.why-trust.clap",
+          "audio": "ch5-why-trust-clap"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "page",
+        "text": "story.ch5.why-trust.note",
+        "from": 1
+      }
+    },
+    {
+      "id": "how-to-grow",
+      "type": "choice",
+      "background": "incubator",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "didi",
+          "pose": "idle"
+        },
+        {
+          "id": "neha-di",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "neha-di",
+          "text": "story.ch5.how-to-grow.neha1",
+          "audio": "ch5-how-to-grow-neha1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch5.how-to-grow.grant",
+          "audio": "ch5-how-to-grow-grant"
+        },
+        {
+          "text": "story.ch5.how-to-grow.question",
+          "audio": "ch5-how-to-grow-question"
+        }
+      ],
+      "choice": {
+        "no": 3,
+        "options": [
+          {
+            "id": "ten-shops",
+            "text": "story.ch5.how-to-grow.loan",
+            "outcome": "story.ch5.how-to-grow.loanOutcome",
+            "audio": "ch5-how-to-grow-loanoutcome"
+          },
+          {
+            "id": "phone-mitras",
+            "text": "story.ch5.how-to-grow.mitras",
+            "best": true,
+            "outcome": "story.ch5.how-to-grow.mitrasOutcome",
+            "audio": "ch5-how-to-grow-mitrasoutcome"
+          },
+          {
+            "id": "stay-small",
+            "text": "story.ch5.how-to-grow.small",
+            "outcome": "story.ch5.how-to-grow.smallOutcome",
+            "audio": "ch5-how-to-grow-smalloutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "three-villages",
+      "type": "story",
+      "background": "village-road",
+      "characters": [
+        {
+          "id": "phone-mitra",
+          "pose": "happy",
+          "enter": "left"
+        },
+        {
+          "id": "jay",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch5.three-villages.home",
+          "audio": "ch5-three-villages-home"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch5.three-villages.jay1",
+          "audio": "ch5-three-villages-jay1",
+          "pose": "happy"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "banner",
+        "text": "story.ch5.three-villages.banner"
+      }
+    },
+    {
+      "id": "your-turn",
+      "type": "story",
+      "background": "rooftop",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        },
+        {
+          "id": "arjun",
+          "pose": "happy"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "jay",
+          "text": "story.ch5.your-turn.jay1",
+          "audio": "ch5-your-turn-jay1"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch5.your-turn.jay2",
+          "audio": "ch5-your-turn-jay2",
+          "pose": "happy"
+        }
+      ]
+    },
+    {
+      "id": "lesson",
+      "type": "lesson",
+      "points": [
+        {
+          "text": "story.ch5.lesson.point1",
+          "audio": "ch5-lesson-point1"
+        },
+        {
+          "text": "story.ch5.lesson.point2",
+          "audio": "ch5-lesson-point2"
+        },
+        {
+          "text": "story.ch5.lesson.point3",
+          "audio": "ch5-lesson-point3"
+        }
+      ]
+    },
+    {
+      "id": "what-would-you",
+      "type": "prompt",
+      "prompt": {
+        "type": "what_would_you",
+        "title": "story.common.whatWouldYou",
+        "question": "story.ch5.what-would-you.question",
+        "audio": "ch5-what-would-you",
+        "options": [
+          {
+            "id": "mobile-app",
+            "text": "story.ch5.what-would-you.app"
+          },
+          {
+            "id": "more-mitras",
+            "text": "story.ch5.what-would-you.mitras"
+          },
+          {
+            "id": "accessories",
+            "text": "story.ch5.what-would-you.accessories"
+          },
+          {
+            "id": "teach-elders",
+            "text": "story.ch5.what-would-you.teach"
+          },
+          {
+            "id": "own-idea",
+            "text": "story.common.ownIdea",
+            "ask": "story.common.askOwnIdea",
+            "write": true
+          }
+        ],
+        "ask": "story.common.askMore"
+      }
+    },
+    {
+      "id": "big-dream",
+      "type": "prompt",
+      "prompt": {
+        "type": "founder_plan",
+        "title": "story.ch5.big-dream.title",
+        "question": "story.ch5.big-dream.question",
+        "audio": "ch5-big-dream",
+        "options": [
+          {
+            "id": "developer",
+            "text": "story.ch5.big-dream.developer"
+          },
+          {
+            "id": "designer",
+            "text": "story.ch5.big-dream.designer"
+          },
+          {
+            "id": "marketer",
+            "text": "story.ch5.big-dream.marketer"
+          },
+          {
+            "id": "finance",
+            "text": "story.ch5.big-dream.finance"
+          },
+          {
+            "id": "founder",
+            "text": "story.ch5.big-dream.founder"
+          },
+          {
+            "id": "other",
+            "text": "story.ch5.big-dream.other",
+            "ask": "story.ch5.big-dream.askOther"
+          }
+        ],
+        "ask": "story.ch5.big-dream.ask",
+        "write": true
+      }
+    }
+  ]
+}

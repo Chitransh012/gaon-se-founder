@@ -1,7 +1,7 @@
 import { art as c } from "../palette";
 import { Art, type ArtProps } from "../svg";
 
-/** A city street on a bright morning: tall buildings, shops, trees, an auto-rickshaw, a crossing. */
+/** A city street on a bright morning: tall buildings, a metro, shops, trees, an auto-rickshaw, a crossing. */
 export function CityStreet(props: ArtProps) {
   return (
     <Art viewBox="0 0 800 450" cover {...props}>
@@ -14,6 +14,14 @@ export function CityStreet(props: ArtProps) {
       <path d="M232 320V170h46v-34h40v64h34v-40h36v90h40V150l22-18 22 18v70h40v100z" fill={c.far} />
       <path d="M278 136h40v184h-22V136zM352 160h36v160h-16V160zM450 132l22 18v170h-22z" fill={c.farShade} />
       <path d="M232 170h46M278 136h40M352 160h36M428 150l22-18 22 18" stroke={c.white} strokeWidth="2" opacity=".7" />
+
+      {/* metro on its bridge */}
+      <path d="M300 300v40M400 300v40M500 300v40" stroke={c.whiteDeep} strokeWidth="14" />
+      <path d="M216 290h348v14H216z" fill={c.whiteShade} />
+      <path d="M262 288v-28q0-6 6-6h208q20 0 30 34z" fill={c.white} />
+      <path d="M262 278h240l4 10H262z" fill={c.magenta} />
+      <path d="M274 266h198" stroke={c.indigoShade} strokeWidth="12" strokeDasharray="20 8" strokeLinecap="butt" />
+      <path d="M340 254v34M410 254v34" stroke={c.whiteDeep} strokeWidth="2.5" />
 
       {/* near buildings, left and right */}
       <path d="M0 70h128v270H0z" fill={c.violet} />

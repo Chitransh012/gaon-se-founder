@@ -1,5 +1,5 @@
 // Names for the /dev/art page. The drawings themselves are in components/art/cast.ts.
-import { BACKGROUND_ART, CHARACTER_ART } from "@/components/art/cast";
+import { BACKGROUND_ART, CHARACTER_ART, JOB_ART } from "@/components/art/cast";
 
 export const CHARACTERS = [
   { name: "Jay", hi: "जय", Art: CHARACTER_ART.jay },
@@ -11,6 +11,14 @@ export const CHARACTERS = [
   { name: "Vikram Bhaiya", hi: "विक्रम भैया", Art: CHARACTER_ART["vikram-bhaiya"] },
   { name: "Neha Di", hi: "नेहा दी", Art: CHARACTER_ART["neha-di"] },
   { name: "Dadi", hi: "दादी", Art: CHARACTER_ART.dadi },
+  { name: "Phone Mitra", hi: "फ़ोन मित्र", Art: CHARACTER_ART["phone-mitra"] },
+];
+
+export const JOBS = [
+  { name: "Software developer", Art: JOB_ART.developer },
+  { name: "Designer", Art: JOB_ART.designer },
+  { name: "Marketer", Art: JOB_ART.marketer },
+  { name: "Finance manager", Art: JOB_ART.finance },
 ];
 
 export const BACKGROUNDS = [
@@ -24,4 +32,6 @@ export const BACKGROUNDS = [
   { name: "Jay's room", time: "evening", Art: BACKGROUND_ART["jay-room"] },
   { name: "Kitchen", time: "dinner time", Art: BACKGROUND_ART.kitchen },
   { name: "Dadi's home", time: "dusk", Art: BACKGROUND_ART["dadi-home"] },
+  { name: "Showcase stage", time: "event", Art: BACKGROUND_ART.showcase },
+  { name: "Village road", time: "morning", Art: BACKGROUND_ART["village-road"] },
 ];

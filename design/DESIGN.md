@@ -283,8 +283,9 @@ Follows the "student dashboard" mockup.
 
 Original flat 2D SVG drawings as React components, one small file each, shown on `/dev/art`.
 The style is approved. 9 characters: Jay, Didi, Papa, Ramesh Uncle, Salma Aunty, Arjun, Vikram Bhaiya,
-Neha Di, Dadi. 10 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator,
-Jay's room, kitchen, Dadi's home (the village home in other colours).
+Neha Di, Dadi, and a Phone Mitra on a cycle. 12 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator,
+Jay's room, kitchen, Dadi's home (the village home in other colours), showcase stage, village road.
+4 pictures of people at work (`jobs/`): software developer, designer, marketer, finance manager.
 
 - **Mood:** from the logo: indigo and violet, coral and amber warmth, teal accents, small crystals.
 - **Time of day:** dusk for the village home, bright morning for the market and city street, sunset
@@ -313,6 +314,13 @@ Jay's room, kitchen, Dadi's home (the village home in other colours).
   offer hangs on an amber cloth banner above the heads; a message shows on a phone. The lesson is a teal card with 3 numbered points. Prompts
   use tap-to-pick chips (if there is something to pick) and one text box, and always say that no answer is wrong.
 - **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
+
+- **Job cards:** a picture of someone at a desk with what they make beside them, the job's name, then
+  three short lines with an icon and a label: the work, who did it in our story, and a small thing to
+  try. Simple words, and always a link to something the student has seen Jay or his friends do.
+
+- **Next on long cards** (`next-bar.tsx`: job cards, lessons, prompts): on phones it stays just above the
+  bottom navigation while the card scrolls behind it. Something missing in a prompt is scrolled into view.
 
 ## 8. Performance budget (cheap Android)
 

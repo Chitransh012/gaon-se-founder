@@ -10,18 +10,25 @@ import { Market } from "./backgrounds/market";
 import { Mela } from "./backgrounds/mela";
 import { MobileShop } from "./backgrounds/mobile-shop";
 import { Rooftop } from "./backgrounds/rooftop";
+import { Showcase } from "./backgrounds/showcase";
 import { DadiHome, VillageHome } from "./backgrounds/village-home";
+import { VillageRoad } from "./backgrounds/village-road";
 import { Arjun } from "./characters/arjun";
 import { Dadi } from "./characters/dadi";
 import { Didi } from "./characters/didi";
 import { Jay } from "./characters/jay";
 import { NehaDi } from "./characters/neha-di";
 import { Papa } from "./characters/papa";
+import { PhoneMitra } from "./characters/phone-mitra";
 import { RameshUncle } from "./characters/ramesh-uncle";
 import { SalmaAunty } from "./characters/salma-aunty";
 import { VikramBhaiya } from "./characters/vikram-bhaiya";
+import { Designer } from "./jobs/designer";
+import { Developer } from "./jobs/developer";
+import { Finance } from "./jobs/finance";
+import { Marketer } from "./jobs/marketer";
 import type { ArtProps, CharacterProps } from "./svg";
-import type { BackgroundId, CharacterId } from "@/lib/story/format";
+import type { BackgroundId, CharacterId, JobId } from "@/lib/story/format";
 
 export const CHARACTER_ART: Record<CharacterId, ComponentType<CharacterProps>> = {
   jay: Jay,
@@ -33,7 +40,11 @@ export const CHARACTER_ART: Record<CharacterId, ComponentType<CharacterProps>> =
   "vikram-bhaiya": VikramBhaiya,
   "neha-di": NehaDi,
   dadi: Dadi,
+  "phone-mitra": PhoneMitra,
 };
+
+/** People at work, for the job cards. */
+export const JOB_ART: Record<JobId, ComponentType<ArtProps>> = { developer: Developer, designer: Designer, marketer: Marketer, finance: Finance };
 
 export const BACKGROUND_ART: Record<BackgroundId, ComponentType<ArtProps>> = {
   "village-home": VillageHome,
@@ -46,4 +57,6 @@ export const BACKGROUND_ART: Record<BackgroundId, ComponentType<ArtProps>> = {
   incubator: Incubator,
   "jay-room": JayRoom,
   kitchen: Kitchen,
+  showcase: Showcase,
+  "village-road": VillageRoad,
 };

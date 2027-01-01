@@ -5,9 +5,9 @@
 // Names of files that exist are listed in content/audio.json; anything else is silently skipped.
 import { POSES, type Pose } from "@/components/art/svg";
 
-export const CHARACTER_IDS = ["jay", "didi", "papa", "ramesh-uncle", "salma-aunty", "arjun", "vikram-bhaiya", "neha-di", "dadi"] as const;
+export const CHARACTER_IDS = ["jay", "didi", "papa", "ramesh-uncle", "salma-aunty", "arjun", "vikram-bhaiya", "neha-di", "dadi", "phone-mitra"] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
-export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room", "kitchen", "dadi-home"] as const;
+export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room", "kitchen", "dadi-home", "showcase", "village-road"] as const;
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 /** Listed left to right as they stand on the stage, 3 at most. */
@@ -112,6 +112,27 @@ export interface LessonScene extends SceneId {
   points: { text: string; audio?: string }[];
 }
 
+export const JOB_IDS = ["developer", "designer", "marketer", "finance"] as const;
+export type JobId = (typeof JOB_IDS)[number];
+interface Line {
+  text: string;
+  audio?: string;
+}
+/** A card about a job: a picture of someone doing it, and three short lines (at most 15 words each). */
+export interface JobScene extends SceneId {
+  type: "job";
+  /** Which picture to show. */
+  job: JobId;
+  title: Line;
+  /** What the person does. */
+  work: Line;
+  /** Who did something like it in the story. */
+  like: Line;
+  /** A small thing the student can try. */
+  start: Line;
+}
+export const jobLines = (scene: JobScene): Line[] => [scene.title, scene.work, scene.like, scene.start];
+
 export const PROMPT_TYPES = ["what_would_you", "founder_plan"] as const;
 export type PromptType = (typeof PROMPT_TYPES)[number];
 export interface PromptOption {
@@ -145,7 +166,7 @@ export interface PromptScene extends SceneId {
 
 /** Scenes with a picture and speech bubbles. */
 export type StageScene = StoryScene | ChoiceScene;
-export type Scene = StageScene | LessonScene | PromptScene;
+export type Scene = StageScene | LessonScene | JobScene | PromptScene;
 export const hasStage = (scene: Scene): scene is StageScene => scene.type === "story" || scene.type === "choice";
 
 export const PROMPT_TEXT_MAX = 300;
@@ -178,6 +199,7 @@ const notebookKeys = (book: Notebook): string[] =>
 export function textKeys(chapter: Chapter): string[] {
   return chapter.scenes.flatMap((s) => {
     if (s.type === "lesson") return s.points.map((p) => p.text);
+    if (s.type === "job") return jobLines(s).map((l) => l.text);
     if (s.type === "prompt") {
       const { title, question, ask, options, also } = s.prompt;
       return [title, question, ask, ...(also ? [also.question] : []), ...[...options, ...(also?.options ?? [])].flatMap((o) => (o.ask ? [o.text, o.ask] : [o.text]))];
@@ -192,6 +214,7 @@ export function textKeys(chapter: Chapter): string[] {
 
 function audioNames(scene: Scene): (string | undefined)[] {
   if (scene.type === "lesson") return scene.points.map((p) => p.audio);
+  if (scene.type === "job") return jobLines(scene).map((l) => l.audio);
   if (scene.type === "prompt") return [scene.prompt.audio, scene.prompt.also?.audio];
   return [...scene.bubbles.map((b) => b.audio), ...(scene.type === "choice" ? scene.choice.options.map((o) => o.audio) : [])];
 }
@@ -209,6 +232,12 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
     if (!/^[a-z0-9-]{1,40}$/.test(scene.id)) bad("id must be small letters, digits and -");
     if (ids.has(scene.id)) bad("id is used twice");
     ids.add(scene.id);
+    const checkWords = (key: string) => {
+      for (const [lang, find] of Object.entries(texts)) {
+        const words = wordCount(find(key) ?? "");
+        if (words > MAX_BUBBLE_WORDS) bad(`"${key}" has ${words} words in ${lang} (at most ${MAX_BUBBLE_WORDS})`);
+      }
+    };
     const checkOptions = (options: { id: string }[], most: number) => {
       if (options.length < 2 || options.length > most) bad(`needs 2 to ${most} options`);
       if (new Set(options.map((o) => o.id)).size !== options.length) bad("has the same option id twice");
@@ -216,6 +245,11 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
     };
     if (scene.type === "lesson") {
       if (scene.points.length < 1 || scene.points.length > 4) bad("needs 1 to 4 points");
+      continue;
+    }
+    if (scene.type === "job") {
+      if (!JOB_IDS.includes(scene.job)) bad(`unknown job "${scene.job}"`);
+      for (const l of jobLines(scene)) checkWords(l.text);
       continue;
     }
     if (scene.type === "prompt") {
@@ -245,10 +279,7 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
     for (const b of scene.bubbles) {
       if (b.speaker !== undefined && !cast.includes(b.speaker)) bad(`"${b.speaker}" speaks but isn't in the scene`);
       if (b.pose !== undefined && !POSES.includes(b.pose)) bad(`unknown pose "${b.pose}"`);
-      for (const [lang, find] of Object.entries(texts)) {
-        const words = wordCount(find(b.text) ?? "");
-        if (words > MAX_BUBBLE_WORDS) bad(`"${b.text}" has ${words} words in ${lang} (at most ${MAX_BUBBLE_WORDS})`);
-      }
+      checkWords(b.text);
     }
 
     if (scene.type === "choice") {
@@ -257,7 +288,7 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
       checkOptions(options, 4);
       if (!options.some((o) => o.best)) bad("needs a best option");
       if (options.some((o) => !o.best && !o.outcome)) bad("every option that isn't best needs an outcome");
-    } else if (scene.type !== "story") bad("type must be story, choice, lesson or prompt");
+    } else if (scene.type !== "story") bad("type must be story, choice, lesson, job or prompt");
     const book = scene.notebook;
     if (book?.type === "ticks" && (book.done > book.total || book.total > 6)) bad("has a notebook with too many ticks");
     if (book?.type === "counter" && Math.max(book.to, book.start ?? 0) > (book.of ?? 12)) bad("has a notebook with too many dots");

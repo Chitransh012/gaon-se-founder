@@ -355,7 +355,11 @@
     "moneyOut": "Money out",
     "profit": "Profit",
     "customers": "Customers",
-    "week": "Week {n}"
+    "week": "Week {n}",
+    "jobMeet": "Meet this job",
+    "jobWork": "The work",
+    "jobLike": "In our story",
+    "jobStart": "Try it yourself"
   },
   "story": {
     "cast": {
@@ -367,7 +371,8 @@
       "arjun": "Arjun",
       "vikram-bhaiya": "Vikram Bhaiya",
       "neha-di": "Neha Di",
-      "dadi": "Dadi"
+      "dadi": "Dadi",
+      "phone-mitra": "Phone Mitra"
     },
     "common": {
       "whatWouldYou": "What would you have done?",
@@ -690,6 +695,121 @@
         "title": "Your backup plan",
         "question": "What could go wrong with your idea, and what would you do then?",
         "ask": "Write one or two lines"
+      }
+    },
+    "ch5": {
+      "to-jaipur": {
+        "bus": "It's Sunday. Papa says yes, so Jay and Didi take the bus to Jaipur.",
+        "jay1": "Everyone here looks so smart.",
+        "didi1": "You've fixed 60 phones. You belong here."
+      },
+      "incubator": {
+        "neha1": "Welcome, both of you! Come, meet four people who work here.",
+        "team": "Together they are building one app for farmers. Each does a different job."
+      },
+      "developer": {
+        "title": "Software developer",
+        "work": "She writes code: instructions that make the farmers' app work.",
+        "like": "Like Arjun: he finds what is broken, then fixes it step by step.",
+        "start": "Like puzzles? Try a free coding game, even on a phone."
+      },
+      "designer": {
+        "title": "Designer",
+        "work": "He makes the app easy to use: big buttons, clear pictures, simple words.",
+        "like": "Like Jay's slate: just a few words, and everyone understood.",
+        "start": "Like drawing? Make a better poster for a shop near you."
+      },
+      "marketer": {
+        "title": "Marketer",
+        "work": "She tells farmers about the app, with fun videos and stories.",
+        "like": "Like Ramesh Uncle, who showed everyone his fixed phone.",
+        "start": "Like talking to people? Ask a shopkeeper how customers come."
+      },
+      "finance": {
+        "title": "Finance manager",
+        "work": "He tracks money in and out, so the business never runs short.",
+        "like": "Like Jay's notebook: Rs 350 in, Rs 120 out, Rs 230 profit.",
+        "start": "Like numbers? For one week, write down every rupee you spend."
+      },
+      "one-team": {
+        "neha1": "That startup, a new business, began with one small shop, like yours.",
+        "jay1": "I only knew about doctors, teachers and police. There are so many jobs!",
+        "didi1": "And you've already tried a little of all four!"
+      },
+      "use-technology": {
+        "question": "How can technology help Jay's business grow?",
+        "website": "Make a fancy website first.",
+        "websiteOutcome": "The website looks nice, but nobody in the village opens it.",
+        "whatsapp": "Take bookings on WhatsApp, and keep one list of all repairs that Arjun can see too.",
+        "whatsappOutcome": "Didi helps him set it up. The first bookings come in from 3 nearby villages!",
+        "nothing": "Nothing. Technology is only for big companies.",
+        "nothingOutcome": "Neha Di: “Even a chai stall uses UPI now.”"
+      },
+      "start-pitch": {
+        "stage": "Jay is on stage! Didi and Neha Di sit in the first row.",
+        "pitch": "He has 2 minutes to explain his business. This is called a “pitch”.",
+        "question": "What should Jay say first?",
+        "amazing": "“My business is amazing. It will be huge!”",
+        "amazingOutcome": "People look bored. Everyone says that! What problem does Jay solve?",
+        "problem": "“8 out of 10 people lose a full day and Rs 100 bus fare to fix a phone.”",
+        "problemOutcome": "A real problem and a real number. Heads nod as Jay speaks!",
+        "words": "Lots of technical words, to sound smart.",
+        "wordsOutcome": "People look confused. If they don't understand, they can't help."
+      },
+      "on-stage": {
+        "jay1": "Ramesh Uncle's phone stayed broken for 2 months. He had no time to go.",
+        "jay2": "Now we pick up phones from home and fix them the same day.",
+        "note": "8 out of 10 people lose 1 day + Rs 100"
+      },
+      "why-trust": {
+        "ask": "Someone in the audience asks: “Why should we trust a 15-year-old?”",
+        "jay1": "60 phones fixed, 40 happy customers, and every promise kept.",
+        "clap": "He holds up his notebook. The whole hall claps!",
+        "note": "60 phones fixed, 40 happy customers"
+      },
+      "how-to-grow": {
+        "neha1": "We'd love to guide you, with a small grant. Papa has said yes too!",
+        "grant": "A grant is money to grow your work. You don't have to return it.",
+        "question": "How should Jay grow now?",
+        "loan": "Take a big loan too, and open 10 shops at once.",
+        "loanOutcome": "Papa is alarmed: “And if the shops don't run, who repays the loan?” That's too big a jump.",
+        "mitras": "Start with the 3 nearby villages. Train young people there as “Phone Mitras” who earn too.",
+        "mitrasOutcome": "Three Phone Mitras join! Jay and Arjun teach them everything they know.",
+        "small": "Stay small, and say no to the help.",
+        "smallOutcome": "Neha Di: “Small is fine. But think: who else could you help?”"
+      },
+      "three-villages": {
+        "home": "Back home, a new banner goes up. The Phone Mitras ride off to work!",
+        "jay1": "They work all week. Arjun and I, only on Sundays. Studies come first!",
+        "banner": "Phone Mitra Seva, now in 3 villages"
+      },
+      "your-turn": {
+        "jay1": "Every problem around us is a business waiting to happen.",
+        "jay2": "I started with Rs 500 and a notebook. Now it's your turn!"
+      },
+      "lesson": {
+        "point1": "Simple technology like WhatsApp, UPI or a shared list helps a small business reach many more people.",
+        "point2": "A good pitch starts with a real problem, a real story and a real number.",
+        "point3": "Grow step by step, and help others grow with you."
+      },
+      "what-would-you": {
+        "question": "How would you have grown Jay's business?",
+        "app": "Make a mobile app",
+        "mitras": "Phone Mitras in more villages",
+        "accessories": "Sell phone accessories",
+        "teach": "Teach elders to use phones"
+      },
+      "big-dream": {
+        "title": "Your big dream",
+        "question": "Which job from the incubator would you like to try one day?",
+        "developer": "Software developer",
+        "designer": "Designer",
+        "marketer": "Marketer",
+        "finance": "Finance manager",
+        "founder": "Founder",
+        "other": "Something else",
+        "ask": "If your idea worked, how would your village or basti look in 5 years?",
+        "askOther": "Which job? And if your idea worked, how would your village or basti look in 5 years?"
       }
     }
   }

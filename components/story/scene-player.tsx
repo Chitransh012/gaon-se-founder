@@ -6,13 +6,15 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
-import { hasStage, type Chapter, type Option } from "@/lib/story/format";
+import { hasStage, jobLines, type Chapter, type Option } from "@/lib/story/format";
 import { mixOptions } from "@/lib/story/mix";
 import { outbox } from "@/lib/story/outbox";
 import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
 import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
+import { JobCard } from "./job-card";
 import { LessonCard } from "./lesson-card";
+import { NextBar } from "./next-bar";
 import { PromptCard } from "./prompt-card";
 import { placeOf, Stage } from "./stage";
 
@@ -43,7 +45,7 @@ export function ScenePlayer(props: ScenePlayerProps) {
   return <Playing {...props} />;
 }
 
-/** talk: bubbles, options, a lesson or a prompt. again: a gentle outcome. won: a short celebration. end: finished. */
+/** talk: bubbles, options, a lesson, a job or a prompt. again: a gentle outcome. won: a short celebration. end: finished. */
 type Step = "talk" | "again" | "won" | "end";
 
 // Longer than an accidental double tap, too short to feel.
@@ -80,6 +82,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
     step === "again" || step === "won" ? [picked?.audio]
     : step === "end" ? []
     : scene.type === "lesson" ? scene.points.map((p) => p.audio)
+    : scene.type === "job" ? jobLines(scene).map((l) => l.audio)
     : scene.type === "prompt" ? [scene.prompt.audio, scene.prompt.also?.audio]
     : [line?.audio];
   useVoice(speech, voices);
@@ -93,6 +96,8 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
   }
 
   function open(next: number) {
+    // A long card may have been scrolled; the next scene starts at its top.
+    window.scrollTo(0, 0);
     setPicked(null);
     setTried([]);
     setBubble(0);
@@ -160,6 +165,12 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
     );
   }
 
+  const nextButton = (
+    <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, step === "won" ? () => open(index + 1) : next)}>
+      {t("next")}
+      <ArrowRight className="size-5" aria-hidden="true" />
+    </Button>
+  );
   const speaker = stage && line?.speaker ? stage.characters.findIndex((c) => c.id === line.speaker) : -1;
   return (
     <div className="flex flex-col gap-4 max-sm:gap-3">
@@ -175,6 +186,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
 
       <div ref={panel} tabIndex={-1} aria-live="polite" className="focus:outline-none">
         {scene.type === "lesson" && <LessonCard scene={scene} texts={texts} />}
+        {scene.type === "job" && <JobCard key={scene.id} scene={scene} texts={texts} />}
         {scene.type === "prompt" && (
           <PromptCard key={scene.id} prompt={scene.prompt} texts={texts} saved={replay ? story.prompts[scene.prompt.type] : undefined} onDone={answer} />
         )}
@@ -234,12 +246,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
           {t("tryAgain")}
         </Button>
       )}
-      {((step === "talk" && !choosing && scene.type !== "prompt") || (step === "won" && !movesOn)) && (
-        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, step === "won" ? () => open(index + 1) : next)}>
-          {t("next")}
-          <ArrowRight className="size-5" aria-hidden="true" />
-        </Button>
-      )}
+      {((step === "talk" && !choosing && scene.type !== "prompt") || (step === "won" && !movesOn)) && (stage ? nextButton : <NextBar>{nextButton}</NextBar>)}
     </div>
   );
 }

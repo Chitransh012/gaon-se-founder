@@ -39,7 +39,7 @@ export function Stage({ scene, bubble, texts, picked, celebrate = false }: {
         // The last bubble so far that this character said.
         const spoke = lastSpoke(scene, c.id, bubble);
         const entering = c.enter && spoke < 1;
-        const move: MoveName = celebrate ? "happy" : entering ? (c.enter === "left" ? "walkIn" : "walkInRight") : spoke >= 0 ? "bounce" : "still";
+        const move: MoveName = celebrate ? "happy" : entering ? (c.id === "phone-mitra" ? "rideIn" : c.enter === "left" ? "walkIn" : "walkInRight") : spoke >= 0 ? "bounce" : "still";
         return (
           <Actor
             // A new key plays the next movement; the same key leaves the character in peace.
@@ -49,7 +49,8 @@ export function Stage({ scene, bubble, texts, picked, celebrate = false }: {
             pose={celebrate ? "happy" : ((spoke === bubble ? scene.bubbles[bubble].pose : undefined) ?? c.pose)}
             at={at}
             flip={at > 50}
-            className={cn("bottom-[4%] sm:w-[19%]", small ? "w-[20%]" : hasBoard(scene.notebook) ? "w-[23%]" : "w-[27%]")}
+            // A cycle needs more room, at the same scale.
+            className={cn("bottom-[4%]", c.id === "phone-mitra" ? "sm:w-[25.7%]" : "sm:w-[19%]", c.id === "phone-mitra" ? "w-[36.5%]" : small ? "w-[20%]" : hasBoard(scene.notebook) ? "w-[23%]" : "w-[27%]")}
           />
         );
       })}

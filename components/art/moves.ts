@@ -40,6 +40,12 @@ export const MOVES = {
       transition: { duration: 2.1, ease: "easeInOut" },
     },
   },
+  // On a cycle: smooth, without steps, slower at the end. From the left only, as it faces right.
+  rideIn: {
+    pose: "happy",
+    from: { x: "-100%" },
+    travel: { x: ["-100%", "0%"], transition: { duration: 2.1, ease: "easeOut" } },
+  },
   bounce: {
     pose: "idle",
     body: { y: [0, 0, -30, 0, -8, 0], scaleY: [1, 0.92, 1.05, 0.94, 1, 1], scaleX: [1, 1.06, 0.97, 1.05, 1, 1], transition: hop },

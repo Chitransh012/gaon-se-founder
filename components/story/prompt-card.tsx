@@ -3,11 +3,13 @@
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { FieldShell, inputClasses } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 import { joinPicks, needsText, pickLists, PROMPT_TEXT_MAX, splitPicks, type Prompt } from "@/lib/story/format";
 import { cleanText, isAnswered, type Answer } from "@/lib/story/progress";
+import { NextBar } from "./next-bar";
 
 /**
  * A question about the student's own ideas: tap an answer in each list (none, one or two), and add words in
@@ -29,13 +31,21 @@ export function PromptCard({ prompt, texts, saved, onDone }: {
   const option = joinPicks(picks);
   const ask = lists.flatMap((list, i) => list.find((o) => o.id === picks[i])?.ask ?? [])[0] ?? prompt.ask;
 
+  /** Next is always in view, but what is missing may not be: go there. */
+  function showError(at: number | "text") {
+    flushSync(() => setError(at));
+    const text = at === "text";
+    document.getElementById(text ? id : `${id}-pick-${at}`)?.scrollIntoView({ block: "center" });
+    if (text) document.getElementById(id)?.focus({ preventScroll: true });
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     const answer: Answer = { option, text: cleanText(text), language: locale };
     const missing = lists.findIndex((_, i) => !picks[i]);
     if (saved) onDone(saved);
-    else if (missing >= 0) setError(missing);
-    else if (!isAnswered(prompt, answer)) setError("text");
+    else if (missing >= 0) showError(missing);
+    else if (!isAnswered(prompt, answer)) showError("text");
     else onDone(answer);
   }
 
@@ -79,13 +89,15 @@ export function PromptCard({ prompt, texts, saved, onDone }: {
           aria-required={needsText(prompt, option) || undefined}
           aria-invalid={error === "text" || undefined}
           aria-describedby={error === "text" ? `${id}-error` : saved ? undefined : `${id}-helper`}
-          className={cn(inputClasses, "min-h-20 resize-none py-3")}
+          className={cn(inputClasses, "min-h-20 scroll-mb-44 resize-none py-3")}
         />
       </FieldShell>
-      <Button type="submit" variant="primary" size="lg" className="w-full">
-        {t("next")}
-        <ArrowRight className="size-5" aria-hidden="true" />
-      </Button>
+      <NextBar>
+        <Button type="submit" variant="primary" size="lg" className="w-full">
+          {t("next")}
+          <ArrowRight className="size-5" aria-hidden="true" />
+        </Button>
+      </NextBar>
     </form>
   );
 }
