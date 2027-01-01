@@ -2,11 +2,15 @@ import { Actor } from "@/components/art/actor";
 import { BACKGROUND_ART, CHARACTER_ART } from "@/components/art/cast";
 import type { MoveName } from "@/components/art/moves";
 import { cn } from "@/lib/cn";
-import type { CharacterId, SceneCharacter, StageScene } from "@/lib/story/format";
+import type { CharacterId, Option, StageScene } from "@/lib/story/format";
 import { NotebookPage } from "./notebook-page";
 
+/** These are too wide to lie between two people. */
+const hasBoard = (notebook: StageScene["notebook"]) => notebook?.type === "money" || notebook?.type === "shop";
+
 /** Where each character stands: the middle of their feet, in % of the stage's width. */
-export function placeOf(characters: SceneCharacter[], i: number): number {
+export function placeOf({ characters, notebook }: StageScene, i: number): number {
+  if (hasBoard(notebook)) return [12, 31][i]; // the board needs the right half
   if (characters.length === 1) return characters[0].enter === "right" ? 68 : 32;
   return (characters.length === 2 ? [24, 76] : [17, 50, 83])[i];
 }
@@ -17,14 +21,21 @@ export function placeOf(characters: SceneCharacter[], i: number): number {
  * The picture above the speech bubble. Only one or two characters move at a time, and only with
  * transforms, which cheap phones draw smoothly. Hidden from screen readers: the bubbles tell the story.
  */
-export function Stage({ scene, bubble, texts, celebrate = false }: { scene: StageScene; bubble: number; texts: Record<string, string>; celebrate?: boolean }) {
+export function Stage({ scene, bubble, texts, picked, celebrate = false }: {
+  scene: StageScene;
+  bubble: number;
+  texts: Record<string, string>;
+  /** The option whose outcome is being shown. */
+  picked?: Option;
+  celebrate?: boolean;
+}) {
   const Background = BACKGROUND_ART[scene.background];
   const small = scene.type === "choice";
   return (
     <div aria-hidden="true" className={cn("relative overflow-hidden rounded-card border border-border sm:aspect-video sm:h-auto", small ? "h-[max(9.5rem,22dvh)]" : "h-[max(12rem,min(75vw,31dvh))]")}>
       <Background className="absolute inset-0 size-full" />
       {scene.characters.map((c, i) => {
-        const at = placeOf(scene.characters, i);
+        const at = placeOf(scene, i);
         // The last bubble so far that this character said.
         const spoke = lastSpoke(scene, c.id, bubble);
         const entering = c.enter && spoke < 1;
@@ -38,11 +49,13 @@ export function Stage({ scene, bubble, texts, celebrate = false }: { scene: Stag
             pose={celebrate ? "happy" : ((spoke === bubble ? scene.bubbles[bubble].pose : undefined) ?? c.pose)}
             at={at}
             flip={at > 50}
-            className={cn("bottom-[4%] sm:w-[19%]", small ? "w-[20%]" : "w-[27%]")}
+            className={cn("bottom-[4%] sm:w-[19%]", small ? "w-[20%]" : hasBoard(scene.notebook) ? "w-[23%]" : "w-[27%]")}
           />
         );
       })}
-      {scene.notebook && bubble >= (scene.notebook.from ?? 0) && <NotebookPage key={scene.id} notebook={scene.notebook} texts={texts} middle={scene.characters.length > 1} />}
+      {scene.notebook && bubble >= (scene.notebook.from ?? 0) && (
+        <NotebookPage key={scene.id} notebook={scene.notebook} texts={texts} bubble={bubble} middle={scene.characters.length > 1} solved={celebrate} result={picked?.result} />
+      )}
     </div>
   );
 }

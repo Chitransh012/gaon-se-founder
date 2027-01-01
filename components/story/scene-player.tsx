@@ -80,7 +80,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
     step === "again" || step === "won" ? [picked?.audio]
     : step === "end" ? []
     : scene.type === "lesson" ? scene.points.map((p) => p.audio)
-    : scene.type === "prompt" ? [scene.prompt.audio]
+    : scene.type === "prompt" ? [scene.prompt.audio, scene.prompt.also?.audio]
     : [line?.audio];
   useVoice(speech, voices);
 
@@ -171,7 +171,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
       </div>
       {replay && <p className="text-sm text-text-muted">{t("replay")}</p>}
 
-      {stage && <Stage scene={stage} bubble={bubble} texts={texts} celebrate={step === "won"} />}
+      {stage && <Stage scene={stage} bubble={bubble} texts={texts} picked={step === "again" || step === "won" ? picked ?? undefined : undefined} celebrate={step === "won"} />}
 
       <div ref={panel} tabIndex={-1} aria-live="polite" className="focus:outline-none">
         {scene.type === "lesson" && <LessonCard scene={scene} texts={texts} />}
@@ -191,7 +191,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
           >
             {line.speaker && (
               <>
-                <span aria-hidden="true" className="absolute -top-2 size-5 -translate-x-1/2 rotate-45 bg-text" style={{ left: `${placeOf(stage.characters, speaker)}%` }} />
+                <span aria-hidden="true" className="absolute -top-2 size-5 -translate-x-1/2 rotate-45 bg-text" style={{ left: `${placeOf(stage, speaker)}%` }} />
                 <p className="relative text-sm font-bold text-ink/70">{names[line.speaker]}</p>
               </>
             )}

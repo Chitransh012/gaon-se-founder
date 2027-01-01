@@ -7,7 +7,7 @@ import { POSES, type Pose } from "@/components/art/svg";
 
 export const CHARACTER_IDS = ["jay", "didi", "papa", "ramesh-uncle", "salma-aunty", "arjun", "vikram-bhaiya", "neha-di"] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
-export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room"] as const;
+export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room", "kitchen"] as const;
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 /** Listed left to right as they stand on the stage, 3 at most. */
@@ -36,6 +36,20 @@ export interface Option {
   outcome?: string;
   /** Voice for the outcome. */
   audio?: string;
+  /** Only with a "shop" notebook: what its two counters show after this pick. */
+  result?: ShopNumbers;
+}
+
+/** One week of Jay's business. */
+export interface ShopNumbers {
+  customers: number;
+  /** In rupees. */
+  profit: number;
+}
+/** A line on the money board. `label` is a text key, `amount` is in rupees. */
+export interface MoneyRow {
+  label: string;
+  amount: number;
 }
 
 /** Something laid over the picture: a page of Jay's notebook, his slate or his dream. */
@@ -47,8 +61,17 @@ export type Notebook = {
   | { type: "ticks"; done: number; total: number }
   /** Counts up to `to` (10 at most: each one is a dot), out of `of` if that is given. `label` is a text key. */
   | { type: "counter"; to: number; of?: number; label: string }
-  /** A few words (`text` is a key): on a notebook page, on the slate, or as the price of the big shop Jay dreams of. */
-  | { type: "sign"; look: "page" | "slate" | "dream"; text: string }
+  /** A few words (`text` is a key): on a notebook page, on the slate, as the price of the big shop Jay dreams of, or under his repair kit. */
+  | { type: "sign"; look: "page" | "slate" | "dream" | "kit"; text: string }
+  /**
+   * The money board: money in and money out, with coin counters. The totals are added up from the rows.
+   * `outFrom`: money out appears with this bubble. `profit`: a last line with "?", until the choice is solved.
+   */
+  | { type: "money"; in: MoneyRow[]; out: MoneyRow[]; outFrom?: number; profit?: boolean }
+  /** Customers and profit in one week. Both counters move to the picked option's `result`. */
+  | ({ type: "shop" } & ShopNumbers)
+  /** Jay's business box. Empty until the choice is solved, then it fills for this many weeks (4 at most). */
+  | { type: "box"; weeks: number; label: string }
 );
 
 interface SceneId {
@@ -97,6 +120,8 @@ export interface Prompt {
   audio?: string;
   /** Empty: the student only types. */
   options: PromptOption[];
+  /** A second list to pick from, below the first. Both picks are saved together: "farmers+under-20". */
+  also?: { question: string; audio?: string; options: PromptOption[] };
   /** The question above the text box. */
   ask: string;
   /** Every option needs some words. */
@@ -114,8 +139,16 @@ export type Scene = StageScene | LessonScene | PromptScene;
 export const hasStage = (scene: Scene): scene is StageScene => scene.type === "story" || scene.type === "choice";
 
 export const PROMPT_TEXT_MAX = 300;
-/** Does this answer need words, not only a tapped option? */
-export const needsText = (prompt: Prompt, option: string) => Boolean(prompt.write || !prompt.options.length || prompt.options.find((o) => o.id === option)?.write);
+/** The lists to pick from: none, one or two. */
+export const pickLists = (prompt: Prompt): PromptOption[][] => [prompt.options, prompt.also?.options ?? []].filter((list) => list.length);
+/** One option id for each list, as they are saved in one column. Option ids never contain "+". */
+export const joinPicks = (picks: string[]) => picks.join("+");
+export const splitPicks = (option: string) => (option ? option.split("+") : []);
+/** Does this answer need words, not only tapped options? */
+export function needsText(prompt: Prompt, option: string): boolean {
+  const lists = pickLists(prompt);
+  return Boolean(prompt.write || !lists.length || splitPicks(option).some((id, i) => lists[i]?.find((o) => o.id === id)?.write));
+}
 export interface Chapter {
   chapter: number;
   scenes: Scene[];
@@ -125,17 +158,23 @@ export const MAX_BUBBLE_WORDS = 15;
 /** "Hello, Jay!" is 2 words; a lone "-" or "।" isn't a word. */
 export const wordCount = (text: string) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
+const notebookKeys = (book: Notebook): string[] =>
+  book.type === "counter" || book.type === "box" ? [book.label]
+  : book.type === "sign" ? [book.text]
+  : book.type === "money" ? [...book.in, ...book.out].map((row) => row.label)
+  : [];
+
 /** Every text key a chapter uses. */
 export function textKeys(chapter: Chapter): string[] {
   return chapter.scenes.flatMap((s) => {
     if (s.type === "lesson") return s.points.map((p) => p.text);
     if (s.type === "prompt") {
-      const { title, question, ask, options } = s.prompt;
-      return [title, question, ask, ...options.flatMap((o) => (o.ask ? [o.text, o.ask] : [o.text]))];
+      const { title, question, ask, options, also } = s.prompt;
+      return [title, question, ask, ...(also ? [also.question] : []), ...[...options, ...(also?.options ?? [])].flatMap((o) => (o.ask ? [o.text, o.ask] : [o.text]))];
     }
     return [
       ...s.bubbles.map((b) => b.text),
-      ...(s.notebook?.type === "counter" ? [s.notebook.label] : s.notebook?.type === "sign" ? [s.notebook.text] : []),
+      ...(s.notebook ? notebookKeys(s.notebook) : []),
       ...(s.type === "choice" ? s.choice.options.flatMap((o) => (o.outcome ? [o.text, o.outcome] : [o.text])) : []),
     ];
   });
@@ -143,7 +182,7 @@ export function textKeys(chapter: Chapter): string[] {
 
 function audioNames(scene: Scene): (string | undefined)[] {
   if (scene.type === "lesson") return scene.points.map((p) => p.audio);
-  if (scene.type === "prompt") return [scene.prompt.audio];
+  if (scene.type === "prompt") return [scene.prompt.audio, scene.prompt.also?.audio];
   return [...scene.bubbles.map((b) => b.audio), ...(scene.type === "choice" ? scene.choice.options.map((o) => o.audio) : [])];
 }
 
@@ -173,13 +212,18 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
       if (!PROMPT_TYPES.includes(scene.prompt.type)) bad(`unknown prompt type "${scene.prompt.type}"`);
       if (prompts.has(scene.prompt.type)) bad(`has "${scene.prompt.type}" a second time`);
       prompts.add(scene.prompt.type);
-      if (scene.prompt.options.length) checkOptions(scene.prompt.options, 6);
+      const lists = pickLists(scene.prompt);
+      for (const list of lists) checkOptions(list, 6);
+      if (scene.prompt.also && lists.length !== 2) bad("a second list needs options in the first one too");
+      // The database takes 40 letters.
+      if (joinPicks(lists.map((list) => list.map((o) => o.id).reduce((a, b) => (b.length > a.length ? b : a)))).length > 40) bad("the option ids are too long together");
       continue;
     }
     if (!BACKGROUND_IDS.includes(scene.background)) bad(`unknown background "${scene.background}"`);
 
     const cast = scene.characters.map((c) => c.id);
     if (cast.length < 1 || cast.length > 3) bad("needs 1 to 3 characters");
+    if (cast.length > 2 && (scene.notebook?.type === "money" || scene.notebook?.type === "shop")) bad("has room for only 2 characters beside the board");
     if (new Set(cast).size !== cast.length) bad("has the same character twice");
     for (const c of scene.characters) {
       if (!CHARACTER_IDS.includes(c.id)) bad(`unknown character "${c.id}"`);
@@ -207,7 +251,10 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
     const book = scene.notebook;
     if (book?.type === "ticks" && (book.done > book.total || book.total > 6)) bad("has a notebook with too many ticks");
     if (book?.type === "counter" && (book.to > (book.of ?? 10) || (book.of ?? 0) > 10)) bad("has a notebook with too many dots");
-    if (book?.type === "sign" && !["page", "slate", "dream"].includes(book.look)) bad(`unknown look "${book.look}"`);
+    if (book?.type === "sign" && !["page", "slate", "dream", "kit"].includes(book.look)) bad(`unknown look "${book.look}"`);
+    if (book?.type === "box" && (book.weeks < 1 || book.weeks > 4)) bad("has a box with too many weeks");
+    if (book?.type === "money" && book.outFrom !== undefined && !scene.bubbles[book.outFrom]) bad("money out appears after the last bubble");
+    if (scene.type === "choice" && (book?.type === "shop") !== scene.choice.options.every((o) => o.result)) bad('a "shop" notebook and "result" in every option belong together');
     if (book?.from !== undefined && !scene.bubbles[book.from]) bad("the notebook appears after the last bubble");
   }
   for (const key of textKeys(chapter))

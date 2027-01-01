@@ -118,8 +118,19 @@ it("saves scenes, picks and answers, resumes, refuses a paused room, and complet
     { picked_option: "friends", text: null },
   ]);
 
+  // Chapter 3 ends with two lists to pick from: both picks share one column.
+  const three = (await loadChapter(3))!;
+  const third: StorySave = {
+    lastScene: "your-price",
+    completed: true,
+    choices: Object.fromEntries(["rs-230", "screen-guards", "business-box"].map((id, i) => [i + 1, { first: id, final: id, tries: 1 }])),
+    prompts: { what_would_you: { option: "covers", text: "", language: "hi" }, founder_plan: { option: "shopkeepers+rs-20-100", text: "रोज़ काम आएगा", language: "hi" } },
+  };
+  expect(await saveStory(db, id, three, third)).toEqual({ changed: true });
+  expect(await loadStory(db, id, 3)).toEqual({ ...third, points: 30 });
+
   // A classmate sees none of it and can't write into it; the teacher's dashboard shows it.
   expect(await listProgress(neha.db, id)).toEqual([]);
   await expect(saveStory(neha.db, id, chapter, { ...NEW_STORY, lastScene: "problem" })).rejects.toThrow();
-  expect((await loadRoom(teacher, roomId))?.students.map((s) => [s.nickname, s.completed])).toEqual([["Arjun", 2], ["Neha", 0]]);
+  expect((await loadRoom(teacher, roomId))?.students.map((s) => [s.nickname, s.completed])).toEqual([["Arjun", 3], ["Neha", 0]]);
 });

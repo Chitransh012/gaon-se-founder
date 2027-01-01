@@ -1,17 +1,31 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
 import { DreamShop } from "@/components/art/dream-shop";
 import { art } from "@/components/art/palette";
+import { RepairKit } from "@/components/art/repair-kit";
 import { cn } from "@/lib/cn";
-import type { Notebook } from "@/lib/story/format";
+import type { Notebook, ShopNumbers } from "@/lib/story/format";
+import { MoneyBoard, SavingsBox, ShopBoard } from "./money-board";
+import { useCount } from "./use-count";
 
 /**
  * Laid over the picture: Jay's notebook (ticks for people asked, a counter that ticks up, a note),
- * his slate, or the big shop he dreams of. `middle`: between two people, so it hides no face.
+ * his slate, the big shop he dreams of, the money board, his business box or his repair kit.
+ * `middle`: between two people, so it hides no face. `solved`: the best option was picked.
+ * `result`: what the picked option does to the shop's counters.
  */
-export function NotebookPage({ notebook, texts, middle = false }: { notebook: Notebook; texts: Record<string, string>; middle?: boolean }) {
+export function NotebookPage({ notebook, texts, bubble, middle = false, solved = false, result }: {
+  notebook: Notebook;
+  texts: Record<string, string>;
+  bubble: number;
+  middle?: boolean;
+  solved?: boolean;
+  result?: ShopNumbers;
+}) {
+  if (notebook.type === "money") return <MoneyBoard notebook={notebook} texts={texts} bubble={bubble} solved={solved} />;
+  if (notebook.type === "shop") return <ShopBoard {...(result ?? notebook)} />;
+  if (notebook.type === "box") return <SavingsBox weeks={notebook.weeks} label={texts[notebook.label]} solved={solved} />;
   const page = "absolute top-3 rounded-lg border-l-4 border-coral bg-text px-3 py-2 text-ink shadow-card";
   if (notebook.type === "counter") return <Counter {...notebook} className={cn(page, middle ? "left-1/2 w-28 -translate-x-1/2 sm:w-40" : "right-3 w-36 rotate-2 sm:w-48")} text={texts[notebook.label]} />;
   if (notebook.type === "sign") {
@@ -22,6 +36,14 @@ export function NotebookPage({ notebook, texts, middle = false }: { notebook: No
         <div className={cn("absolute top-2 right-[3%] w-[52%] origin-bottom-left sm:w-[40%]", pop)}>
           <DreamShop className="block h-auto w-full" />
           <p className="absolute bottom-[17%] left-[55%] -translate-x-1/2 -rotate-3 rounded-md px-2 text-sm font-bold whitespace-nowrap text-ink sm:text-lg" style={{ background: art.amber }}>{text}</p>
+        </div>
+      );
+    }
+    if (notebook.look === "kit") {
+      return (
+        <div className={cn("absolute top-3 flex w-24 flex-col items-center sm:w-48", middle ? "left-1/2 -translate-x-1/2" : "right-[12%]", pop)}>
+          <RepairKit className="block h-auto w-full" />
+          <p className="-mt-1 rounded-md px-2 text-xs font-bold whitespace-nowrap text-ink sm:text-lg" style={{ background: art.amber }}>{text}</p>
         </div>
       );
     }
@@ -55,12 +77,7 @@ export function NotebookPage({ notebook, texts, middle = false }: { notebook: No
 const STEP_MS = 180;
 
 function Counter({ to, of, text, className }: { to: number; of?: number; text: string; className: string }) {
-  const [n, setN] = useState(() => (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? to : 0));
-  useEffect(() => {
-    if (n >= to) return;
-    const timer = setTimeout(() => setN(n + 1), STEP_MS);
-    return () => clearTimeout(timer);
-  }, [n, to]);
+  const n = useCount(to, STEP_MS);
   return (
     <div className={className}>
       <p className="text-2xl leading-tight font-bold tabular-nums">{of ? `${n} / ${of}` : n}</p>

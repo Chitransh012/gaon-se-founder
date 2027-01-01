@@ -283,12 +283,12 @@ Follows the "student dashboard" mockup.
 
 Original flat 2D SVG drawings as React components, one small file each, shown on `/dev/art`.
 The style is approved. 8 characters: Jay, Didi, Papa, Ramesh Uncle, Salma Aunty, Arjun, Vikram Bhaiya,
-Neha Di. 8 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator,
-Jay's room.
+Neha Di. 9 backgrounds: village home, market, rooftop, mela, mobile shop, city street, incubator,
+Jay's room, kitchen.
 
 - **Mood:** from the logo: indigo and violet, coral and amber warmth, teal accents, small crystals.
 - **Time of day:** dusk for the village home, bright morning for the market and city street, sunset
-  for the rooftop, night lights for the mela, daylight for the shop and the incubator, a starry evening for Jay's room. The village
+  for the rooftop, night lights for the mela, daylight for the shop and the incubator, a starry evening for Jay's room and the kitchen. The village
   horizon stays rural (temple, water tank, trees); towers appear only in the city.
 - **Shapes:** flat fills only, no gradients, filters or images. Each object has a lit side, a shade
   side on the right, and one thin bright edge line, like the logo's facets.
@@ -307,7 +307,9 @@ Jay's room.
   moves. A pick that isn't best gets a gentle violet card and "Try again", never red or a cross.
 - **Storyteller lines** (no speaker) use a dark card with a teal border and no tail. Jay's notebook
   (ticks, a counter or a short note), his slate and his thought bubble lie over the picture, beside or
-  between the people, never on a face. The lesson is a teal card with 3 numbered points. Prompts
+  between the people, never on a face. Money lies on a dark board with an amber frame on the right
+  half (people stand on the left): amounts count up with a row of coins (one coin is about ₹50), written with ₹ to save
+  space. His business box fills week by week. The lesson is a teal card with 3 numbered points. Prompts
   use tap-to-pick chips (if there is something to pick) and one text box, and always say that no answer is wrong.
 - **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
 

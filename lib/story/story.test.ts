@@ -25,6 +25,21 @@ describe("chapter files", () => {
     expect(await loadChapter(n), "add it to lib/story/chapter-files.ts").toEqual(chapter);
   });
 
+  it("chapter 3's money adds up: 7 x Rs 50, minus bus and snacks, is Rs 230", async () => {
+    const scenes = (await loadChapter(3))!.scenes.filter((s) => s.type === "story" || s.type === "choice");
+    const sum = (rows: { amount: number }[]) => rows.reduce((total, r) => total + r.amount, 0);
+    const boards = scenes.flatMap((s) => (s.notebook?.type === "money" ? [s.notebook] : []));
+    expect(boards.map((b) => [sum(b.in), sum(b.out)])).toEqual([[7 * 50, 100 + 20], [350, 120]]);
+    const shop = scenes.find((s) => s.notebook?.type === "shop")!;
+    expect(shop.notebook).toMatchObject({ customers: 7, profit: 350 - 120 });
+    // One customer at Rs 200; 12 at Rs 20 need two bus trips; 6 guards bought for Rs 5 and sold for Rs 30.
+    expect(shop.type === "choice" && shop.choice.options.map((o) => o.result)).toEqual([
+      { customers: 1, profit: 200 - 120 },
+      { customers: 12, profit: 12 * 20 - (2 * 100 + 20) },
+      { customers: 7, profit: 230 + 6 * (30 - 5) },
+    ]);
+  });
+
   it("a chapter without a file is null", async () => {
     for (const n of [0, 6, 1.5]) expect(await loadChapter(n)).toBeNull();
   });
@@ -151,6 +166,15 @@ describe("progress rules", () => {
     expect(at("", "")).toMatchObject({ completed: false, prompts: {} });
     expect(at("water", "x")).toMatchObject({ completed: false, prompts: {} });
     expect(at("", "Sell water")).toMatchObject({ completed: true, prompts: { founder_plan: { option: "", text: "Sell water" } } });
+  });
+
+  it("a prompt with two lists needs a pick in both, and words", () => {
+    const list = (...ids: string[]) => ids.map((id) => ({ id, text: id }));
+    const story = { chapter: 1, scenes: [{ id: "p", type: "prompt", prompt: { type: "founder_plan", title: "t", question: "q", ask: "a", write: true, options: list("farmers", "families"), also: { question: "q2", options: list("free", "under-20") } } }] } as unknown as Chapter;
+    const done = (option: string, text = "x") => mergeStory(story, NEW_STORY, parseSave(save("p", {}, true, { founder_plan: { option, text, language: "en" } }))!).completed;
+    expect(done("farmers+under-20")).toBe(true);
+    expect(done("farmers+under-20", "")).toBe(false);
+    for (const bad of ["", "farmers", "farmers+", "+free", "free+farmers", "farmers+nope", "farmers+free+free"]) expect(done(bad), bad).toBe(false);
   });
 
   it("typed text is tidied: any script, no control characters or broken emoji, 300 letters at most", () => {

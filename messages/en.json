@@ -346,10 +346,16 @@
     "joinAgain": "Join again",
     "lessonTitle": "What real founders do",
     "tapAnswer": "Tap one answer.",
+    "tapEach": "Tap one answer for each question.",
     "pickFirst": "Tap the answer you like first.",
     "writeLine": "Write one line in your own words.",
     "writeHelp": "Hindi, English or Hinglish. No phone numbers or addresses.",
-    "noWrong": "No answer is wrong."
+    "noWrong": "No answer is wrong.",
+    "moneyIn": "Money in",
+    "moneyOut": "Money out",
+    "profit": "Profit",
+    "customers": "Customers",
+    "week": "Week {n}"
   },
   "story": {
     "cast": {
@@ -511,6 +517,91 @@
         "title": "Your first small step",
         "question": "For the problem you picked, what is one small thing you could start with Rs 500 or less?",
         "ask": "Write one line"
+      }
+    },
+    "ch3": {
+      "dinner": {
+        "jay1": "Papa, look! I earned Rs 350 this week!",
+        "papa1": "Shabash! But how much did you spend?",
+        "jay2": "Oh! There isn't Rs 350 in my pocket."
+      },
+      "money-board": {
+        "jay1": "7 phones, Rs 50 each. Money in: Rs 350.",
+        "arjun1": "Money out: bus fare Rs 100, chai and samosa Rs 20.",
+        "jay2": "Ramesh Uncle's free repair came from my savings, not this week's money.",
+        "arjun2": "Let's split the profit half and half.",
+        "jay3": "Deal! I'll write it down.",
+        "phones": "7 phones × ₹50",
+        "bus": "Bus",
+        "snacks": "Snacks"
+      },
+      "real-profit": {
+        "question": "What is the real profit this week?",
+        "all": "Rs 350",
+        "allOutcome": "That's money in, not profit. Subtract what was spent.",
+        "left": "Rs 230",
+        "leftOutcome": "Rs 350 minus Rs 120 leaves Rs 230. That is the profit!",
+        "spent": "Rs 120",
+        "spentOutcome": "That's what was spent. How much is left after that?"
+      },
+      "more-people": {
+        "share": "Jay and Arjun each get Rs 115.",
+        "ramesh1": "Jay, people keep asking me about you. So many broken phones!",
+        "jay1": "That's great! I want to earn more every week."
+      },
+      "earn-more": {
+        "question": "How should Jay earn more?",
+        "high": "Raise the price to Rs 200.",
+        "highOutcome": "Only 1 customer comes. After costs, just Rs 80 is left.",
+        "low": "Drop the price to Rs 20 to get more customers.",
+        "lowOutcome": "12 customers, so two bus trips! So much work, and only Rs 20 left.",
+        "guards": "Keep Rs 50, and also sell screen guards for Rs 30.",
+        "guardsOutcome": "The same 7 customers, and 6 buy a guard. Each guard costs Jay Rs 5. Profit: Rs 380!"
+      },
+      "use-profit": {
+        "question": "What should Jay do with his share of the profit?",
+        "spend": "Spend it all on a new phone for himself.",
+        "spendOutcome": "Next month the bus fare goes up, and there is no money left.",
+        "save": "Save part of it in a “business box” to buy his own repair kit.",
+        "saveOutcome": "A little every week, and the business box fills up!",
+        "give": "Give it all away.",
+        "giveOutcome": "That's kind. But now the business can't grow.",
+        "box": "Business box"
+      },
+      "repair-kit": {
+        "weeks": "Weeks pass. The business box is full.",
+        "jay1": "Look, Arjun! Our own repair kit!",
+        "arjun1": "Now I can fix screens right here in town, the same day!",
+        "teaser": "Then one morning, a big shiny mobile shop opens across the road.",
+        "kit": "Repair kit"
+      },
+      "lesson": {
+        "point1": "Money in is not profit. Profit is what remains after costs.",
+        "point2": "The right price gives customers value and still leaves you a profit. Too high or too low both hurt.",
+        "point3": "Save part of your profit to grow your business."
+      },
+      "what-would-you": {
+        "question": "Jay added screen guards to earn more. What else could he have offered?",
+        "covers": "Phone covers",
+        "fast": "Faster same-day service for a higher price",
+        "recharge": "Help with recharge and UPI",
+        "checkup": "A monthly phone check-up plan"
+      },
+      "your-price": {
+        "title": "Your price",
+        "question": "Who would pay for your idea?",
+        "families": "Families",
+        "shopkeepers": "Shopkeepers",
+        "students": "Students",
+        "farmers": "Farmers",
+        "others": "Someone else",
+        "howMuch": "How much would they pay?",
+        "free": "Free",
+        "under20": "Under Rs 20",
+        "to100": "Rs 20 to 100",
+        "over100": "Over Rs 100",
+        "ask": "Why? Write one line",
+        "askOther": "Who would pay, and why?"
       }
     }
   }

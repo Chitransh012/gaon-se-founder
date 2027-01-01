@@ -1,6 +1,6 @@
 // The rules for a student's progress in one chapter. Used by the phone (to resume, also from a
 // save that hasn't been sent yet) and by the server (which never trusts the phone's points).
-import { needsText, PROMPT_TEXT_MAX, PROMPT_TYPES, type Chapter, type ChoiceScene, type Prompt, type PromptType } from "./format";
+import { needsText, pickLists, PROMPT_TEXT_MAX, PROMPT_TYPES, splitPicks, type Chapter, type ChoiceScene, type Prompt, type PromptType } from "./format";
 
 export const POINTS_PER_CHOICE = 10;
 const MAX_TRIES = 1000;
@@ -13,7 +13,7 @@ export interface Pick {
 
 /** A student's answer to a prompt: a tapped option, their own words, or both. */
 export interface Answer {
-  /** Empty when the prompt has no options to tap. */
+  /** Empty when the prompt has no options to tap. Two lists to pick from: both ids, like "farmers+under-20". */
   option: string;
   text: string;
   /** The language the game was in. The words can be Hindi, English or Hinglish. */
@@ -42,8 +42,12 @@ export const cleanText = (text: string) =>
   [...text.replace(/\p{Cs}/gu, "").replace(/[\p{Cc}\s]+/gu, " ").trim()].slice(0, PROMPT_TEXT_MAX).join("").trim();
 
 /** Is this a full answer to this prompt? */
-export const isAnswered = (prompt: Prompt, answer: Answer | undefined): answer is Answer =>
-  answer !== undefined && (prompt.options.length ? prompt.options.some((o) => o.id === answer.option) : answer.option === "") && (answer.text !== "" || !needsText(prompt, answer.option));
+export function isAnswered(prompt: Prompt, answer: Answer | undefined): answer is Answer {
+  if (!answer) return false;
+  const lists = pickLists(prompt);
+  const picks = splitPicks(answer.option);
+  return picks.length === lists.length && lists.every((list, i) => list.some((o) => o.id === picks[i])) && (answer.text !== "" || !needsText(prompt, answer.option));
+}
 
 /** A student's pick, added to their earlier ones for this choice. */
 export const addPick = (before: Pick | undefined, option: string): Pick =>
