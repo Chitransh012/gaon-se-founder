@@ -98,6 +98,7 @@ describe("the AI's reply", () => {
   });
   it.each([
     ["the room's limit", vi.fn().mockRejectedValue(new AiLimitError("room_limit")), "roomLimit"],
+    ["the demo teacher's limit", vi.fn().mockRejectedValue(new AiLimitError("teacher_limit")), "demoLimit"],
     ["the app's limit", vi.fn().mockRejectedValue(new AiLimitError("daily_limit")), "dailyLimit"],
     ["an error", vi.fn().mockRejectedValue(new Error("x")), "failed"],
     ["blocked by the model", vi.fn().mockResolvedValue({ text: "", blockedByModel: true }), "failed"],

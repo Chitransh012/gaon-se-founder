@@ -11,7 +11,7 @@ import { PHASES, QUESTIONS, type Phase } from "@/lib/quiz/quiz";
 
 const FILL: Record<Phase, string> = { before: "bg-chart-before", after: "bg-chart-after" };
 
-export function QuizTab({ quiz, disabled, onMark }: { quiz: QuizAnalysis; disabled: boolean; onMark: (item: ReviewItem, correct: boolean) => void }) {
+export function QuizTab({ quiz, disabled, onMark }: { quiz: QuizAnalysis; disabled: boolean; /** Left out: nothing can be marked (/demo). */ onMark?: (item: ReviewItem, correct: boolean) => void }) {
   const t = useTranslations("room.quizTab");
   const tq = useTranslations("quiz");
   const format = useFormatter();
@@ -99,10 +99,10 @@ export function QuizTab({ quiz, disabled, onMark }: { quiz: QuizAnalysis; disabl
                   </div>
                   <p className="text-sm text-text-muted">{tq(`${item.question}.question`)}</p>
                   <p className="border-l-2 border-teal pl-3 wrap-anywhere">{item.answer}</p>
-                  <div role="group" aria-label={t("markOf", { name: item.nickname })} className="grid grid-cols-2 gap-2">
+                  {onMark ? <div role="group" aria-label={t("markOf", { name: item.nickname })} className="grid grid-cols-2 gap-2">
                     <Mark pressed={item.correct === true} tone="right" disabled={disabled} onClick={() => onMark(item, true)}>{t("right")}</Mark>
                     <Mark pressed={item.correct === false} tone="wrong" disabled={disabled} onClick={() => onMark(item, false)}>{t("wrong")}</Mark>
-                  </div>
+                  </div> : <p className="text-sm text-text-muted">{t("markDemo")}</p>}
                 </li>
               ))}
             </ul>

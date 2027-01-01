@@ -1,13 +1,13 @@
 // The teacher's Phase 11 work on the PREVIEW site (npm run check:report): five students who play
 // differently, saved with the game's own code, then the real /api/class-report. Throwaway users, deleted at the
-// end. Makes 2 real AI calls, and adds about 10 to the day's AI count.
+// end. Makes 2 real AI calls, and adds about 15 to the day's AI count.
 import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { createServerAdmin, createServerAuth } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { createRoom, loadRoom, loadWork, removeStudent } from "@/lib/backend/rooms";
+import { createRoom, deleteRoom, loadRoom, loadWork, removeStudent } from "@/lib/backend/rooms";
 import { markQuizAnswer } from "@/lib/quiz/review";
 import { loadChapter } from "@/lib/story/chapter-files";
 import { pickLists } from "@/lib/story/format";
@@ -159,6 +159,15 @@ it("a class of five: report, limits, quiz marks and removal", async () => {
   const claims = await Promise.all(Array.from({ length: 12 }, () => server.rpc("claim_class_report", { p_room: room.id, p_room_limit: 10, p_daily_limit: 450 })));
   expect(claims.filter((c) => c.data === "ok")).toHaveLength(10 - used);
   expect(await ask(sunita.cookie, room.id)).toEqual([429, "roomLimit"]);
+
+  // The demo teacher's limit: 3 a day for all rooms together, and deleting a room gives nothing back.
+  const rooms = [await createRoom(other.db, "Limit 1"), await createRoom(other.db, "Limit 2")];
+  const claim = async (i: number, limit: number | null = 3) => (await server.rpc("claim_class_report", { p_room: rooms[i].id, p_room_limit: 10, p_daily_limit: 450, p_teacher_limit: limit })).data;
+  expect((await Promise.all([claim(0), claim(0), claim(1), claim(1), claim(1)])).sort()).toEqual(["ok", "ok", "ok", "teacher_limit", "teacher_limit"]);
+  expect(await deleteRoom(other.db, rooms[0].id)).toBe(true);
+  rooms[0] = await createRoom(other.db, "Limit 3");
+  expect(await claim(0)).toBe("teacher_limit");
+  expect(await claim(0, null)).toBe("ok"); // other teachers have no such limit
 
   // The teacher marks Imran's answer: once, and again. Nobody else can, and no other answer can be marked.
   const mark = (who: Teacher, name: (typeof NAMES)[number], phase: string, question: string, correct: boolean) => markQuizAnswer(who.db, room.id, ids[name], phase, question, correct);

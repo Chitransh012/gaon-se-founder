@@ -2,6 +2,7 @@
 import { ArrowLeft, ChartColumn, Lightbulb, Pause, Play, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
+import { SampleBadge, SampleNote } from "@/components/demo/sample-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -93,6 +94,7 @@ function ClassSize({ saved, disabled, saving, onSave }: { saved: number | null; 
 
 export function RoomSettings({
   room,
+  readOnly,
   disabled,
   pausing,
   onPause,
@@ -101,6 +103,7 @@ export function RoomSettings({
   onDelete,
 }: {
   room: RoomDetail;
+  readOnly: boolean;
   disabled: boolean;
   pausing: boolean;
   onPause: () => void;
@@ -111,6 +114,16 @@ export function RoomSettings({
   const t = useTranslations("room");
   const tr = useTranslations("rooms");
   const paused = room.status === "paused";
+  if (room.locked) {
+    return (
+      <Card className="flex flex-col items-start gap-4">
+        <h2 className="text-lg font-semibold">{t("settings.details")}</h2>
+        <SampleBadge />
+        <p className="font-semibold wrap-anywhere">{room.name}</p>
+        <SampleNote readOnly={readOnly} settings />
+      </Card>
+    );
+  }
   const row = "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between";
   return (
     <div className="grid gap-4 lg:grid-cols-2 lg:items-start">

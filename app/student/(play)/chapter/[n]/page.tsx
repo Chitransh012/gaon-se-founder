@@ -1,15 +1,14 @@
 import { ArrowLeft, PenLine } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ScenePlayer } from "@/components/story/scene-player";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import voices from "@/content/audio.json";
 import { requireOpenRoom } from "@/lib/backend/student";
 import { chapterKeyFromParam } from "@/lib/chapters";
 import { loadQuizDone } from "@/lib/quiz/store";
 import { loadChapter } from "@/lib/story/chapter-files";
-import { hasStage, textKeys } from "@/lib/story/format";
+import { playerTexts } from "@/lib/story/player-texts";
 import { openChapter } from "@/lib/story/progress";
 import { listProgress, loadReplies, loadStory } from "@/lib/story/store";
 
@@ -54,18 +53,13 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
     );
   }
 
-  // The keys come from the chapter file; npm test checks that they all exist in both languages.
-  const text = (await getTranslations()) as unknown as (key: string) => string;
-  const cast = [...new Set(chapter.scenes.filter(hasStage).flatMap((s) => s.characters.map((c) => c.id)))];
   return (
     <>
       {heading}
       <ScenePlayer
         studentId={student.id}
         chapter={chapter}
-        texts={Object.fromEntries(textKeys(chapter).map((k) => [k, text(k)]))}
-        names={Object.fromEntries(cast.map((id) => [id, text(`story.cast.${id}`)]))}
-        voices={((voices as Record<string, string[]>)[await getLocale()] ?? []).filter((name) => name.startsWith(`ch${n}-`))}
+        {...await playerTexts(chapter)}
         saved={saved}
         replies={replies}
       />

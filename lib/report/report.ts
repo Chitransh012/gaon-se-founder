@@ -18,6 +18,8 @@ export interface ClassReport {
   activity: { title: string; text: string };
   /** Ids of everyone named in it. If one of them is removed, the database deletes the report. */
   students: string[];
+  /** Written by us for the sample class, not by the AI. */
+  sample?: true;
 }
 
 export const REPORT_SYSTEM = `You help a school teacher in rural India. The class plays a story game that teaches founder thinking: Jay, a 15-year-old, starts a phone repair business in his village. The students are 11 to 16 years old. You get the class's work and write a short report for the teacher.
@@ -108,7 +110,7 @@ export function parseReport(reply: string, tags: Tags, locale: "hi" | "en"): Cla
   return { locale, progress, themes, highlights, encourage, confusion, activity, students: [...named] };
 }
 
-export type ReportResult = { ok: true; report: ClassReport } | { ok: false; reason: "roomLimit" | "dailyLimit" | "failed"; why: string };
+export type ReportResult = { ok: true; report: ClassReport } | { ok: false; reason: "roomLimit" | "demoLimit" | "dailyLimit" | "failed"; why: string };
 
 /** `generate`: the AI call (lib/ai.ts in the app, a fake in tests). Never throws for an AI problem. */
 export async function writeReport(students: ClassStudent[], locale: "hi" | "en", text: Text, generate: (prompt: string) => Promise<ModelReply>): Promise<ReportResult> {
@@ -120,6 +122,6 @@ export async function writeReport(students: ClassStudent[], locale: "hi" | "en",
     return report ? { ok: true, report } : { ok: false, reason: "failed", why: "shape" };
   } catch (e) {
     const limit = e instanceof AiLimitError ? e.limit : null;
-    return { ok: false, reason: limit === "room_limit" ? "roomLimit" : limit === "daily_limit" ? "dailyLimit" : "failed", why: failureReason(e) };
+    return { ok: false, reason: limit === "room_limit" ? "roomLimit" : limit === "teacher_limit" ? "demoLimit" : limit === "daily_limit" ? "dailyLimit" : "failed", why: failureReason(e) };
   }
 }

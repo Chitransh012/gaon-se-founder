@@ -73,9 +73,7 @@
   "home": {
     "eyebrow": "For classes 6–10",
     "title": "From your gaon to your first business",
-    "subtitle": "Play short story chapters with Ramesh Uncle, think like a founder, and build your own business plan. In Hindi or English, on any phone.",
-    "ctaJoin": "Join with room code",
-    "ctaTeacher": "I'm a teacher",
+    "ctaTeacher": "I'm a Teacher",
     "howTitle": "How it works",
     "step1Title": "Play a story chapter",
     "step1Text": "Each chapter is a 10-minute story about a real village problem.",
@@ -88,7 +86,16 @@
     "teacher1": "Students join with one room code. No email needed.",
     "teacher2": "See every student's progress live.",
     "teacher3": "Get an AI summary of your class's ideas.",
-    "tryDemo": "Try the demo"
+    "tagline": "Talent is everywhere. Exposure isn't.",
+    "problem1": "Children in villages and bastis solve hard problems every day.",
+    "problem2": "But nobody tells them that this is how founders think.",
+    "ctaStudent": "I'm a Student",
+    "ctaDemo": "Try demo",
+    "howText": "Short story chapters with Ramesh Uncle and friends, in Hindi or English, on any phone.",
+    "trustTitle": "Safe for students",
+    "trust1": "We never ask children for an email or a phone number. A nickname and a picture PIN are enough.",
+    "trust2": "Phone numbers and emails in an answer are hidden from the AI, and every AI reply passes through safety checks.",
+    "builtOn": "Built on AWS Amplify"
   },
   "footer": {
     "product": "Product",
@@ -255,7 +262,8 @@
     "resetDoneTitle": "Password changed",
     "resetDoneText": "You can now sign in with your new password.",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "demoNoReset": "The demo account's password can't be changed here. You find it on the demo page."
   },
   "rooms": {
     "title": "Your rooms",
@@ -277,7 +285,8 @@
     "open": "Open",
     "openDashboard": "Open dashboard",
     "sampleLabel": "Sample class",
-    "paused": "Paused"
+    "paused": "Paused",
+    "sampleText": "A made-up class to look around in. Nobody can join or change it."
   },
   "room": {
     "back": "All rooms",
@@ -376,10 +385,12 @@
       "problems": {
         "notEnough": "The report is ready to be written once at least 2 students have finished a chapter.",
         "roomLimit": "This class has had its 10 reports for today. You can make a new one tomorrow.",
+        "demoLimit": "The demo account has had its 3 new reports for today. You can still read the saved one.",
         "dailyLimit": "The AI has reached its limit for today. Please try again tomorrow.",
         "offline": "No internet. Check your connection and try again.",
         "failed": "The report couldn’t be written this time. Please try again."
-      }
+      },
+      "sample": "Sample report"
     },
     "ideasWall": {
       "title": "The wall is waiting for ideas",
@@ -421,7 +432,8 @@
       "reviewText": "The AI couldn’t check these. They don’t count as right until you mark them. You can change your mark later.",
       "markOf": "Mark the answer of {name}",
       "right": "Right",
-      "wrong": "Wrong"
+      "wrong": "Wrong",
+      "markDemo": "A teacher marks this answer as right or not right here."
     },
     "toDashboard": "Go to Class Dashboard",
     "settings": {
@@ -456,15 +468,39 @@
       "right": "Right",
       "wrong": "Not right",
       "waiting": "Waiting for you to check"
-    }
+    },
+    "sampleStudent": "This student is made up. Their answers and the coach's replies are examples."
   },
   "demo": {
     "title": "Try Gaon Se Founder",
-    "text": "Look around with sample data. Nothing you do here is saved.",
-    "asStudent": "Try as a student",
-    "asStudentText": "See the chapter map, your points and your notebook.",
-    "asTeacher": "Try as a teacher",
-    "asTeacherText": "Sign in as a teacher to open your own class dashboard."
+    "text": "No account needed. Play a chapter, or look around a teacher's dashboard.",
+    "badge": "Sample data",
+    "noteView": "These five students are made up. Look around: nothing can be changed here.",
+    "noteTeacher": "These five students are made up. This room stays the same for everyone, so Pause, Reset PIN, Remove and Delete are off.",
+    "noteOwnRoom": "To try those buttons, create a room of your own.",
+    "noteSignIn": "To try the buttons for real, sign in as the demo teacher and create a room of your own.",
+    "asStudent": "Play as a student",
+    "asStudentText": "Pick any chapter and play it. Nothing is saved.",
+    "teacherTitle": "Sign in as the demo teacher",
+    "teacherText": "The account is ready, no email needed. Create rooms of your own, join them as a student and try every button.",
+    "teacherShared": "Everyone who tries the demo shares this account, so please don't write real names or personal details.",
+    "email": "Email",
+    "password": "Password",
+    "copyEmail": "Copy the email",
+    "copyPassword": "Copy the password",
+    "signIn": "Sign in as demo teacher",
+    "dashboardTitle": "A teacher's dashboard",
+    "dashboardText": "This is what a teacher sees. Open every tab, and tap a student to see their answers.",
+    "notReady": "The sample class isn't ready yet. You can still play a chapter.",
+    "pickTitle": "Pick a chapter",
+    "pickText": "In the real game, chapters open one by one. Here they are all open, and nothing is saved.",
+    "playChapter": "Play chapter {n}: {name}",
+    "back": "Back to the demo",
+    "allChapters": "All chapters",
+    "savingOff": "Demo: nothing is saved",
+    "playedText": "In the real game, this would now be saved, and the teacher would see it.",
+    "otherChapter": "Pick another chapter",
+    "coachNote": "Sample reply, not from the AI just now. In the real game the coach answers your own words. This one answered: “{answer}”"
   },
   "sample": {
     "className": "Class 8-B · Govt School Tonk",

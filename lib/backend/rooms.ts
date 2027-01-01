@@ -22,6 +22,10 @@ export interface Room {
   status: "open" | "paused";
 }
 
+/** The sample room, which the database protects from every change. Nobody can join it. */
+type Locked = { is_demo: boolean; is_sample: boolean };
+const isLocked = (room: Locked) => room.is_demo || room.is_sample;
+
 // Easy to read from a blackboard: no 0/O, no 1/I/L. No vowels either, so a code can't
 // accidentally spell a rude word.
 const LETTERS = "BCDFGHJKMNPQRSTVWXYZ";
@@ -32,13 +36,13 @@ const pick = (from: string) => Array.from({ length: 3 }, () => from[randomInt(fr
 export const newRoomCode = () => `${pick(LETTERS)}-${pick(DIGITS)}`;
 
 /** Newest first, each with its number of students. */
-export async function listRooms(db: TeacherDb): Promise<(Room & { students: number })[]> {
+export async function listRooms(db: TeacherDb): Promise<(Room & { students: number; locked: boolean })[]> {
   const { data, error } = await db
     .from("rooms")
-    .select("id, name, code, status, students(id)")
+    .select("id, name, code, status, is_demo, is_sample, students(id)")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load rooms: ${error.code} ${error.message}`);
-  return (data as (Room & { students: { id: string }[] })[]).map((room) => ({ ...room, students: room.students.length }));
+  return (data as (Room & Locked & { students: { id: string }[] })[]).map(({ id, name, code, status, students, ...marks }) => ({ id, name, code, status, students: students.length, locked: isLocked(marks) }));
 }
 
 /**
@@ -82,6 +86,8 @@ export interface RoomStudent {
 }
 
 export interface RoomDetail extends Room {
+  /** The sample class: "Sample data" is shown everywhere, and nothing in it can be changed. */
+  locked: boolean;
   /** How many are in the class, if the teacher said so. */
   classSize: number | null;
   students: RoomStudent[];
@@ -92,17 +98,20 @@ export interface RoomDetail extends Room {
   ideas: { total: number; today: number };
   /** The newest AI Class Report. */
   report: (ClassReport & { generatedAt: string }) | null;
-  /** The server's clock, so "2 minutes ago" is right even if the teacher's phone clock isn't. */
+  /** The server's clock, so "2 minutes ago" is right even if the teacher's phone clock isn't. In the sample class, time stands still. */
   now: string;
 }
 
-/** One room with its students, sorted by nickname. Null: no such room, or not hers. */
-export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | null> {
+/**
+ * One room with its students, sorted by nickname. Null: no such room, or not hers.
+ * `locale`: the sample class has a report in each language.
+ */
+export async function loadRoom(db: TeacherDb, id: string, locale?: string): Promise<RoomDetail | null> {
   if (!isUuid(id)) return null;
   const [{ data, error }, reports] = await Promise.all([
     db
       .from("rooms")
-      .select("id, name, code, status, class_size, students(id, nickname, avatar, created_at, last_active_at, progress(chapter, last_scene, completed_at, founder_points), prompt_answers(chapter, prompt_type, picked_option, text, created_at), quiz_results(phase, answers))")
+      .select("id, name, code, status, class_size, is_demo, is_sample, created_at, students(id, nickname, avatar, created_at, last_active_at, progress(chapter, last_scene, completed_at, founder_points), prompt_answers(chapter, prompt_type, picked_option, text, created_at), quiz_results(phase, answers))")
       .eq("id", id)
       .maybeSingle(),
     db.from("class_reports").select("report, generated_at").eq("room_id", id).order("generated_at", { ascending: false }).limit(1),
@@ -121,10 +130,18 @@ export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | 
     prompt_answers: (Pick<StoredAnswer, "chapter" | "prompt_type" | "picked_option" | "text"> & { created_at: string })[];
     quiz_results: { phase: Phase; answers: ScoredAnswer[] }[];
   };
-  const [latest] = reports.data as { report: ClassReport; generated_at: string }[];
-  const { students: rows, class_size: classSize, ...room } = data as Room & { class_size: number | null; students: Row[] };
+  type Report = { report: ClassReport; generated_at: string };
+  let [latest] = reports.data as Report[];
+  const { students: rows, class_size: classSize, is_demo, is_sample, created_at, ...room } = data as Room & Locked & { class_size: number | null; created_at: string; students: Row[] };
+  const locked = isLocked({ is_demo, is_sample });
+  if (locked && locale && latest && latest.report.locale !== locale) {
+    const other = await db.from("class_reports").select("report, generated_at").eq("room_id", id).eq("report->>locale", locale).order("generated_at", { ascending: false }).limit(1);
+    if (other.error) throw new Error(`Could not load the report: ${other.error.code} ${other.error.message}`);
+    latest = (other.data as Report[])[0] ?? latest;
+  }
   const stories = await Promise.all(Array.from({ length: CHAPTER_COUNT }, (_, i) => loadChapter(i + 1)));
-  const now = new Date();
+  // Nobody plays in the sample class: without this, everyone in it would look away for weeks.
+  const now = locked ? new Date(created_at) : new Date();
   const isToday = (time: string) => indianDate(new Date(time)) === indianDate(now);
   const students = rows
     .map((s): RoomStudent => {
@@ -155,6 +172,7 @@ export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | 
   const ideas = rows.flatMap((s) => s.prompt_answers.filter((a) => a.prompt_type === "founder_plan"));
   return {
     ...room,
+    locked,
     classSize,
     students,
     averageCompleted: students.length ? total / students.length : 0,

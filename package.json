@@ -15,6 +15,7 @@
     "check:story": "vitest run --mode preview lib/story",
     "check:ending": "vitest run --mode preview lib/ending",
     "check:report": "vitest run --mode preview lib/report",
+    "seed:demo": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-demo.mjs",
     "generate:audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-audio.ts"
   },
   "dependencies": {

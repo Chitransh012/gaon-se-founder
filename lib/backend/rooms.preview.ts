@@ -61,7 +61,7 @@ it("a new teacher has no rooms; a created room is open, listed with its student 
   const added = await setup.from("students").insert([student("Arjun"), student("Neha")]).select("id");
   expect(added.error).toBeNull();
 
-  expect(await listRooms(a)).toEqual([{ ...second, students: 0 }, { ...first, students: 2 }]);
+  expect(await listRooms(a)).toEqual([{ ...second, students: 0, locked: false }, { ...first, students: 2, locked: false }]);
   expect(await listRooms(b)).toEqual([]);
 });
 

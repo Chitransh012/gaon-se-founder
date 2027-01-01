@@ -9,6 +9,7 @@ import { TextField } from "@/components/ui/field";
 import { PasswordField } from "@/components/ui/password-field";
 import { authErrorKey } from "@/lib/auth-errors";
 import { useHydrated } from "@/lib/use-hydrated";
+import { isDemoEmail } from "@/lib/demo/account";
 import { cleanCode, resetPasswordWithCode, sendCode, useResendCooldown } from "./codes";
 import { FormAlert } from "./form-alert";
 
@@ -33,6 +34,8 @@ export function ForgotForm() {
   async function onSendCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const typed = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    // Everybody shares the demo account, and its address can't get mail.
+    if (isDemoEmail(typed)) return setError(t("demoNoReset"));
     setPending(true);
     setError(null);
     try {

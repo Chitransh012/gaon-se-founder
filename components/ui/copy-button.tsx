@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 import { Button, IconButton } from "./button";
 
 /**
- * Copies a room code and says so for 2 seconds. `full`: a wide button with text;
+ * Copies a room code (or, with a `label`, something else) and says so for 2 seconds. `full`: a wide button with text;
  * otherwise a 48px icon. If the browser refuses (old phone, no permission) it says that instead.
  */
-export function CopyCodeButton({ code, full = false, className }: { code: string; full?: boolean; className?: string }) {
+export function CopyCodeButton({ code, label, full = false, className }: { code: string; label?: string; full?: boolean; className?: string }) {
   const t = useTranslations("ui");
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -38,7 +38,7 @@ export function CopyCodeButton({ code, full = false, className }: { code: string
           {message || t("copyCode")}
         </Button>
       ) : (
-        <IconButton label={message || t("copyRoomCode", { code })} onClick={() => void copy()} className={className}>
+        <IconButton label={message || label || t("copyRoomCode", { code })} onClick={() => void copy()} className={className}>
           {icon}
         </IconButton>
       )}

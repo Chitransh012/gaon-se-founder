@@ -20,7 +20,7 @@ const PARTS = {
 } as const satisfies Record<string, readonly [LucideIcon, string]>;
 type Part = keyof typeof PARTS;
 
-const PROBLEMS = ["notEnough", "roomLimit", "dailyLimit", "offline", "failed"] as const;
+const PROBLEMS = ["notEnough", "roomLimit", "demoLimit", "dailyLimit", "offline", "failed"] as const;
 type Problem = (typeof PROBLEMS)[number];
 
 /** Asks the server for a new report. Kept above the tabs, so switching tabs doesn't lose the waiting. */
@@ -60,6 +60,7 @@ export function ReportPanel({
   room,
   quiz,
   enough,
+  readOnly,
   disabled,
   state: { writing, problem, write },
   onOpen,
@@ -69,6 +70,8 @@ export function ReportPanel({
   quiz: QuizAnalysis;
   /** Have enough students finished a chapter? The server checks it too. */
   enough: boolean;
+  /** On /demo: shows the saved report, never asks the AI. */
+  readOnly: boolean;
   disabled: boolean;
   state: ReturnType<typeof useClassReport>;
   /** Opens the report's own tab. */
@@ -79,7 +82,7 @@ export function ReportPanel({
   const format = useFormatter();
   const locale = useLocale();
   const { report } = room;
-  const button = enough && (
+  const button = enough && !readOnly && (
     <Button
       variant={report ? "secondary" : "primary"}
       onClick={write}
@@ -104,7 +107,7 @@ export function ReportPanel({
         <h2 id="report" className="text-lg font-semibold">{t("title")}</h2>
         <span className="flex items-center gap-1.5 text-sm font-semibold text-ai">
           <Sparkles className="size-4" aria-hidden="true" />
-          {t("by")}
+          {t(report?.sample ? "sample" : "by")}
         </span>
       </div>
       {!report ? (

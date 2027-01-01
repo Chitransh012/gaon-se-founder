@@ -121,8 +121,10 @@ export function toSchema(shape: JsonShape): Schema {
 }
 
 export interface GenerateOptions {
-  /** Who the call counts for: a student's id, a room (its class report), or null for neither. */
-  countFor: string | { room: string } | null;
+  /** Who the call counts for: a student's id, or a room (its class report). */
+  countFor: string | { room: string; teacherLimit: number | null };
+  /** Try once more, after a second, when Google is overloaded. */
+  retryWhenBusy?: boolean;
   /** The rules for the AI, kept apart from what the student wrote. */
   system?: string;
   /** The reply must be JSON with exactly this one field, true or false. Still check it: a reply can be cut off. */
@@ -131,16 +133,33 @@ export interface GenerateOptions {
   shape?: JsonShape;
 }
 
+/** Google is busy or overloaded, and says so: a moment later it may work. Never 429: that is a limit, and trying again makes it worse. */
+export const isBusy = (err: unknown) => err instanceof ApiError && [502, 503, 504].includes(err.status);
+const RETRY_AFTER_MS = 1000;
+
 /**
  * Send a text prompt to the AI with Gemini's safety filters on. Every call is counted first, so
  * no part of the app can go past the daily limits. It throws at a limit, on an error and after
- * 15 seconds (40 with a shape). The log gets numbers only, never the prompt, the reply or the key.
+ * 15 seconds (40 with a shape), a second try included. The log gets numbers only, never the prompt, the reply or the key.
  */
-export async function generateText(prompt: string, { countFor, system, yesNoField, shape }: GenerateOptions): Promise<ModelReply> {
+export async function generateText(prompt: string, options: GenerateOptions): Promise<ModelReply> {
+  const { countFor, shape, retryWhenBusy } = options;
+  const signal = AbortSignal.timeout(shape ? LONG.timeoutMs : TIMEOUT_MS);
+  try {
+    return await callOnce(prompt, options, signal, () => (typeof countFor === "object" ? claimReportCall(countFor.room, countFor.teacherLimit) : claimAiCall(countFor)));
+  } catch (err) {
+    if (!retryWhenBusy || !isBusy(err)) throw err;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+    // Counted for the whole app, but not for the student: a busy Google must not use up their day.
+    return callOnce(prompt, options, signal, () => claimAiCall(null));
+  }
+}
+
+async function callOnce(prompt: string, { system, yesNoField, shape }: GenerateOptions, abortSignal: AbortSignal, count: () => Promise<Claim>): Promise<ModelReply> {
   const started = Date.now();
   const log = (fields: object) => console.info(JSON.stringify({ event: "ai_call", model: AI_MODEL, ms: Date.now() - started, ...fields }));
   try {
-    const claim = await (typeof countFor === "object" && countFor ? claimReportCall(countFor.room) : claimAiCall(countFor));
+    const claim = await count();
     if (claim !== "ok") throw new AiLimitError(claim);
     const response = await getClient().models.generateContent({
       model: AI_MODEL,
@@ -156,8 +175,8 @@ export async function generateText(prompt: string, { countFor, system, yesNoFiel
         safetySettings: SAFETY_SETTINGS,
         // The lowest level there is: short replies need no long thinking, and students are waiting.
         thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
-        abortSignal: AbortSignal.timeout(shape ? LONG.timeoutMs : TIMEOUT_MS),
-        // No "retryOptions": a retry would be a second call that our counter doesn't know about.
+        abortSignal,
+        // No "retryOptions": those retries would be calls that our counter doesn't know about. See retryWhenBusy.
       },
     });
     const usage = response.usageMetadata;
@@ -175,14 +194,4 @@ export async function generateText(prompt: string, { countFor, system, yesNoFiel
     log({ failed: failureReason(err) });
     throw err;
   }
-}
-
-/**
- * An error message that is safe to log: if the API key ever appears in it,
- * it is replaced. Log this, never the raw error object.
- */
-export function safeErrorMessage(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
-  const apiKey = process.env.GEMINI_API_KEY;
-  return apiKey ? message.split(apiKey).join("[REDACTED]") : message;
 }

@@ -4,6 +4,7 @@ import { KeyRound } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StudentAvatar } from "@/components/student/pictures";
 import type { ChapterStatus, StudentChapter } from "@/lib/backend/rooms";
+import { cn } from "@/lib/cn";
 import { ChapterChip, type ChapterState } from "./badge";
 import { Button } from "./button";
 
@@ -71,19 +72,19 @@ export function StudentTable({
       >
         {tr("viewAnswers")}
       </Button>
-      <Button
+      {onReset && <Button
         variant="ghost"
         aria-label={tr("resetPinOf", { name: s.nickname })}
         disabled={disabled}
         onClick={(e) => {
           e.stopPropagation();
-          onReset?.(s.id);
+          onReset(s.id);
         }}
         className={className}
       >
         <KeyRound className="size-4 shrink-0 md:hidden" aria-hidden="true" />
         {tr("resetPin")}
-      </Button>
+      </Button>}
     </>
   );
   return (
@@ -104,7 +105,7 @@ export function StudentTable({
               </p>
             </div>
             <Chapters chapters={s.chapters} />
-            <div className="grid grid-cols-2 gap-2">{actions(s, "px-2! text-sm!")}</div>
+            <div className={cn("grid gap-2", onReset && "grid-cols-2")}>{actions(s, "px-2! text-sm!")}</div>
           </li>
         ))}
       </ul>

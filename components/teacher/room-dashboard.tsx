@@ -4,6 +4,7 @@ import { ChartColumn, FileText, KeyRound, LayoutGrid, Lightbulb, Pause, Play, Re
 import { unstable_rethrow, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { SampleBadge, SampleNote } from "@/components/demo/sample-note";
 import { PIN_ART, StudentAvatar } from "@/components/student/pictures";
 import { FormAlert } from "@/components/teacher-auth/form-alert";
 import { RoomCode } from "@/components/ui/app-header";
@@ -111,14 +112,19 @@ function useRoom(initial: RoomDetail, auto: boolean) {
 type Confirm = { kind: "remove" | "reset"; student: RoomStudent } | { kind: "delete" };
 type Job = "status" | "size" | "mark" | "reset" | "remove" | "delete";
 
-export function RoomDashboard({ initial }: { initial: RoomDetail }) {
+/**
+ * A locked room (the sample class) has no buttons that change it; the database refuses them too.
+ * `readOnly`: on /demo, for visitors without an account. Also no new report and no marking.
+ */
+export function RoomDashboard({ initial, readOnly = false }: { initial: RoomDetail; readOnly?: boolean }) {
   const t = useTranslations("room");
   const tr = useTranslations("rooms");
   const te = useTranslations("authErrors");
   const format = useFormatter();
   const hydrated = useHydrated();
   const tn = useTranslations("nav");
-  const [auto, setAuto] = useState(true);
+  const { locked } = initial;
+  const [auto, setAuto] = useState(!locked);
   const { room, loading, offline, refresh } = useRoom(initial, auto);
 
   // The open tab is in the address (?tab=ideas), so Back, reload and a shared link all work.
@@ -143,7 +149,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
   const paused = room.status === "paused";
   const quiz = analyseQuiz(room.students);
   const report = useClassReport(room.id, refresh);
-  const reportProps = { room, quiz, state: report, enough: room.students.filter((s) => s.completed > 0).length >= MIN_FINISHED, disabled: !hydrated, onOpen: () => openTab("report") };
+  const reportProps = { room, quiz, readOnly, state: report, enough: room.students.filter((s) => s.completed > 0).length >= MIN_FINISHED, disabled: !hydrated, onOpen: () => openTab("report") };
 
   /** Runs one button's work; `work` returns false when the student or room is already gone. */
   function run(j: Job, work: () => Promise<boolean | void>) {
@@ -197,14 +203,15 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
   }
 
   const alert = error && <FormAlert>{error}</FormAlert>;
+  const Title = readOnly ? "h2" : "h1"; // /demo has its own h1
   return (
     <>
       <Card className="flex flex-col gap-4 bg-linear-to-r from-indigo/10 to-transparent md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-col items-start gap-2">
-          <h1 className="text-2xl font-bold wrap-anywhere">{room.name}</h1>
-          <Badge tone={paused ? "warning" : "success"}>{tr(paused ? "paused" : "open")}</Badge>
+          <Title className="text-2xl font-bold wrap-anywhere">{room.name}</Title>
+          {locked ? <SampleBadge /> : <Badge tone={paused ? "warning" : "success"}>{tr(paused ? "paused" : "open")}</Badge>}
         </div>
-        <div className="flex shrink-0 flex-col gap-4 md:items-end md:gap-3">
+        {locked ? <SampleNote readOnly={readOnly} className="md:max-w-md" /> : <div className="flex shrink-0 flex-col gap-4 md:items-end md:gap-3">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <RoomCode code={room.code} />
             <AutoRefresh on={auto} onChange={setAuto} disabled={!hydrated} />
@@ -227,7 +234,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
               {t("resetStudentPin")}
             </Button>
           </div>
-        </div>
+        </div>}
       </Card>
 
       {!student && !confirm && alert}
@@ -265,7 +272,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
                   now={room.now}
                   disabled={!hydrated || pending}
                   onOpen={(id) => { setError(null); setOpenId(id); }}
-                  onReset={(id) => ask({ kind: "reset", student: room.students.find((s) => s.id === id)! })}
+                  onReset={locked ? undefined : (id) => ask({ kind: "reset", student: room.students.find((s) => s.id === id)! })}
                 />
               ) : (
                 <EmptyState
@@ -279,21 +286,22 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
             </section>
             <ReportPanel {...reportProps} />
           </div>
-          <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
+          {!locked && <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
             <span className={cn("size-2 shrink-0 rounded-full", offline ? "bg-warning" : "bg-success")} aria-hidden="true" />
             {/* The server and the browser may put a different kind of space before AM/PM. */}
             <span role={offline ? "status" : undefined} suppressHydrationWarning>
               {t(offline ? "offline" : auto ? "updated" : "updatedManual", { time: format.dateTime(new Date(room.now), { hour: "numeric", minute: "2-digit" }) })}
             </span>
-          </p>
+          </p>}
         </>
       )}
       {tab === "report" && <ReportPanel {...reportProps} wide />}
       {tab === "ideas" && (room.students.some((s) => s.idea) ? <IdeasWall students={room.students} /> : <EmptyTab kind="ideasWall" onBack={() => openTab("class")} />)}
-      {tab === "quiz" && (quiz.all.before ? <QuizTab quiz={quiz} disabled={!hydrated || pending} onMark={mark} /> : <EmptyTab kind="quizTab" onBack={() => openTab("class")} />)}
+      {tab === "quiz" && (quiz.all.before ? <QuizTab quiz={quiz} disabled={!hydrated || pending} onMark={readOnly ? undefined : mark} /> : <EmptyTab kind="quizTab" onBack={() => openTab("class")} />)}
       {tab === "settings" && (
         <RoomSettings
           room={room}
+          readOnly={readOnly}
           disabled={!hydrated || pending}
           pausing={busy("status")}
           onPause={togglePause}
@@ -329,7 +337,8 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
       {student && (
         <StudentPanel
           key={student.id}
-          roomId={room.id}
+          workUrl={`${readOnly ? "/demo" : `/teacher/rooms/${room.id}`}/students/${student.id}/answers`}
+          locked={locked}
           student={student}
           now={room.now}
           onClose={() => setOpenId(null)}
@@ -466,14 +475,14 @@ function NewPin({ pin }: { pin: string }) {
 }
 
 /** One student's choices and answers, loaded when their panel opens. "failed": no internet or a server problem. */
-function useAnswers(roomId: string, studentId: string) {
+function useAnswers(url: string) {
   const [answers, setAnswers] = useState<DescribedWork | "loading" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(new Error("timeout")), 20_000);
     let left = false;
-    fetch(`/teacher/rooms/${roomId}/students/${studentId}/answers`, { cache: "no-store", signal: stop.signal })
+    fetch(url, { cache: "no-store", signal: stop.signal })
       .then(async (answer) => {
         if (!answer.ok || answer.redirected) throw new Error(`HTTP ${answer.status}`);
         const work: DescribedWork = await answer.json();
@@ -486,7 +495,7 @@ function useAnswers(roomId: string, studentId: string) {
       clearTimeout(timer);
       stop.abort();
     };
-  }, [roomId, studentId, attempt]);
+  }, [url, attempt]);
   const retry = () => {
     setAnswers("loading");
     setAttempt((n) => n + 1);
@@ -495,7 +504,8 @@ function useAnswers(roomId: string, studentId: string) {
 }
 
 function StudentPanel({
-  roomId,
+  workUrl,
+  locked,
   student,
   now,
   onClose,
@@ -504,7 +514,8 @@ function StudentPanel({
   pending,
   children,
 }: {
-  roomId: string;
+  workUrl: string;
+  locked: boolean;
   student: RoomStudent;
   now: string;
   onClose: () => void;
@@ -519,7 +530,7 @@ function StudentPanel({
   const tch = useTranslations("chapter");
   const format = useFormatter();
   const lastActive = useLastActive(now);
-  const { answers, retry } = useAnswers(roomId, student.id);
+  const { answers, retry } = useAnswers(workUrl);
   const tones = { done: "success", started: "info", open: "neutral", locked: "neutral" } as const;
   return (
     <Dialog
@@ -535,6 +546,12 @@ function StudentPanel({
       <IconButton label={t("close")} onClick={onClose} className="absolute top-3 right-3">
         <X className="size-6" aria-hidden="true" />
       </IconButton>
+      {locked && (
+        <div className="flex flex-col items-start gap-2">
+          <SampleBadge />
+          <p className="text-sm text-text-muted">{t("sampleStudent")}</p>
+        </div>
+      )}
       <dl className="grid grid-cols-2 gap-3">
         <div className="col-span-2">
           <dt className="text-sm text-text-muted">{t("points")}</dt>
@@ -589,7 +606,7 @@ function StudentPanel({
       <QuizWork quiz={student.quiz} />
 
       {children}
-      <div className="flex flex-col gap-2">
+      {!locked && <><div className="flex flex-col gap-2">
         <Button onClick={onReset} disabled={pending} icon={<KeyRound className={icon} aria-hidden="true" />}>
           {t("resetPin")}
         </Button>
@@ -597,7 +614,7 @@ function StudentPanel({
       </div>
       <Button variant="danger" onClick={onRemove} disabled={pending} icon={<UserMinus className={icon} aria-hidden="true" />} className="mt-4">
         {t("removeStudent")}
-      </Button>
+      </Button></>}
     </Dialog>
   );
 }

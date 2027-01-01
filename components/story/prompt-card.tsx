@@ -18,11 +18,13 @@ import { Spoken } from "./spoken";
  * Hindi, English or Hinglish. Once they wrote something, the AI coach replies under it; Next never has to wait for that.
  * `saved` (playing the chapter again) shows the earlier answer, which can't be changed, with the coach's `reply`.
  */
-export function PromptCard({ prompt, texts, saved, reply, listen, onAnswer, askCoach, onNext }: {
+export function PromptCard({ prompt, texts, saved, reply, coachNote, listen, onAnswer, askCoach, onNext }: {
   prompt: Prompt;
   texts: Record<string, string>;
   saved?: Answer;
   reply?: string;
+  /** Something to say under the coach's words. */
+  coachNote?: string;
   /** The button that reads the question again. */
   listen: ReactNode;
   /** Saves a new answer. */
@@ -134,7 +136,9 @@ export function PromptCard({ prompt, texts, saved, reply, listen, onAnswer, askC
           {coach === "idle" ? (
             <Button variant="teal" className="w-full" onClick={talkToCoach} icon={<Sparkles className="size-5" aria-hidden="true" />}>{tc("ask")}</Button>
           ) : (
-            <CoachReply reply={coach === "thinking" ? null : coach === "away" ? tc("away") : coach.reply} />
+            <CoachReply reply={coach === "thinking" ? null : coach === "away" ? tc("away") : coach.reply}>
+              {coachNote && typeof coach === "object" && <p className="mt-1 border-t border-violet/30 pt-2 text-sm text-text-muted">{coachNote}</p>}
+            </CoachReply>
           )}
         </div>
       )}

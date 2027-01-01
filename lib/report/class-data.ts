@@ -33,12 +33,16 @@ export async function loadClass(db: TeacherDb, roomId: unknown, teacherId: strin
   if (typeof roomId !== "string" || !isUuid(roomId)) return null;
   const { data, error } = await db
     .from("rooms")
-    .select("id, students(id, nickname, last_active_at, progress(chapter, completed_at), choices(chapter, choice_no, first_pick, tries), prompt_answers(chapter, prompt_type, picked_option, text), quiz_results(phase, answers), founder_plans(missions))")
+    .select("is_sample, created_at, students(id, nickname, last_active_at, progress(chapter, completed_at), choices(chapter, choice_no, first_pick, tries), prompt_answers(chapter, prompt_type, picked_option, text), quiz_results(phase, answers), founder_plans(missions))")
     .eq("id", roomId)
     .eq("teacher_id", teacherId)
     .maybeSingle();
   if (error) throw new Error(`Could not load the class: ${error.code} ${error.message}`);
-  return (data as { students: ClassStudent[] } | null)?.students ?? null;
+  if (!data) return null;
+  const { is_sample, created_at, students } = data as unknown as { is_sample: boolean; created_at: string; students: ClassStudent[] };
+  // Time stands still in the sample class (lib/backend/rooms.ts), so nobody there has been away for weeks.
+  const since = is_sample ? Date.now() - Date.parse(created_at) : 0;
+  return students.map((s) => ({ ...s, last_active_at: new Date(Date.parse(s.last_active_at) + since).toISOString() }));
 }
 
 export const finishedChapters = (s: Pick<ClassStudent, "progress">) => s.progress.filter((p) => p.completed_at).length;

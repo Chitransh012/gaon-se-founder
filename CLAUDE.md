@@ -39,15 +39,18 @@
   - 9: Polly narration: 362 voices (Kajal), each word lights up as it is spoken, Start and "Listen again" buttons
   - 10.1: before-quiz and after-quiz, scored and saved by the server
   - 10.2: the ending (`/student/ending`): My Founder Plan, 3 missions, certificate; all of it also in the notebook (`npm run check:ending` makes 1 AI call)
-  - 11: teacher dashboard: AI Class Report, Quiz Analysis with answers to mark, Ideas Wall, first picks, tries and quiz in the answers panel (`npm run check:report` makes 2 AI calls and adds about 10 to the day's AI count)
+  - 11: teacher dashboard: AI Class Report, Quiz Analysis with answers to mark, Ideas Wall, first picks, tries and quiz in the answers panel (`npm run check:report` makes 2 AI calls and adds about 15 to the day's AI count)
+  - 12.1: home page with the tagline, privacy note and three buttons; `/demo` (read-only sample dashboard, any chapter to play, demo teacher login); `npm run seed:demo`; `/api/ai-test` removed
 - **Next steps:**
-  - Phase 12: landing page, demo, testing and production
+  - Phase 12.2: testing and polish
+  - After that: production (there: set `DEMO_TEACHER_PASSWORD`, and let `scripts/seed-demo.mjs` seed production after asking)
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
   - `lib/safety.ts` runs before and after every call.
   - The key is an Amplify secret.
-  - The free tier allows about 500 requests a day. `generateText()` counts every call in the database first: 450 a day for the whole app (Pacific time), 15 a day per student (India time), 10 class reports a day per room (India time).
+  - The free tier allows about 500 requests a day. `generateText()` counts every call in the database first: 450 a day for the whole app (Pacific time), 15 a day per student (India time), 10 class reports a day per room (India time), and for the demo teacher 3 a day for all rooms together (`lib/report/limits.ts`; deleting a room gives nothing back).
+  - Only the coach tries again (`retryWhenBusy`): once, after a second, when Google is overloaded (502, 503, 504), never on 429. The second call counts for the whole app, not for the student.
   - Gemini's filters are at `BLOCK_MEDIUM_AND_ABOVE`: the strictest level blocked good ideas. Our masking and word list run before it.
   - The coach gets only the chapter number, the question and the masked answer text, plus fixed rules and the reply language (`lib/coach/coach.ts`). Logs get token counts, never the text.
   - The Gemini key exists only on AWS, so on localhost the coach always shows its "resting" message. Test it on the preview site.
@@ -101,6 +104,13 @@
   - `report.ts` has the rules, the reply's shape and its checks: wrong language or a missing part means no report, and a sentence with a label like "weak" is left out.
   - Fewer than 2 students with a finished chapter: no AI call. The limit of 10 counts tries, also failed ones (`claim_class_report` in the database).
   - Every report is a new row in `class_reports`; the page shows the newest, in the language it was written in. `report.students` lists who is named: when one of them is removed, a database trigger deletes the report.
+- **The demo** (`lib/demo/`, `/demo`):
+  - `sample-class.ts` holds the five made-up students, their coach replies and two reports (hi, en). We wrote all of it, not the AI; `npm test` checks it against the game's own rules. After a change, run `npm run seed:demo` (preview only, safe to repeat).
+  - Two rooms: `DEM-222` (`is_demo`: signed-out visitors can read it, owned by a hidden account) for `/demo`, and `SAM-222` (`is_sample`) in the demo teacher's account. Nobody can join either.
+  - `is_sample` is protected by restrictive policies for teachers and by triggers that stop the server too: no change, no delete, no PIN reset, and the account can't be deleted. Only the seed script unlocks it first. In the app, `RoomDetail.locked` hides the buttons and shows `SampleBadge`.
+  - Time stands still in both rooms (at `created_at`), so "25 minutes ago" stays true.
+  - `/demo` never calls the AI and never saves: unit tests check its files, and `ScenePlayer` has a `demo` mode. The coach there shows a saved reply and says so.
+  - The demo teacher's password is public, in `DEMO_TEACHER_PASSWORD` (`.env.local` and the Amplify variable). The app has no Change password or Delete account. The backend's auth API still accepts a password change from someone who calls it directly, and that can't be switched off: `npm run seed:demo` sets the password back.
 - **Sound:** the switch in the student header is kept on the phone (`lib/sound.ts`). Every voice or sound must ask `useSound()` first.
 - **Room dashboard:** "Ideas submitted" counts `founder_plan` answers (one per chapter). "Today" means the day in India. Everything is read as the teacher, under RLS (`lib/backend/rooms.ts`). Before and after quiz averages compare only students who took both (`lib/quiz/analysis.ts`). The Ideas Wall is made from the Chapter 1 and 2 `founder_plan` answers, so it fills up before the plan is finished.
 

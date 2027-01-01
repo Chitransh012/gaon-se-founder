@@ -33,6 +33,8 @@ export interface ScenePlayerProps {
   saved: StoryProgress;
   /** The coach's replies so far, shown when the chapter is played again. */
   replies: Partial<Record<PromptType, string>>;
+  /** /demo: saves nothing and never asks the AI. The coach shows this saved sample reply, and says so. */
+  demo?: { coach: Partial<Record<PromptType, { answer: string; reply: string }>> };
 }
 
 /** Plays one chapter from content/chapters/ch<n>.json, scene by scene. */
@@ -57,14 +59,15 @@ type Step = "start" | "talk" | "again" | "won" | "end";
 const DOUBLE_TAP_MS = 350;
 const CELEBRATE_MS = 1800;
 
-function Playing({ studentId, chapter, texts, names, voices, saved, replies }: ScenePlayerProps) {
+function Playing({ studentId, chapter, texts, names, voices, saved, replies, demo }: ScenePlayerProps) {
   const t = useTranslations("player");
   const tc = useTranslations("chapter");
   const tu = useTranslations("ui");
+  const td = useTranslations("demo");
   const n = chapter.chapter;
 
   const [story, setStory] = useState<StoryProgress>(() => {
-    const waiting = outbox.pending(studentId, n);
+    const waiting = !demo && outbox.pending(studentId, n);
     return waiting ? mergeStory(chapter, saved, waiting) : saved;
   });
   // Playing a finished chapter again starts at the beginning and saves nothing.
@@ -94,7 +97,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
     if (replay) return;
     const update = { choices: story.choices, prompts: story.prompts, ...added, lastScene: scenes[Math.min(next, scenes.length - 1)].id, completed: next >= scenes.length };
     setStory(mergeStory(chapter, story, update));
-    outbox.put(studentId, n, update);
+    if (!demo) outbox.put(studentId, n, update);
   }
 
   function open(next: number) {
@@ -172,8 +175,9 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
         </span>
         <h2 className="text-2xl font-bold">{t("doneTitle", { n })}</h2>
         <p className="text-lg text-amber">{t("donePoints", { points: story.points })}</p>
-        <ButtonLink href="/student/map" variant="primary" size="lg" className="w-full sm:w-auto" icon={<MapIcon className="size-5" aria-hidden="true" />}>
-          {tc("backToMap")}
+        {demo && <p className="max-w-prose text-text-muted">{td("playedText")}</p>}
+        <ButtonLink href={demo ? "/demo/play" : "/student/map"} variant="primary" size="lg" className="w-full sm:w-auto" icon={<MapIcon className="size-5" aria-hidden="true" />}>
+          {demo ? td("otherChapter") : tc("backToMap")}
         </ButtonLink>
       </div>
     );
@@ -215,7 +219,8 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
             reply={replies[scene.prompt.type]}
             listen={listen}
             onAnswer={answer}
-            askCoach={() => askCoach(studentId, n, scene.prompt.type)}
+            coachNote={demo && td("coachNote", { answer: demo.coach[scene.prompt.type]?.answer ?? "" })}
+            askCoach={() => (demo ? sampleReply(demo.coach[scene.prompt.type]?.reply) : askCoach(studentId, n, scene.prompt.type))}
             onNext={() => open(index + 1)}
           />
         )}
@@ -287,6 +292,9 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
     </div>
   );
 }
+
+/** After a moment, like the real coach. */
+const sampleReply = (reply = "") => new Promise<string | null>((done) => setTimeout(() => done(reply || null), 1200));
 
 /** What is read out when this bubble, or this card, appears. */
 function linesOf(scene: Scene, bubble: number): SpokenLine[] {

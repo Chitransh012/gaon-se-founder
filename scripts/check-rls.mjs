@@ -41,6 +41,7 @@ const check = (who, what, ok, detail = "") => results.push({ who, what, ok, deta
 const ids = (rows) => new Set((rows ?? []).map((r) => r.id));
 const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
 const fmt = (s) => `{${[...s].map((x) => label.get(x) ?? x.slice(0, 8)).join(", ")}}`;
+const seeded = new Set();
 const label = new Map(); // id -> readable name, for the report
 
 /** Reading `table` as `client` must return exactly the rows in `expected`. */
@@ -48,6 +49,8 @@ async function sees(who, client, table, expected, columns = "id") {
   const { data, error } = await client.from(table).select(columns);
   if (error) return check(who, `reads ${table}`, false, `error ${error.code}: ${error.message}`);
   const got = ids(data);
+  // Signed-out visitors also see the sample class of /demo (npm run seed:demo).
+  if (client === anon) for (const id of seeded) got.delete(id);
   const want = new Set(expected);
   check(who, `reads ${table} -> ${fmt(want)}`, sameSet(got, want), sameSet(got, want) ? "" : `got ${fmt(got)}`);
 }
@@ -102,7 +105,14 @@ async function makeUser(role, { verified = true } = {}) {
   return client;
 }
 
+const samples = []; // rooms to unlock before the clean-up
+
 async function main() {
+  for (const table of ["rooms", "students", "progress", "choices", "prompt_answers", "coach_replies", "quiz_results", "founder_plans", "class_reports"]) {
+    const { data, error } = await anon.from(table).select("id");
+    if (error) throw new Error(`reading ${table} signed out: ${error.code} ${error.message}`);
+    for (const { id } of data) seeded.add(id);
+  }
   const A = await makeUser("teacher-a");
   const B = await makeUser("teacher-b");
   // Unverified, like the hidden student accounts planned for Phase 4.2.
@@ -269,6 +279,49 @@ async function main() {
   for (const [table, row] of Object.entries(newRows)) await allowed("Reopened student", `adds to ${table}`, S.from(table).insert(row).select("id"));
   for (const table of ["progress", "choices", "prompt_answers"]) await allowed("Reopened student", `changes ${table}`, S.from(table).update(changes[table][1]).eq("id", changes[table][0]).select("id"));
 
+  // ===== The demo teacher's sample room: nobody can change it, its owner neither, nor the server =====
+  const C = await makeUser("demo-teacher");
+  const profC = await allowed("Demo teacher", "creates own teacher profile", C.from("teacher_profiles").insert({ display_name: "Test Teacher C" }).select("id"));
+  label.set(profC?.id, "profile C");
+  const roomP = await setup("rooms", { name: "RLS Sample", code: roomCode(), teacher_id: users["demo-teacher"].id }, "sample room");
+  const stP = await setup("students", { user_id: null, room_id: roomP, nickname: "Sample Neha", pin_hash: hashPin("1234") }, "sample student");
+  await allowed("Server", "locks the sample room", svc.from("rooms").update({ is_sample: true }).eq("id", roomP).select("id"));
+  samples.push(roomP);
+  await sees("Demo teacher", C, "rooms", [roomP]);
+  await sees("Demo teacher", C, "students", [stP]);
+  await sees("Signed out", anon, "rooms", [roomD]);
+  for (const [who, client] of [["Demo teacher", C], ["Server", svc]]) {
+    await refused(who, "pauses the sample room", client.from("rooms").update({ status: "paused" }).eq("id", roomP).select("id"));
+    await refused(who, "renames the sample room", client.from("rooms").update({ name: "Hacked" }).eq("id", roomP).select("id"));
+    await refused(who, "deletes the sample room", client.from("rooms").delete().eq("id", roomP).select("id"));
+    await refused(who, "removes a sample student", client.from("students").delete().eq("id", stP).select("id"));
+    await refused(who, "resets a sample student's PIN", client.from("students").update({ pin_hash: hashPin("9999") }).eq("id", stP).select("id"));
+    await refused(who, "renames a sample student", client.from("students").update({ nickname: "Hacked" }).eq("id", stP).select("id"));
+    await refused(who, "adds a student to the sample room", client.from("students").insert({ room_id: roomP, nickname: "New", pin_hash: hashPin("1234") }).select("id"));
+  }
+  await refused("Demo teacher", "sets the sample room's class size", C.from("rooms").update({ class_size: 9 }).eq("id", roomP).select("id"));
+  await refused("Demo teacher", "unlocks the sample room", C.from("rooms").update({ is_sample: false }).eq("id", roomP).select("id"));
+  await refused("Demo teacher", "changes the shared profile", C.from("teacher_profiles").update({ display_name: "Hacked" }).eq("id", profC.id).select("id"));
+  await refused("Demo teacher", "deletes the shared profile", C.from("teacher_profiles").delete().eq("id", profC.id).select("id"));
+  const gone = await admin.deleteUser({ userId: users["demo-teacher"].id });
+  check("Server", "deletes the demo teacher's account", Boolean(gone.error), gone.error ? `refused (${gone.error.code})` : "ALLOWED");
+  const ownC = (await allowed("Demo teacher", "creates an own room", C.from("rooms").insert({ name: "Judge", code: roomCode() }).select("id")))?.id;
+  label.set(ownC, "judge's room");
+  const stJ = await setup("students", { user_id: null, room_id: ownC, nickname: "Own student", pin_hash: hashPin("1234") }, "own student");
+  await allowed("Demo teacher", "pauses the own room", C.from("rooms").update({ status: "paused" }).eq("id", ownC).select("id"));
+  await allowed("Server", "resets a PIN in the own room", svc.from("students").update({ pin_hash: hashPin("9999") }).eq("id", stJ).select("id"));
+  await allowed("Demo teacher", "removes a student from the own room", C.from("students").delete().eq("id", stJ).select("id"));
+  await allowed("Demo teacher", "deletes the own room", C.from("rooms").delete().eq("id", ownC).select("id"));
+  await refused("Teacher A", "creates a sample room", A.from("rooms").insert({ name: "Fake", code: roomCode(), is_sample: true }).select("id"));
+  await refused("Teacher A", "makes her room a sample room", A.from("rooms").update({ is_sample: true }).eq("id", roomA).select("id"));
+  // /demo's room: its owner can't change it either.
+  await refused("Teacher A", "pauses the demo room", A.from("rooms").update({ status: "paused" }).eq("id", roomD).select("id"));
+  await refused("Teacher A", "deletes the demo room", A.from("rooms").delete().eq("id", roomD).select("id"));
+  await refused("Teacher A", "removes a demo student", A.from("students").delete().eq("id", stD).select("id"));
+  for (const [table, id] of [["rooms", roomD], ["students", stD], ["class_reports", rpD], ["coach_replies", crD]]) await refused("Signed out", `deletes from ${table}`, anon.from(table).delete().eq("id", id).select("id"));
+  const { data: kept } = await svc.from("rooms").select("name, status, is_sample, students(nickname)").eq("id", roomP).single();
+  check("Server check", "the sample room is unchanged", kept?.name === "RLS Sample" && kept.status === "open" && kept.is_sample && kept.students.length === 1 && kept.students[0].nickname === "Sample Neha");
+
   // ===== Nothing above changed A's data behind the scenes =====
   const { data: still } = await svc.from("rooms").select("id, status").eq("id", roomA).single();
   check("Server check", "room A still exists and is open", still?.status === "open");
@@ -281,6 +334,7 @@ async function main() {
 }
 
 async function cleanup() {
+  for (const id of samples) await svc.from("rooms").update({ is_sample: false }).eq("id", id);
   // Deleting a user cascades: teacher -> profile, rooms -> students -> all their rows.
   for (const [role, u] of Object.entries(users)) {
     if (!u.id) continue;

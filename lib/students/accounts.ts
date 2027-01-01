@@ -78,10 +78,10 @@ async function openSession(sr: ServiceRole, email: string, password: string, giv
 }
 
 async function findRoom(sr: ServiceRole, code: string) {
-  const { data, error } = await sr.db.from("rooms").select("id, name, status, is_demo").eq("code", code).maybeSingle();
+  const { data, error } = await sr.db.from("rooms").select("id, name, status, is_demo, is_sample").eq("code", code).maybeSingle();
   if (error) fail("room lookup", error);
-  // Demo rooms are readable by everyone, so a real student must never be put in one.
-  return data && !data.is_demo ? (data as { id: string; name: string; status: "open" | "paused" }) : null;
+  // Demo and sample rooms are open to everyone, so a real student must never be put in one.
+  return data && !data.is_demo && !data.is_sample ? (data as { id: string; name: string; status: "open" | "paused" }) : null;
 }
 
 /** Step 1 of the form: only the room's name and whether it is open. Null: no such room. */
@@ -236,7 +236,7 @@ export async function signInStudent(
  * isn't in one of her rooms. Only the PIN changes: the student's row, answers and points stay.
  */
 export async function resetStudentPin(sr: ServiceRole, teacherUserId: string, studentId: string): Promise<string | null> {
-  const { data, error } = await sr.db.from("students").select("id, user_id, rooms!inner(teacher_id)").eq("id", studentId).eq("rooms.teacher_id", teacherUserId).maybeSingle();
+  const { data, error } = await sr.db.from("students").select("id, user_id, rooms!inner(teacher_id)").eq("id", studentId).eq("rooms.teacher_id", teacherUserId).eq("rooms.is_sample", false).maybeSingle();
   if (error) fail("find student", error);
   if (!data?.user_id) return null;
 

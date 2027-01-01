@@ -20,9 +20,9 @@ export const APP_DAILY_LIMIT = 450;
 /** New class reports for one room in one day (a day in India). */
 export const ROOM_DAILY_REPORTS = 10;
 
-export type Claim = "ok" | "student_limit" | "room_limit" | "daily_limit";
+export type Claim = "ok" | "student_limit" | "room_limit" | "teacher_limit" | "daily_limit";
 
-/** Counts one AI call, if the limits allow it. Anything but "ok": don't call the AI. */
+/** Counts one AI call, if the limits allow it. Anything but "ok": don't call the AI. Null: for the whole app only. */
 export async function claimAiCall(studentId: string | null): Promise<Claim> {
   const { data, error } = await serviceRole().db.rpc("claim_ai_call", {
     p_student: studentId,
@@ -33,9 +33,12 @@ export async function claimAiCall(studentId: string | null): Promise<Claim> {
   return data as Claim;
 }
 
-/** Counts the AI call for one class report: for the room, and for the whole app like every other call. */
-export async function claimReportCall(roomId: string): Promise<Claim> {
-  const { data, error } = await serviceRole().db.rpc("claim_class_report", { p_room: roomId, p_room_limit: ROOM_DAILY_REPORTS, p_daily_limit: APP_DAILY_LIMIT });
+/**
+ * Counts the AI call for one class report: for the room, and for the whole app like every other call.
+ * `teacherLimit`: also for the room's teacher, all rooms together (the demo teacher). Null: no such limit.
+ */
+export async function claimReportCall(roomId: string, teacherLimit: number | null): Promise<Claim> {
+  const { data, error } = await serviceRole().db.rpc("claim_class_report", { p_room: roomId, p_room_limit: ROOM_DAILY_REPORTS, p_daily_limit: APP_DAILY_LIMIT, p_teacher_limit: teacherLimit });
   if (error) throw new Error(`Could not count the class report: ${error.code}`);
   return data as Claim;
 }

@@ -7,7 +7,7 @@ import { getSession, dbAs } from "@/lib/backend/server";
 import { readOwnProfile } from "@/lib/backend/teacher";
 import { saveClassReport } from "@/lib/coach/records";
 import { finishedChapters, loadClass } from "@/lib/report/class-data";
-import { MIN_FINISHED } from "@/lib/report/limits";
+import { MIN_FINISHED, reportsPerTeacher } from "@/lib/report/limits";
 import { REPORT_SHAPE, REPORT_SYSTEM, writeReport } from "@/lib/report/report";
 
 const answer = (status: number, body: object) => Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
     const roomId = body!.roomId as string;
     const text = (await getTranslations()) as unknown as (key: string) => string;
-    const result = await writeReport(students, await getLocale(), text, (prompt) => generateText(prompt, { countFor: { room: roomId }, system: REPORT_SYSTEM, shape: REPORT_SHAPE }));
+    const result = await writeReport(students, await getLocale(), text, (prompt) => generateText(prompt, { countFor: { room: roomId, teacherLimit: reportsPerTeacher(session.user.email) }, system: REPORT_SYSTEM, shape: REPORT_SHAPE }));
     // Numbers only, never the words.
     console.info(JSON.stringify({ event: "class_report", students: students.length, result: result.ok ? "ok" : result.why }));
     if (!result.ok) return answer(result.reason === "failed" ? 503 : 429, { reason: result.reason });

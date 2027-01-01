@@ -1,4 +1,4 @@
-import { BookOpenText, ClipboardList, Eye, KeyRound, PenLine, Play, Sparkles } from "lucide-react";
+import { BookOpenText, Cloud, ClipboardList, Eye, KeyRound, Laptop, PenLine, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { HeroLogo } from "@/components/home/hero-logo";
 import { Reveal } from "@/components/home/reveal";
@@ -33,13 +33,20 @@ export default function HomePage() {
           <div className="flex flex-col gap-5">
             <Eyebrow>{t("eyebrow")}</Eyebrow>
             <h1 className="text-4xl font-bold text-balance lg:text-5xl">{t("title")}</h1>
-            <p className="max-w-prose text-lg text-text-muted">{t("subtitle")}</p>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <p className="text-2xl font-semibold text-balance text-teal">{t("tagline")}</p>
+            <p className="max-w-prose text-lg text-text-muted">
+              <span className="block">{t("problem1")}</span>
+              <span className="block">{t("problem2")}</span>
+            </p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:flex-nowrap lg:*:px-4! lg:*:whitespace-nowrap">
               <ButtonLink href="/student/join" variant="primary" size="lg" icon={<Play className="size-5" aria-hidden="true" />}>
-                {t("ctaJoin")}
+                {t("ctaStudent")}
               </ButtonLink>
-              <ButtonLink href="/teacher/login" size="lg">
+              <ButtonLink href="/teacher/login" size="lg" icon={<Laptop className="size-5" aria-hidden="true" />}>
                 {t("ctaTeacher")}
+              </ButtonLink>
+              <ButtonLink href="/demo" variant="teal" size="lg" icon={<Eye className="size-5" aria-hidden="true" />}>
+                {t("ctaDemo")}
               </ButtonLink>
             </div>
           </div>
@@ -50,7 +57,10 @@ export default function HomePage() {
 
         {/* How it works */}
         <section aria-labelledby="how" className="flex flex-col gap-4">
-          <Reveal><h2 id="how" className="scroll-mt-24 text-2xl font-semibold">{t("howTitle")}</h2></Reveal>
+          <Reveal className="flex flex-col gap-1">
+            <h2 id="how" className="scroll-mt-24 text-2xl font-semibold">{t("howTitle")}</h2>
+            <p className="text-text-muted">{t("howText")}</p>
+          </Reveal>
           <ol className="grid gap-4 lg:grid-cols-3">
             {steps.map((s, i) => (
               <Reveal as="li" key={i} order={i}>
@@ -93,10 +103,27 @@ export default function HomePage() {
               </Reveal>
             ))}
           </ul>
+        </section>
+
+        {/* Privacy */}
+        <section aria-labelledby="safe">
           <Reveal>
-            <ButtonLink href="/demo" variant="teal">{t("tryDemo")}</ButtonLink>
+            <Card className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-success-tint text-success">
+                <ShieldCheck className="size-7" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-2">
+                <h2 id="safe" className="text-xl font-semibold">{t("trustTitle")}</h2>
+                <p>{t("trust1")}</p>
+                <p>{t("trust2")}</p>
+              </div>
+            </Card>
           </Reveal>
         </section>
+        <p className="flex items-center justify-center gap-2 font-semibold text-text-muted">
+          <Cloud className="size-5 text-amber" aria-hidden="true" />
+          {t("builtOn")}
+        </p>
       </main>
       <SiteFooter />
     </>

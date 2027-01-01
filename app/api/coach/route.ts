@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const question = `${text(scene.prompt.question)} ${text(askFor(scene.prompt, splitPicks(mine.option)))}`;
   const reply = await askCoach(
     { chapter: chapter.chapter, question, text: mine.text, locale: mine.language },
-    (prompt) => generateText(prompt, { countFor: student.id, system: COACH_SYSTEM }),
+    (prompt) => generateText(prompt, { countFor: student.id, system: COACH_SYSTEM, retryWhenBusy: true }),
   );
   // "busy" is not a reply to this answer, so it isn't stored: the student can ask again later.
   if (reply.status !== "busy") {

@@ -248,14 +248,22 @@ Phones first; the `lg` note says what changes on a laptop.
 ### Home page (`/`)
 1. Header (logo, language toggle, "Sign in").
 2. Hero: eyebrow ("● FOR CLASSES 6–10 · कक्षा 6–10"), display heading "From your gaon to your
-   first business" with Hindi line, one paragraph, primary CTA "Join with room code / रूम कोड से
-   जुड़ें", secondary "I'm a teacher / मैं शिक्षक हूँ". Logo illustration below the text on phones,
-   right of it on `lg`.
+   first business", the tagline in teal ("Talent is everywhere. Exposure isn't."), the problem in two short
+   lines, and three `lg` buttons: "I'm a Student" (primary), "I'm a Teacher" (secondary), "Try demo" (teal), in
+   one row on `lg`. Logo illustration below the text on phones, right of it on `lg`.
 3. "How it works" — 3 numbered cards (Play a story chapter → Answer in your words → Get your
    founder plan). 1 column → 3 columns on `lg`.
 4. The 5-chapter journey as a vertical list of chapter chips with titles.
 5. For teachers: 3 benefit cards (room code, live progress, AI class report).
-6. Footer: bilingual tagline, links.
+6. Privacy card (green shield, two lines), then "Built on AWS Amplify".
+7. Footer: bilingual tagline, links.
+
+### Demo (`/demo`, `/demo/play`)
+1. Two cards: Play as a student (primary; on `md` also the five chapters) and the demo teacher's login with copy buttons.
+2. Below them the real dashboard, read-only.
+- **"Sample data" label** (`SampleBadge`: amber pill with a flask) wherever made-up students appear: the room's top
+  card (so above every tab), the student panel, the rooms list. A made-up report says "Sample report", never "by Gemini".
+- While playing: an amber pill "Demo: nothing is saved", no bottom bar, and under the coach's words a line that says it is an example.
 
 ### Sign-in pages (`/sign-in`)
 Follows the "sign in" mockup. Centered `rounded-sheet` card, `max-w-md`, full-bleed on phones.

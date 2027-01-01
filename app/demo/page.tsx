@@ -1,34 +1,71 @@
-import { GraduationCap, Laptop } from "lucide-react";
-import { useTranslations } from "next-intl";
+// /demo: a look around without an account. Nothing here calls the AI or saves anything
+// (lib/demo/sample-class.test.ts checks that): the coach's replies and the class report are saved ones.
+import { Gamepad2, Laptop, Play } from "lucide-react";
+import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { DemoLogin } from "@/components/demo/demo-login";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { RoomDashboard } from "@/components/teacher/room-dashboard";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CHAPTER_KEYS } from "@/lib/chapters";
+import { DEMO_EMAIL } from "@/lib/demo/account";
+import { loadDemoRoom } from "@/lib/demo/room";
 
-export default function DemoPage() {
-  const t = useTranslations("demo");
+export default async function DemoPage() {
+  const t = await getTranslations("demo");
+  const tc = await getTranslations("chapters");
+  const locale = await getLocale();
+  // The player works without the database, so a problem there must not hide it.
+  const room = await loadDemoRoom(locale).catch((e) => {
+    console.error("demo room failed", e instanceof Error ? e.message : e);
+    return null;
+  });
+  const password = process.env.DEMO_TEACHER_PASSWORD;
   return (
     <>
       <SiteHeader />
-      <main id="main" className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <main id="main" className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-bold">{t("title")}</h1>
           <p className="text-text-muted">{t("text")}</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Card className="flex flex-col gap-3">
-            <GraduationCap className="size-8 text-teal" aria-hidden="true" />
+            <Gamepad2 className="size-8 text-teal" aria-hidden="true" />
             <h2 className="text-lg font-semibold">{t("asStudent")}</h2>
             <p className="text-text-muted">{t("asStudentText")}</p>
-            <ButtonLink href="/student/map" variant="primary" size="lg" className="mt-auto">{t("asStudent")}</ButtonLink>
+            {/* A short way in, where there is room for it. */}
+            <ol className="grid grid-cols-2 gap-2 max-md:hidden">
+              {CHAPTER_KEYS.map((key, i) => (
+                <li key={key}>
+                  <Link href={`/demo/play/${i + 1}`} className="flex min-h-tap items-center gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm font-semibold transition-colors duration-150 hover:border-teal">
+                    <span className="text-teal tabular-nums" aria-hidden="true">{i + 1}</span>
+                    {tc(key)}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+            <ButtonLink href="/demo/play" variant="primary" size="lg" className="mt-auto" icon={<Play className="size-5" aria-hidden="true" />}>{t("asStudent")}</ButtonLink>
           </Card>
-          <Card className="flex flex-col gap-3">
-            <Laptop className="size-8 text-violet" aria-hidden="true" />
-            <h2 className="text-lg font-semibold">{t("asTeacher")}</h2>
-            <p className="text-text-muted">{t("asTeacherText")}</p>
-            <ButtonLink href="/teacher/login" size="lg" className="mt-auto">{t("asTeacher")}</ButtonLink>
-          </Card>
+          {password && (
+            <Card className="flex flex-col gap-3">
+              <Laptop className="size-8 text-violet" aria-hidden="true" />
+              <h2 className="text-lg font-semibold">{t("teacherTitle")}</h2>
+              <p className="text-text-muted">{t("teacherText")}</p>
+              <p className="text-sm text-text-muted">{t("teacherShared")}</p>
+              <DemoLogin email={DEMO_EMAIL} password={password} />
+            </Card>
+          )}
         </div>
+        <section aria-labelledby="dashboard" className="flex flex-col gap-6 border-t border-border pt-8">
+          <div className="flex flex-col items-start gap-2">
+            <h2 id="dashboard" className="text-2xl font-semibold">{t("dashboardTitle")}</h2>
+            <p className="text-text-muted">{t(room ? "dashboardText" : "notReady")}</p>
+          </div>
+          {room && <RoomDashboard key={locale} initial={room} readOnly />}
+        </section>
       </main>
       <SiteFooter />
     </>
