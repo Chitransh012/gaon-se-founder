@@ -26,7 +26,6 @@
     "show": "Show",
     "hide": "Hide",
     "pleaseWait": "Please wait…",
-    "notifications": "Notifications",
     "teacher": "Teacher",
     "roomCode": "ROOM CODE: {code}",
     "writeOnBoard": "Write on the board",
@@ -506,6 +505,17 @@
     "className": "Class 8-B · Govt School Tonk",
     "teacherName": "Sunita Sharma",
     "studentName": "Arjun"
+  },
+  "states": {
+    "loading": "Opening…",
+    "errorTitle": "This page couldn't open",
+    "errorText": "Check your internet and try again. Work that was saved is safe.",
+    "tryAgain": "Try again",
+    "home": "Go to home",
+    "notFoundTitle": "We can't find this page",
+    "notFoundText": "The link may be old, or typed wrongly.",
+    "roomGoneTitle": "We can't find this room",
+    "roomGoneText": "It may have been deleted, or it belongs to another teacher."
   },
   "authErrors": {
     "wrongPassword": "That email and password don't match. Check them and try again.",

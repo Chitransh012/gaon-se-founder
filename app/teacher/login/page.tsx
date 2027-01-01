@@ -1,5 +1,5 @@
 import { GraduationCap, Laptop } from "lucide-react";
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth-card";
@@ -22,8 +22,8 @@ export default async function TeacherLoginPage() {
       footer={
         <>
           <p className="text-sm text-text-subtle">{t("or")}</p>
-          <Link href="/teacher/signup" className={`${link} text-teal`}>{t("newTeacher")}</Link>
-          <Link href="/student/join" className={`${link} text-violet`}>{t("studentHint")}</Link>
+          <CalmLink href="/teacher/signup" className={`${link} text-teal`}>{t("newTeacher")}</CalmLink>
+          <CalmLink href="/student/join" className={`${link} text-violet`}>{t("studentHint")}</CalmLink>
         </>
       }
     >

@@ -46,6 +46,9 @@ import { Checkbox, TextField } from "@/components/ui/field";
 import { BottomNav, Segmented, Tabs } from "@/components/ui/navigation";
 import { PasswordField } from "@/components/ui/password-field";
 import { ProgressBar } from "@/components/ui/progress";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
+import { clientMessages } from "@/lib/client-messages";
 import { StudentTable, type StudentRow } from "@/components/ui/student-table";
 
 export const metadata: Metadata = {
@@ -412,7 +415,7 @@ export default async function DesignSystemPage() {
         {/* 8. Table */}
         <Section id="table" title="Student progress table" hi="छात्रों की प्रगति">
           <p className="text-sm text-text-muted">A table from tablet width up; a card list on phones (no sideways scrolling).</p>
-          <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card"><StudentTable students={students} now={NOW} /></div>
+          <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card"><NextIntlClientProvider messages={clientMessages(await getMessages(), { room: true })}><StudentTable students={students} now={NOW} /></NextIntlClientProvider></div>
         </Section>
 
         {/* 9. Empty states */}

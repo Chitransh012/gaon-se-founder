@@ -1,5 +1,5 @@
 import { GraduationCap, Laptop, Play } from "lucide-react";
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth-card";
 import { JoinFlow } from "@/components/student/join-flow";
@@ -44,9 +44,9 @@ export default async function StudentJoinPage() {
           />
         }
         outro={
-          <Link href="/teacher/login" className="inline-flex min-h-tap items-center self-center text-violet hover:underline">
+          <CalmLink href="/teacher/login" className="inline-flex min-h-tap items-center self-center text-violet hover:underline">
             {t("teacherHint")}
-          </Link>
+          </CalmLink>
         }
       />
     </AuthCard>

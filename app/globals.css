@@ -159,3 +159,22 @@
   -webkit-background-clip: text;
   color: transparent;
 }
+
+/* Home page: the logo and the scroll reveals (components/home/). */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-float { animation: hero-float 6s ease-in-out infinite; }
+  .hero-glow { animation: hero-glow 5s ease-in-out infinite; }
+  .hero-shine { animation: hero-shine 5s 1s infinite; }
+  .reveal { animation: reveal 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+}
+@keyframes hero-float { 50% { transform: translateY(-10px); } }
+@keyframes hero-glow { 50% { opacity: 1; scale: 1.04; } }
+@keyframes hero-shine {
+  0% { opacity: 1; transform: translateX(0); animation-timing-function: ease-in-out; }
+  32%, 100% { opacity: 1; transform: translateX(340%); }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(28px); } }
+
+/* A tapped link whose page is still on its way (components/states/calm-link.tsx). The dimming stays when the phone asks for less motion. */
+a:has([data-pending]) { opacity: 0.7; animation: link-pending 1s ease-in-out infinite alternate; }
+@keyframes link-pending { to { opacity: 0.45; } }

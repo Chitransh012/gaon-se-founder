@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { useLocale, useTranslations } from "next-intl";
 import { Logo } from "@/components/ui/app-header";
 import { cn } from "@/lib/cn";
@@ -25,7 +25,7 @@ export function SiteFooter() {
               <ul>
                 {links.map(([href, label]) => (
                   <li key={href}>
-                    <Link href={href} className="-ml-2 inline-flex min-h-tap items-center rounded-control px-2 font-semibold transition-colors duration-150 hover:text-teal">{label}</Link>
+                    <CalmLink href={href} className="-ml-2 inline-flex min-h-tap items-center rounded-control px-2 font-semibold transition-colors duration-150 hover:text-teal">{label}</CalmLink>
                   </li>
                 ))}
               </ul>

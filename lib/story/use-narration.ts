@@ -38,7 +38,7 @@ export function useNarration({ texts, voices, onScreen, soon }: { texts: Record<
   const sound = useSound();
   const files = soon.filter(exists).map((name) => voiceFile(locale, name)).join(" ");
   useEffect(() => {
-    if (sound && files) void preload(files.split(" "));
+    if (sound && files) preload(files.split(" "));
   }, [sound, files]);
 
   return { say, stop, hasVoice: onScreen.some((l) => exists(l.audio)) };

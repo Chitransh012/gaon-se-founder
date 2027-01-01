@@ -286,13 +286,6 @@ export function RoomDashboard({ initial, readOnly = false }: { initial: RoomDeta
             </section>
             <ReportPanel {...reportProps} />
           </div>
-          {!locked && <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
-            <span className={cn("size-2 shrink-0 rounded-full", offline ? "bg-warning" : "bg-success")} aria-hidden="true" />
-            {/* The server and the browser may put a different kind of space before AM/PM. */}
-            <span role={offline ? "status" : undefined} suppressHydrationWarning>
-              {t(offline ? "offline" : auto ? "updated" : "updatedManual", { time: format.dateTime(new Date(room.now), { hour: "numeric", minute: "2-digit" }) })}
-            </span>
-          </p>}
         </>
       )}
       {tab === "report" && <ReportPanel {...reportProps} wide />}
@@ -310,6 +303,15 @@ export function RoomDashboard({ initial, readOnly = false }: { initial: RoomDeta
           onDelete={() => ask({ kind: "delete" })}
         />
       )}
+
+      {/* Without internet: on every tab, because all of them show old numbers then. */}
+      {!locked && (tab === "class" || offline) && <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
+        <span className={cn("size-2 shrink-0 rounded-full", offline ? "bg-warning" : "bg-success")} aria-hidden="true" />
+        {/* The server and the browser may put a different kind of space before AM/PM. */}
+        <span role={offline ? "status" : undefined} suppressHydrationWarning>
+          {t(offline ? "offline" : auto ? "updated" : "updatedManual", { time: format.dateTime(new Date(room.now), { hour: "numeric", minute: "2-digit" }) })}
+        </span>
+      </p>}
 
       {picking && (
         <Dialog title={t("pickTitle")} onClose={() => setPicking(false)}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Mail } from "lucide-react";
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -66,9 +66,9 @@ export function LoginForm() {
         autoComplete="current-password"
         required
         trailingLabel={
-          <Link href="/teacher/forgot-password" className="inline-flex min-h-tap items-center text-sm text-violet hover:underline">
+          <CalmLink href="/teacher/forgot-password" className="inline-flex min-h-tap items-center text-sm text-violet hover:underline">
             {t("forgot")}
-          </Link>
+          </CalmLink>
         }
       />
       <Button type="submit" disabled={!hydrated} variant="primary" size="lg" className="w-full" loading={pending} loadingLabel={t("signingIn")}>

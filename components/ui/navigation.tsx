@@ -1,5 +1,7 @@
 import { Lock } from "lucide-react";
+import { CalmLink } from "@/components/states/calm-link";
 import type { ReactNode } from "react";
+import { ActionForm, FormIcon, LinkIcon } from "@/components/states/pending";
 import { cn } from "@/lib/cn";
 
 export interface NavItem {
@@ -67,7 +69,7 @@ export function Segmented({
   return (
     <nav aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-control border border-border bg-input p-1">
       {options.map((o) => (
-        <a
+        <CalmLink
           key={o.href}
           href={o.href}
           aria-current={o.active ? "page" : undefined}
@@ -78,9 +80,9 @@ export function Segmented({
               : "text-text-muted hover:bg-surface-3 hover:text-text",
           )}
         >
-          {o.icon}
+          <LinkIcon>{o.icon}</LinkIcon>
           {o.label}
-        </a>
+        </CalmLink>
       ))}
     </nav>
   );
@@ -106,26 +108,26 @@ export function BottomNav({ items, label, fixed = true }: { items: (NavItem | Na
         {items.map((item) =>
           "action" in item ? (
             <li key="action">
-              <form action={item.action}>
+              <ActionForm action={item.action}>
                 <button type="submit" className={cn(bottomNavItem, "w-full cursor-pointer border-transparent text-text-muted")}>
-                  {item.icon}
+                  <FormIcon>{item.icon}</FormIcon>
                   {item.label}
                 </button>
-              </form>
+              </ActionForm>
             </li>
           ) : (
             <li key={item.href}>
-              <a
+              <CalmLink
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
                 className={cn(bottomNavItem, item.active ? "border-teal bg-linear-to-b from-teal/15 to-transparent text-teal" : "border-transparent text-text-muted")}
               >
                 <span className="relative">
-                  {item.icon}
+                  <LinkIcon>{item.icon}</LinkIcon>
                   {item.locked && <Lock className="absolute -right-2.5 -bottom-1 size-3.5 rounded-full bg-surface p-px" strokeWidth={3} aria-hidden="true" />}
                 </span>
                 {item.label}
-              </a>
+              </CalmLink>
             </li>
           ),
         )}

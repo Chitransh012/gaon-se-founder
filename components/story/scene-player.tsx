@@ -2,7 +2,7 @@
 
 import { ArrowRight, Lightbulb, Map as MapIcon, Play, RotateCcw, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
@@ -10,7 +10,7 @@ import { askCoach } from "@/lib/story/ask-coach";
 import { audioNames, hasStage, jobLines, type Chapter, type Option, type PromptType, type Scene } from "@/lib/story/format";
 import { mixOptions } from "@/lib/story/mix";
 import { outbox } from "@/lib/story/outbox";
-import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
+import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress, type StorySave } from "@/lib/story/progress";
 import { cn } from "@/lib/cn";
 import { useNarration, type SpokenLine } from "@/lib/story/use-narration";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -39,17 +39,15 @@ export interface ScenePlayerProps {
 
 /** Plays one chapter from content/chapters/ch<n>.json, scene by scene. */
 export function ScenePlayer(props: ScenePlayerProps) {
-  const t = useTranslations("player");
-  // Where to resume can depend on a save that is still on this phone, so wait for the browser.
-  if (!useHydrated()) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="h-[max(12rem,min(75vw,31dvh))] animate-pulse rounded-card bg-surface-2 sm:aspect-video sm:h-auto" />
-        <p role="status" className="text-text-muted">{t("loading")}</p>
-      </div>
-    );
-  }
-  return <Playing {...props} />;
+  const { studentId, chapter, demo } = props;
+  const n = chapter.chapter;
+  const noSaving = Boolean(demo);
+  // The server sends the start screen with the picture, so there is something to see at once. Start works as soon as
+  // the JavaScript has arrived. Only then can a save that is still on this phone be read, and it may resume
+  // somewhere else: the new key starts the player again from there. Read once, or it would change during the play.
+  const ready = useHydrated();
+  const waiting = useMemo(() => (ready && !noSaving ? outbox.pending(studentId, n) : null), [ready, noSaving, studentId, n]);
+  return <Playing key={waiting ? "phone" : "server"} {...props} ready={ready} waiting={waiting} />;
 }
 
 /** start: a Start button, because phones only allow sound after a tap. talk: bubbles, options, a lesson, a job or a prompt. again: a gentle outcome. won: a short celebration. end: finished. */
@@ -59,17 +57,14 @@ type Step = "start" | "talk" | "again" | "won" | "end";
 const DOUBLE_TAP_MS = 350;
 const CELEBRATE_MS = 1800;
 
-function Playing({ studentId, chapter, texts, names, voices, saved, replies, demo }: ScenePlayerProps) {
+function Playing({ studentId, chapter, texts, names, voices, saved, replies, demo, ready, waiting }: ScenePlayerProps & { ready: boolean; waiting: StorySave | null }) {
   const t = useTranslations("player");
   const tc = useTranslations("chapter");
   const tu = useTranslations("ui");
   const td = useTranslations("demo");
   const n = chapter.chapter;
 
-  const [story, setStory] = useState<StoryProgress>(() => {
-    const waiting = !demo && outbox.pending(studentId, n);
-    return waiting ? mergeStory(chapter, saved, waiting) : saved;
-  });
+  const [story, setStory] = useState<StoryProgress>(() => (waiting ? mergeStory(chapter, saved, waiting) : saved));
   // Playing a finished chapter again starts at the beginning and saves nothing.
   const [replay] = useState(story.completed);
   // ...and shows the student's answers. A prompt they never saw is left out: it couldn't be saved.
@@ -279,7 +274,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies, dem
         </div>
       )}
       {step === "start" && (
-        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, talk)} icon={<Play className="size-5" aria-hidden="true" />}>
+        <Button variant="primary" size="lg" className="w-full" loading={!ready} loadingLabel={t("loading")} onClick={(e) => tap(e, talk)} icon={<Play className="size-5" aria-hidden="true" />}>
           {t("start")}
         </Button>
       )}

@@ -39,9 +39,27 @@ function store<T>(read: (file: string) => Promise<T>) {
 const sounds = store(async (file) => URL.createObjectURL(await (await get(`${file}.mp3`)).blob()));
 const marks = store(async (file) => (await (await get(`${file}.json`)).json()) as Mark[]);
 
-/** Loads voices before they are needed, one after the other: kind to slow internet. */
-export async function preload(files: string[]) {
-  for (const file of files) await Promise.all([sounds.load(file), marks.load(file)]);
+// Slow internet: a voice is asked for, but not here yet.
+let waiting = false;
+let wanted: string[] = [];
+let loading = false;
+/**
+ * Loads voices before they are needed, one after the other: kind to slow internet. A new list replaces the old
+ * one, so voices of scenes that are over don't hold up the next ones.
+ */
+export function preload(files: string[]) {
+  wanted = [...files];
+  void loadNext();
+}
+async function loadNext() {
+  // A voice that is being waited for gets the whole connection; this goes on when it plays.
+  if (loading || waiting) return;
+  const file = wanted.shift();
+  if (!file) return;
+  loading = true;
+  await Promise.all([sounds.load(file), marks.load(file)]);
+  loading = false;
+  void loadNext();
 }
 
 // ---------- playing ----------
@@ -63,6 +81,7 @@ export function stop() {
   queue = [];
   now = null;
   light(null);
+  wait(false);
   audio?.pause();
 }
 
@@ -71,11 +90,12 @@ function next() {
   light(null);
   steps = null;
   now = queue.shift() ?? null;
+  wait(now !== null);
   if (!now) return;
   void marks.load(now.file);
   audio ??= createAudio();
   audio.src = sounds.now(now.file) ?? `${now.file}.mp3`;
-  audio.play().catch(() => undefined);
+  audio.play().catch((e) => { if ((e as Error).name === "NotAllowedError") wait(false); });
 }
 
 function createAudio() {
@@ -83,7 +103,8 @@ function createAudio() {
   // The checks skip a late message about the line before.
   el.addEventListener("ended", () => { if (el.ended) next(); });
   el.addEventListener("error", () => { if (el.error) next(); });
-  el.addEventListener("playing", () => { cancelAnimationFrame(frame); follow(); });
+  el.addEventListener("playing", () => { wait(false); cancelAnimationFrame(frame); follow(); });
+  el.addEventListener("waiting", () => { if (now) wait(true); });
   return el;
 }
 
@@ -108,6 +129,12 @@ function light(value: typeof lit) {
   lit = value;
   listeners.forEach((listener) => listener());
 }
+function wait(value: boolean) {
+  if (waiting === value) return;
+  waiting = value;
+  listeners.forEach((listener) => listener());
+  if (!waiting) void loadNext();
+}
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
@@ -115,3 +142,6 @@ const subscribe = (listener: () => void) => {
 
 /** The words of this voice being spoken right now, or null. */
 export const useBeat = (file: string | null) => useSyncExternalStore(subscribe, () => (lit && lit.file === file ? lit.beat : null), () => null);
+
+/** True while a voice is still loading. */
+export const useVoiceLoading = () => useSyncExternalStore(subscribe, () => waiting, () => false);

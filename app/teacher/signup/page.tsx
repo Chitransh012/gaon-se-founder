@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { AuthCard } from "@/components/auth-card";
@@ -14,9 +14,9 @@ export default async function TeacherSignupPage() {
       title={t("signupTitle")}
       subtitle={t("signupSubtitle")}
       footer={
-        <Link href="/teacher/login" className="inline-flex min-h-tap items-center text-teal hover:underline">
+        <CalmLink href="/teacher/login" className="inline-flex min-h-tap items-center text-teal hover:underline">
           {t("haveAccount")}
-        </Link>
+        </CalmLink>
       }
     >
       <SignupForm />

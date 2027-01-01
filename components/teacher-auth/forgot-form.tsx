@@ -24,6 +24,7 @@ export function ForgotForm() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [sending, setSending] = useState(false);
   const { left, refresh } = useResendCooldown("forget-password");
 
   const fail = (e: unknown) => {
@@ -68,6 +69,7 @@ export function ForgotForm() {
   async function onResend() {
     setError(null);
     setNote(null);
+    setSending(true);
     try {
       await sendCode(email, "forget-password");
       setNote(t("codeSent"));
@@ -75,6 +77,7 @@ export function ForgotForm() {
       fail(e);
     }
     refresh();
+    setSending(false);
   }
 
   if (step === "done") {
@@ -144,7 +147,7 @@ export function ForgotForm() {
           {t("resetButton")}
         </Button>
       </form>
-      <Button variant="secondary" className="w-full" disabled={left > 0} onClick={() => void onResend()}>
+      <Button variant="secondary" className="w-full" disabled={left > 0} loading={sending} loadingLabel={t("sendingCode")} onClick={() => void onResend()}>
         {left > 0 ? t("resendIn", { seconds: left }) : t("resend")}
       </Button>
       <p className="text-sm text-text-subtle">{t("verifyEmailNote")}</p>

@@ -122,7 +122,7 @@ export function QuizPlayer({ studentId, phase, texts, voices }: { studentId: str
             variant="primary"
             size="lg"
             className="w-full sm:w-auto sm:min-w-60"
-            disabled={!ready}
+            loading={!ready}
             onClick={(event) => {
               lastTap.current = event.timeStamp;
               open(0);

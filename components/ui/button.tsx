@@ -1,7 +1,8 @@
 import { LoaderCircle } from "lucide-react";
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { useTranslations } from "next-intl";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import { LinkIcon } from "@/components/states/pending";
 import { cn } from "@/lib/cn";
 
 export type ButtonVariant = "primary" | "secondary" | "teal" | "warning" | "danger" | "ghost";
@@ -73,7 +74,7 @@ export function Button({
   );
 }
 
-/** A link that looks like a Button (same variants and 48px+ height). */
+/** A link that looks like a Button (same variants and 48px+ height). A spinner takes the icon's place while the page is on its way. */
 export function ButtonLink({
   href,
   variant = "secondary",
@@ -89,10 +90,10 @@ export function ButtonLink({
   icon?: ReactNode;
 }) {
   return (
-    <Link href={href} className={buttonClasses(variant, size, className)} {...props}>
-      {icon}
+    <CalmLink href={href} className={buttonClasses(variant, size, className)} {...props}>
+      <LinkIcon>{icon}</LinkIcon>
       {children}
-    </Link>
+    </CalmLink>
   );
 }
 

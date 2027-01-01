@@ -6,7 +6,7 @@ import { IconButton } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { useSound } from "@/lib/sound";
 import { voiceFile } from "@/lib/story/format";
-import { useBeat } from "@/lib/story/narrator";
+import { useBeat, useVoiceLoading } from "@/lib/story/narrator";
 import { pieces } from "@/lib/story/words";
 
 /** A text that lights each word while its voice says it. Only colours change, so the lines never move. */
@@ -27,15 +27,18 @@ export function Spoken({ text, audio }: { text: string; audio?: string }) {
 export function ListenButton({ onClick, dark = false }: { onClick: () => void; dark?: boolean }) {
   const t = useTranslations("player");
   const on = useSound();
+  const loading = useVoiceLoading() && on;
   const Icon = on ? Volume2 : VolumeX;
   return (
     <IconButton
       label={t(on ? "listen" : "soundIsOff")}
       disabled={!on}
+      aria-busy={loading || undefined}
       onClick={onClick}
       className={cn("-my-2.5 shrink-0 disabled:cursor-not-allowed disabled:opacity-45", dark ? "text-ink/80! hover:bg-ink/10!" : "text-teal!")}
     >
-      <Icon className="size-6" aria-hidden="true" />
+      {/* Breathes while the voice is on its way, after a moment: most voices are here already. */}
+      <Icon className={cn("size-6", loading && "animate-pulse [animation-delay:300ms]")} aria-hidden="true" />
     </IconButton>
   );
 }

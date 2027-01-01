@@ -1,27 +1,25 @@
 // /demo: a look around without an account. Nothing here calls the AI or saves anything
 // (lib/demo/sample-class.test.ts checks that): the coach's replies and the class report are saved ones.
 import { Gamepad2, Laptop, Play } from "lucide-react";
-import Link from "next/link";
-import { getLocale, getTranslations } from "next-intl/server";
+import { CalmLink } from "@/components/states/calm-link";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 import { DemoLogin } from "@/components/demo/demo-login";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { RoomDashboard } from "@/components/teacher/room-dashboard";
+import { PageLoading } from "@/components/states/page-loading";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CHAPTER_KEYS } from "@/lib/chapters";
 import { DEMO_EMAIL } from "@/lib/demo/account";
+import { clientMessages } from "@/lib/client-messages";
 import { loadDemoRoom } from "@/lib/demo/room";
 
 export default async function DemoPage() {
   const t = await getTranslations("demo");
   const tc = await getTranslations("chapters");
-  const locale = await getLocale();
-  // The player works without the database, so a problem there must not hide it.
-  const room = await loadDemoRoom(locale).catch((e) => {
-    console.error("demo room failed", e instanceof Error ? e.message : e);
-    return null;
-  });
   const password = process.env.DEMO_TEACHER_PASSWORD;
   return (
     <>
@@ -40,10 +38,10 @@ export default async function DemoPage() {
             <ol className="grid grid-cols-2 gap-2 max-md:hidden">
               {CHAPTER_KEYS.map((key, i) => (
                 <li key={key}>
-                  <Link href={`/demo/play/${i + 1}`} className="flex min-h-tap items-center gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm font-semibold transition-colors duration-150 hover:border-teal">
+                  <CalmLink href={`/demo/play/${i + 1}`} className="flex min-h-tap items-center gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm font-semibold transition-colors duration-150 hover:border-teal">
                     <span className="text-teal tabular-nums" aria-hidden="true">{i + 1}</span>
                     {tc(key)}
-                  </Link>
+                  </CalmLink>
                 </li>
               ))}
             </ol>
@@ -60,14 +58,32 @@ export default async function DemoPage() {
           )}
         </div>
         <section aria-labelledby="dashboard" className="flex flex-col gap-6 border-t border-border pt-8">
-          <div className="flex flex-col items-start gap-2">
-            <h2 id="dashboard" className="text-2xl font-semibold">{t("dashboardTitle")}</h2>
-            <p className="text-text-muted">{t(room ? "dashboardText" : "notReady")}</p>
-          </div>
-          {room && <RoomDashboard key={locale} initial={room} readOnly />}
+          <h2 id="dashboard" className="-mb-4 text-2xl font-semibold">{t("dashboardTitle")}</h2>
+          {/* On its own: the cards above don't wait for the database, and the phone sets it up in small steps. */}
+          <Suspense fallback={<PageLoading cards={3} />}><Dashboard /></Suspense>
         </section>
       </main>
       <SiteFooter />
+    </>
+  );
+}
+
+async function Dashboard() {
+  const t = await getTranslations("demo");
+  const locale = await getLocale();
+  // The player works without the database, so a problem there must not hide it.
+  const room = await loadDemoRoom(locale).catch((e) => {
+    console.error("demo room failed", e instanceof Error ? e.message : e);
+    return null;
+  });
+  return (
+    <>
+      <p className="text-text-muted">{t(room ? "dashboardText" : "notReady")}</p>
+      {room && (
+        <NextIntlClientProvider messages={clientMessages(await getMessages(), { room: true })}>
+          <RoomDashboard key={locale} initial={room} readOnly />
+        </NextIntlClientProvider>
+      )}
     </>
   );
 }

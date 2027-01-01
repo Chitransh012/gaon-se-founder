@@ -16,7 +16,7 @@
 
 ## Project status
 
-- **Phases done:** 0 to 11
+- **Phases done:** 0 to 11, and 12.1 and 12.2
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
@@ -41,9 +41,11 @@
   - 10.2: the ending (`/student/ending`): My Founder Plan, 3 missions, certificate; all of it also in the notebook (`npm run check:ending` makes 1 AI call)
   - 11: teacher dashboard: AI Class Report, Quiz Analysis with answers to mark, Ideas Wall, first picks, tries and quiz in the answers panel (`npm run check:report` makes 2 AI calls and adds about 15 to the day's AI count)
   - 12.1: home page with the tagline, privacy note and three buttons; `/demo` (read-only sample dashboard, any chapter to play, demo teacher login); `npm run seed:demo`; `/api/ai-test` removed
+  - 12.2: loading, error and "not found" pages, feedback for every tap, faster pages (Lighthouse mobile), slow-phone test, security scan, narrow AWS role for preview
 - **Next steps:**
-  - Phase 12.2: testing and polish
-  - After that: production (there: set `DEMO_TEACHER_PASSWORD`, and let `scripts/seed-demo.mjs` seed production after asking)
+  - After 1:30 pm India time on 2 January 2027 (the day's AI limit was used up): run `check:coach`, `check:report` and `check:ending`, one after another
+  - Phase 12.3: production. Ask first, then: give production its own narrow role (see "AWS roles"), set `DEMO_TEACHER_PASSWORD`, and let `scripts/seed-demo.mjs` seed production
+- **AWS roles:** preview uses `gaon-se-founder-preview-amplify` (only its own logs, cache and backend), in scoped mode. Production still has the role with `PowerUserAccess`; it gets the same kind of role at go-live, after asking. A new AWS service needs its permission added to the role. Role changes work at once and don't roll back with a deployment. The old preview role is unused.
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -111,6 +113,11 @@
   - Time stands still in both rooms (at `created_at`), so "25 minutes ago" stays true.
   - `/demo` never calls the AI and never saves: unit tests check its files, and `ScenePlayer` has a `demo` mode. The coach there shows a saved reply and says so.
   - The demo teacher's password is public, in `DEMO_TEACHER_PASSWORD` (`.env.local` and the Amplify variable). The app has no Change password or Delete account. The backend's auth API still accepts a password change from someone who calls it directly, and that can't be switched off: `npm run seed:demo` sets the password back.
+- **Loading, errors, speed** (`components/states/`):
+  - Every section has a `loading.tsx` and an `error.tsx`. A page with a loading screen answers with status 200 even when it then redirects or isn't found (a deleted room, for example). Chapter and quiz addresses that don't exist get a real 404 from the rewrites in `next.config.ts`: add a sixth chapter there too.
+  - Links: `CalmLink` or `ButtonLink`, never a plain `<Link>` (it loads and runs the next page's code at once). The map's current chapter is the one exception. Forms for server actions: `ActionForm`.
+  - `lib/client-messages.ts` decides which texts go to the phone; `room` only to pages with a room dashboard. A unit test finds a missing group.
+  - The home page uses plain CSS animations, no Motion. Lighthouse mobile is about 90 on home and `/demo`, and 88 to 92 on a chapter: measure old and new versions alternately, because the scores follow the computer's speed.
 - **Sound:** the switch in the student header is kept on the phone (`lib/sound.ts`). Every voice or sound must ask `useSound()` first.
 - **Room dashboard:** "Ideas submitted" counts `founder_plan` answers (one per chapter). "Today" means the day in India. Everything is read as the teacher, under RLS (`lib/backend/rooms.ts`). Before and after quiz averages compare only students who took both (`lib/quiz/analysis.ts`). The Ideas Wall is made from the Chapter 1 and 2 `founder_plan` answers, so it fills up before the plan is finished.
 

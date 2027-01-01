@@ -24,9 +24,9 @@ describe("maskPersonalDetails: masks personal details", () => {
     ["My Aadhaar is 2345 6789 0123, can I open a shop?", "My Aadhaar is [AADHAAR], can I open a shop?"],
     ["आधार नंबर 234567890123 है मेरा", "आधार नंबर [AADHAAR] है मेरा"],
     ["Aadhaar 2345-6789-0123 se bank account khulega?", "Aadhaar [AADHAAR] se bank account khulega?"],
-    ["Email me at ramesh.kumar92@gmail.com for the plan", "Email me at [EMAIL] for the plan"],
+    ["Email me at ramesh.kumar92@example.com for the plan", "Email me at [EMAIL] for the plan"],
     // Digits inside an email must not be masked as a phone number.
-    ["Mera email sunita9876543210@yahoo.co.in hai", "Mera email [EMAIL] hai"],
+    ["Mera email sunita9876543210@example.com hai", "Mera email [EMAIL] hai"],
   ])("%s", (input, expected) => {
     const result = maskPersonalDetails(input);
     expect(result.text).toBe(expected);

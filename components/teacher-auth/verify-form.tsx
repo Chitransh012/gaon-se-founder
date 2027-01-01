@@ -1,7 +1,7 @@
 "use client";
 
 import { KeyRound, LoaderCircle, RotateCw } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,8 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
   const [note, setNote] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [finishing, setFinishing] = useState(verified);
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(verified); // the code was right: only setup is left
   const { left, refresh } = useResendCooldown("email-verification");
   const started = useRef(false);
 
@@ -35,7 +37,15 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
     setFinishing(true);
     setError(null);
     // Redirects to /teacher/rooms on success; returns only on failure.
-    const result = await completeTeacherSetup(sessionStorage.getItem(SCHOOL_KEY));
+    let result;
+    try {
+      result = await completeTeacherSetup(sessionStorage.getItem(SCHOOL_KEY));
+    } catch (e) {
+      unstable_rethrow(e);
+      // No internet or a server problem. The school's name stays in this tab for the next try.
+      setError(te(e instanceof TypeError || !navigator.onLine ? "offline" : "generic"));
+      return setFinishing(false);
+    }
     if (result.reason === "signedOut") {
       router.replace("/teacher/login");
       return;
@@ -43,7 +53,7 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
     sessionStorage.removeItem(SCHOOL_KEY);
     setError(t("setupFailed"));
     setFinishing(false);
-  }, [router, t]);
+  }, [router, t, te]);
 
   // Already verified (came back later, or on another device): just finish setup.
   useEffect(() => {
@@ -67,6 +77,7 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
       setPending(false);
       return;
     }
+    setDone(true);
     await finish();
     setPending(false);
   }
@@ -74,6 +85,7 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
   async function onResend() {
     setError(null);
     setNote(null);
+    setSending(true);
     try {
       await sendCode(email, "email-verification");
       setNote(t("codeSent"));
@@ -82,10 +94,12 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
       setError(te(key, { seconds }));
     }
     refresh();
+    setSending(false);
   }
 
   async function onChangeEmail() {
-    await browserBackend().auth.signOut();
+    const { error } = await browserBackend().auth.signOut();
+    if (error) return setError(te(authErrorKey(error).key, { seconds: 60 }));
     router.replace("/teacher/signup");
     router.refresh();
   }
@@ -103,7 +117,7 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
     <div className="flex flex-col gap-5">
       {error && <FormAlert>{error}</FormAlert>}
       {note && <FormAlert tone="success">{note}</FormAlert>}
-      {verified ? (
+      {done ? (
         <Button variant="primary" size="lg" className="w-full" onClick={() => void finish()} icon={<RotateCw className="size-5" aria-hidden="true" />}>
           {t("tryAgain")}
         </Button>
@@ -129,7 +143,7 @@ export function VerifyForm({ email, verified }: { email: string; verified: boole
               {t("verifyButton")}
             </Button>
           </form>
-          <Button variant="secondary" className="w-full" disabled={left > 0} onClick={() => void onResend()}>
+          <Button variant="secondary" className="w-full" disabled={left > 0} loading={sending} loadingLabel={t("sendingCode")} onClick={() => void onResend()}>
             {left > 0 ? t("resendIn", { seconds: left }) : t("resend")}
           </Button>
           <p className="text-sm text-text-subtle">{t("verifyEmailNote")}</p>

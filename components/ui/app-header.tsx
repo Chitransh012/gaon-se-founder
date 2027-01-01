@@ -1,18 +1,17 @@
-import { Bell } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { CalmLink } from "@/components/states/calm-link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { setLocale } from "@/i18n/actions";
+import { ActionForm, FormLabel } from "@/components/states/pending";
 import { cn } from "@/lib/cn";
-import { IconButton } from "./button";
 import { CopyCodeButton } from "./copy-button";
 
 /** Logo mark + bilingual wordmark, linking home. The PNG is served resized by next/image. */
 export function Logo({ compact = false, shortOnPhone = false, href = "/" }: { compact?: boolean; shortOnPhone?: boolean; href?: string }) {
   const t = useTranslations("brand");
   return (
-    <Link href={href} className="flex min-h-tap items-center gap-2.5 rounded-control">
+    <CalmLink href={href} className="flex min-h-tap items-center gap-2.5 rounded-control">
       {/* Crop to the staircase mark: the PNG also contains the wordmark. */}
       <span className="relative size-10 shrink-0 overflow-hidden rounded-lg">
         <Image
@@ -34,19 +33,18 @@ export function Logo({ compact = false, shortOnPhone = false, href = "/" }: { co
           </span>
         </span>
       )}
-    </Link>
+    </CalmLink>
   );
 }
 
 /**
- * हिं / EN switch. A plain form posting to a server action that saves the
- * choice in a cookie, so it works even before JavaScript loads.
+ * हिं / EN switch: a form for a server action that saves the choice in a cookie.
  */
 export function LanguageToggle() {
   const t = useTranslations("language");
   const current = useLocale();
   return (
-    <form
+    <ActionForm
       action={setLocale}
       role="group"
       aria-label={t("label")}
@@ -59,17 +57,18 @@ export function LanguageToggle() {
           name="locale"
           value={lang}
           aria-pressed={current === lang}
-          aria-label={lang === "hi" ? t("switchToHi") : t("switchToEn")}
+          // Starts with what is on the button, for people who speak to their phone.
+          aria-label={`${t(lang)}: ${lang === "hi" ? t("switchToHi") : t("switchToEn")}`}
           lang={lang}
           className={cn(
             "h-full min-w-11 cursor-pointer rounded-lg px-2 text-sm font-semibold",
             current === lang ? "bg-info-tint text-info" : "text-text-muted hover:text-text",
           )}
         >
-          {t(lang)}
+          <FormLabel name="locale" value={lang}>{t(lang)}</FormLabel>
         </button>
       ))}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -139,15 +138,12 @@ export function AppHeader({
   );
 }
 
-/** Teacher header right side: language, bell, teacher chip, then `children` (e.g. sign out). */
+/** Teacher header right side: language, teacher chip, then `children` (e.g. sign out). */
 export function TeacherHeaderActions({ name, children }: { name: string; children?: ReactNode }) {
   const t = useTranslations("ui");
   return (
     <>
       <LanguageToggle />
-      <IconButton label={t("notifications")}>
-        <Bell className="size-5" aria-hidden="true" />
-      </IconButton>
       <span className="hidden items-center gap-2 rounded-control border border-violet/50 py-1 pr-3 pl-1 sm:flex">
         <Avatar name={name} />
         <span className="flex flex-col leading-tight">

@@ -38,12 +38,10 @@ export function DemoLogin({ email, password }: { email: string; password: string
     <>
       <dl className="divide-y divide-border rounded-control border border-border bg-surface-2">
         {([["email", email, "copyEmail"], ["password", password, "copyPassword"]] as const).map(([key, value, copy]) => (
-          <div key={key} className="flex items-center justify-between gap-2 py-1 pr-1 pl-3">
-            <div className="min-w-0">
-              <dt className="text-sm text-text-muted">{t(key)}</dt>
-              <dd className="font-semibold wrap-anywhere select-all" translate="no">{value}</dd>
-            </div>
-            <CopyCodeButton code={value} label={t(copy)} className="shrink-0 text-amber" />
+          <div key={key} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 py-1 pr-1 pl-3">
+            <dt className="text-sm text-text-muted">{t(key)}</dt>
+            <dd className="font-semibold wrap-anywhere select-all" translate="no">{value}</dd>
+            <dd className="col-start-2 row-span-2 row-start-1"><CopyCodeButton code={value} label={t(copy)} className="text-amber" /></dd>
           </div>
         ))}
       </dl>

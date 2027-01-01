@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
     AMPLIFY_BACKEND_URL: process.env.AMPLIFY_BACKEND_URL,
     AMPLIFY_BACKEND_PUBLISHABLE_KEY: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY,
   },
+  // Chapters and quizzes that don't exist get a real 404. Their own notFound() comes too late for that: the loading
+  // screen has already answered 200. The target must stay an address without a page.
+  rewrites: async () => ({
+    beforeFiles: [
+      { source: "/:area(demo/play|student/chapter)/:n((?![1-5]$)[^/]+)", destination: "/no-such-page" },
+      { source: "/student/quiz/:phase((?!before$|after$)[^/]+)", destination: "/no-such-page" },
+    ],
+    afterFiles: [],
+    fallback: [],
+  }),
   turbopack: {
     rules: {
       "*.css": {

@@ -100,9 +100,8 @@ export function EndingPlayer({ studentId, plan, texts, voices, certificate }: En
           variant="primary"
           size="lg"
           className="w-full sm:w-auto sm:min-w-60"
-          disabled={!ready}
-          loading={sending || loading}
-          loadingLabel={t("making")}
+          loading={!ready || sending || loading}
+          loadingLabel={ready ? t("making") : undefined}
           onClick={plan ? (event) => open(event, 1) : make}
           icon={<Flag className="size-5" aria-hidden="true" />}
         >

@@ -90,7 +90,7 @@ Each status has a text colour and a tint background (all ≥ 8.9:1).
 - **English: Inter.** **Hindi: Noto Sans Devanagari.** One font stack: `Inter, Noto Sans
   Devanagari, system-ui, sans-serif`; Inter has no Devanagari glyphs, so the browser draws Hindi
   with Noto automatically, even inside a mixed sentence.
-- Loaded with `next/font/google` (self-hosted, `display: swap`, only the `latin` and `devanagari`
+- Loaded with `next/font/google` (self-hosted, `display: swap` for Inter, `optional` for Hindi so a late font never redraws the page; only the `latin` and `devanagari`
   subsets) — no request to Google from the student's phone.
 - **Body text is 16 px minimum** on phones (never smaller for anything a student must read).
   12 px is allowed only for non-essential captions.
@@ -220,7 +220,7 @@ with `aria-valuenow`.
 ### Header — `AppHeader`
 - Height 64 px, `surface` with bottom hairline, sticky.
 - Left: logo mark (40 px) + wordmark "GAON SE FOUNDER" (gradient) with "गांव से फाउंडर" below.
-- Right: language toggle "हिं / EN" (48 px), then context — teacher: notification bell + teacher
+- Right: language toggle "हिं / EN" (48 px), then context — teacher: teacher
   chip; student: avatar, nickname, room code and points, then the sound toggle (`lib/sound.ts`, kept on the phone).
 - Teacher extras (desktop): class pill ("Class 8-B · Open") and amber **room code** pill with copy
   button. On phones these move into a row under the header.
@@ -370,7 +370,7 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
   stroke 2, `aria-hidden` when next to text.
 - Images: `next/image` with explicit width/height (no layout shift), WebP/AVIF, `loading="lazy"`
   below the fold. The logo is shown at 40 px in headers (served resized, not the 520 px original).
-- Fonts: 2 families, `swap`, only needed subsets; no icon fonts.
+- Fonts: 2 families (Inter `swap`, Hindi `optional`), only needed subsets; no icon fonts.
 - No `backdrop-filter`, no large box-shadow stacks on scrolling lists, no autoplay media.
 
 ## 9. Accessibility checklist

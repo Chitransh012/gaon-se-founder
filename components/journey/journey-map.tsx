@@ -2,6 +2,7 @@
 // to the finish at the top. The scenes are drawn on the server: no JavaScript for them.
 import { Award, Check, Footprints, Lock, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
+import { CalmLink, LinkPulse } from "@/components/states/calm-link";
 import { getTranslations } from "next-intl/server";
 import type { ComponentType, ReactNode } from "react";
 import { BrokenScreen } from "@/components/art/journey/broken-screen";
@@ -98,7 +99,7 @@ export async function JourneyMap({ progress, quiz, planMade }: { progress: Chapt
               <Picture>
                 {now ? (
                   <CurrentScene>
-                    <Link href={href} tabIndex={-1} aria-hidden="true"><Scene className={scene} /></Link>
+                    <Link href={href} tabIndex={-1} aria-hidden="true"><Scene className={scene} /><LinkPulse /></Link>
                   </CurrentScene>
                 ) : (
                   <Scene className={cn(scene, locked && dimmed)} />
@@ -122,11 +123,11 @@ export async function JourneyMap({ progress, quiz, planMade }: { progress: Chapt
                 <>
                   <Badge tone="success">{t("completed")}</Badge>
                   <p className="text-sm font-semibold text-amber">{t("earned", { points: row!.points })}</p>
-                  <Link href={href} className="inline-flex min-h-tap items-center gap-1.5 rounded-control px-3 text-sm font-semibold text-text-muted hover:text-text">
+                  <CalmLink href={href} className="inline-flex min-h-tap items-center gap-1.5 rounded-control px-3 text-sm font-semibold text-text-muted hover:text-text">
                     <RotateCcw className="size-4" aria-hidden="true" />
                     {t("again")}
                     <span className="sr-only">: {tc(key)}</span>
-                  </Link>
+                  </CalmLink>
                 </>
               )}
               {locked && <p className="text-sm text-balance text-text-muted">{n === current ? t("lockedByQuiz") : t("locked", { n: n - 1 })}</p>}
@@ -139,7 +140,7 @@ export async function JourneyMap({ progress, quiz, planMade }: { progress: Chapt
             {finalQuiz || makePlan ? (
               <CurrentScene><Finish className={scene} /></CurrentScene>
             ) : ended ? (
-              <Link href="/student/ending" tabIndex={-1} aria-hidden="true"><Finish className={scene} /></Link>
+              <CalmLink href="/student/ending" tabIndex={-1} aria-hidden="true"><Finish className={scene} /></CalmLink>
             ) : (
               <Finish className={cn(scene, dimmed)} />
             )}
