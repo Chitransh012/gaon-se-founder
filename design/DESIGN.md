@@ -8,7 +8,7 @@ is shown on **`/dev/design`**.
 
 1. **Built for a ₹7,000 Android phone on 3G.** One dark theme, system-light assets, no blur
    effects, no autoplay video, no heavy animation
-   libraries (one exception: Framer Motion, its smallest part for story characters and `domAnimation` for the home page). Every screen must work at **360 px**
+   libraries (one exception: Framer Motion, its smallest part for story characters and `domAnimation` for the home page and the student's map). Every screen must work at **360 px**
    wide and stay usable on a slow network.
 2. **Bilingual by default.** Every text exists in Hindi and English (`messages/hi.json`,
    `messages/en.json`, via next-intl); the **हिं / EN** toggle in the header picks one, remembered
@@ -146,8 +146,10 @@ glow is reserved for emphasis.
 
 **Motion:** 150 ms for press/hover colour changes, 200 ms for panels, `ease-out`; animate only
 `opacity` and `transform` (story characters move longer: see "Story art"). Everything respects `prefers-reduced-motion` (animations off).
-Two exceptions, both on the home page (`components/home/`): the big logo floats slowly with a breathing glow and a
+Exceptions on the home page (`components/home/`): the big logo floats slowly with a breathing glow and a
 passing shine (it stops while off the screen), and sections and cards fade and slide in once (0.5 s, 0.1 s apart).
+On the student's map (`components/journey/motion.tsx`): the current stop breathes and floats, and a small light
+travels to it; both stop while off the screen. Stops slide in once, like the home page's cards.
 Everything is visible without JavaScript: only content still below the screen is hidden before it slides in.
 No parallax, no animated backgrounds, no `backdrop-filter` blur (slow on cheap phones).
 
@@ -219,7 +221,7 @@ with `aria-valuenow`.
 - Height 64 px, `surface` with bottom hairline, sticky.
 - Left: logo mark (40 px) + wordmark "GAON SE FOUNDER" (gradient) with "गांव से फाउंडर" below.
 - Right: language toggle "हिं / EN" (48 px), then context — teacher: notification bell + teacher
-  chip; student: points (★ 340 pts) + avatar + sound toggle.
+  chip; student: avatar, nickname, room code and points, then the sound toggle (`lib/sound.ts`, kept on the phone).
 - Teacher extras (desktop): class pill ("Class 8-B · Open") and amber **room code** pill with copy
   button. On phones these move into a row under the header.
 
@@ -227,8 +229,8 @@ with `aria-valuenow`.
 - `Tabs` (teacher sections, sign-in Teacher/Student switch): at least 48 px, active = teal text +
   teal underline (or teal-tinted segment), icons + labels; scroll-free (phones: one row of equal tabs,
   icon above a 12 px label). The open tab is in the address (`?tab=ideas`).
-- `BottomNav` (student, phones): max 4 items — Map / नक्शा, Notebook / नोटबुक, Certificate /
-  सर्टिफिकेट, Switch user; icon + bilingual label; active item teal with top indicator; respects
+- `BottomNav` (student, all screen sizes): max 4 items — Map / नक्शा, Notebook / नोटबुक, Certificate /
+  सर्टिफिकेट, Switch student; icon + label; active item teal with top indicator; a small lock on what is not open yet; respects
   the bottom safe area.
 
 ### Empty states — `EmptyState`
@@ -277,17 +279,22 @@ Follows the "teacher dashboard" mockup, with real data only.
    glow border) — stacked on phones, 2/3 + 1/3 side by side on `lg`.
 5. Status footer line ("● Connected").
 
-### Student dashboard (`/play`)
-Follows the "student dashboard" mockup.
-1. Compact header: logo mark, student name + room, ★ points, language toggle, sound toggle.
-2. **Journey map**: chapters as a vertical winding path from START (bottom) to FINISH (top); each
-   chapter = illustration tile + bilingual title + state badge (Completed ✓ +50 pts / Play now /
-   Locked "Unlocks after Chapter 4"). The current chapter has the teal glow and the only primary
-   button "Play now / खेलें ▶". Illustrations are lightweight WebP/SVG, lazy-loaded below the fold.
-3. "My Founder Plan / मेरा फाउंडर प्लान" summary card (problem, customer, next step) with
-   secondary "View Notebook" button.
-4. Fixed `BottomNav` (Map, Notebook, Certificate, Switch user); page content gets bottom padding
-   so nothing hides behind it.
+### Student map (`/student/map`)
+Follows the "student dashboard" mockup. Built in `components/journey/`.
+1. Header: logo mark, avatar, nickname, room code, ★ points, language toggle, sound toggle. On phones the
+   code stands without its label.
+2. **Journey**: one winding path from START (bottom) through the 5 chapters to FINISH (top), stops in turns on
+   the right and the left. The page opens at the student's stop. Each stop is an isometric scene
+   (`components/art/journey/`), the chapter number and title, and its state:
+   - *Completed:* green tick, "Completed", the points and a quiet "Play again".
+   - *Current:* a breathing coral and magenta glow, and a card with a gradient border and the page's only big
+     button (Play now, or Continue).
+   - *Locked:* the scene darkened but not see-through, a lock, and "Unlocks after Chapter N".
+   The path glows (teal to coral) up to the student's stop, and is dim and dashed after it. A small light
+   travels along its last piece. The glow is made of wide, faint lines, not a blur filter.
+   START and FINISH say "Coming soon" until the quizzes exist: never show them as done.
+3. "My Founder Plan" card with a gradient border and "View Notebook".
+4. Fixed `BottomNav` on every screen size; page content gets bottom padding so nothing hides behind it.
 
 ## Story art — `components/art/`
 
@@ -312,6 +319,8 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
   slide, slight squash), with the feet as the fixed point. The shadow belongs to `Actor`.
 - **Backgrounds:** `viewBox` 800 × 450, cropped at the sides on phones, so keep what matters in the
   middle 600 and leave an empty place to stand.
+- **Map scenes** (`journey/`): isometric, on a 10 × 10 tile, built from the boxes, awnings, people and trees in
+  `iso.tsx`. Light from the left: left side lit, right side in shade, thin bright front edges. Draw the back first.
 - **Size:** at most about 2 KB compressed per file. No `id`s inside the art.
 - **Story player** (`components/story/`): picture on top, one light speech bubble below it (at most
   15 words, its tail points at the speaker), one big button. Only the character who enters or speaks
@@ -335,7 +344,7 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
 ## 8. Performance budget (cheap Android)
 
 - First load JS for student pages: keep under ~150 KB gzipped; no UI kit. Framer Motion only through
-  `components/art/actor.tsx` (`LazyMotion` + `domMin`) and `components/home/` (`domAnimation`), never the full `motion` component.
+  `components/art/actor.tsx` (`LazyMotion` + `domMin`), `components/home/` and `components/journey/` (`domAnimation`), never the full `motion` component.
 - Icons: `lucide-react` line icons, imported one by one (tree-shaken, ~1 KB each), 20–24 px,
   stroke 2, `aria-hidden` when next to text.
 - Images: `next/image` with explicit width/height (no layout shift), WebP/AVIF, `loading="lazy"`

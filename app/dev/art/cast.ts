@@ -1,4 +1,10 @@
 // Names for the /dev/art page. The drawings themselves are in components/art/cast.ts.
+import { BrokenScreen } from "@/components/art/journey/broken-screen";
+import { CityFlight } from "@/components/art/journey/city-flight";
+import { Finish } from "@/components/art/journey/finish";
+import { FirstCustomer } from "@/components/art/journey/first-customer";
+import { GoesWrong } from "@/components/art/journey/goes-wrong";
+import { MoneyMath } from "@/components/art/journey/money-math";
 import { BACKGROUND_ART, CHARACTER_ART, JOB_ART } from "@/components/art/cast";
 
 export const CHARACTERS = [
@@ -34,4 +40,14 @@ export const BACKGROUNDS = [
   { name: "Dadi's home", time: "dusk", Art: BACKGROUND_ART["dadi-home"] },
   { name: "Showcase stage", time: "event", Art: BACKGROUND_ART.showcase },
   { name: "Village road", time: "morning", Art: BACKGROUND_ART["village-road"] },
+];
+
+/** The isometric scenes on the student's map. */
+export const JOURNEY = [
+  { name: "Chapter 1", Art: BrokenScreen },
+  { name: "Chapter 2", Art: FirstCustomer },
+  { name: "Chapter 3", Art: MoneyMath },
+  { name: "Chapter 4", Art: GoesWrong },
+  { name: "Chapter 5", Art: CityFlight },
+  { name: "Finish", Art: Finish },
 ];

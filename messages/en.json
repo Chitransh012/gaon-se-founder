@@ -50,7 +50,10 @@
       "open": "not started"
     },
     "required": "required",
-    "activeNow": "Active now"
+    "activeNow": "Active now",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "founderPoints": "Founder Points"
   },
   "nav": {
     "main": "Main",
@@ -58,7 +61,8 @@
     "notebook": "Notebook",
     "certificate": "Certificate",
     "switchStudent": "Switch student",
-    "teacherSections": "Class sections"
+    "teacherSections": "Class sections",
+    "locked": "locked"
   },
   "chapters": {
     "c1": "The Broken Screen",
@@ -171,8 +175,8 @@
   },
   "map": {
     "title": "Your journey",
-    "start": "Start here",
-    "finish": "Finish: final quiz & certificate",
+    "start": "Start: Before-quiz",
+    "finish": "Finish: Final quiz & certificate",
     "completed": "Completed",
     "earned": "★ +{points} pts",
     "playNow": "Play now",

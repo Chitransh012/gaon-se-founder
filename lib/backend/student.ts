@@ -32,7 +32,7 @@ export async function endStudentSession() {
   if (!answer?.ok) console.error("student sign-out: the backend session was not ended", answer?.status);
 }
 
-/** The signed-in student with their room's name and status, or null. Cached per request. */
+/** The signed-in student with their room's name, status and code, or null. Cached per request. */
 export const getStudent = cache(async () => {
   const token = (await cookies()).get(STUDENT_COOKIE)?.value;
   if (!token) return null;
@@ -58,7 +58,7 @@ export const getStudent = cache(async () => {
   if (!student.data || !room.data) return null; // removed by the teacher
   return {
     ...(student.data as { id: string; nickname: string; avatar: string | null }),
-    room: room.data as { name: string; status: "open" | "paused" },
+    room: room.data as { name: string; status: "open" | "paused"; code: string },
     db,
   };
 });

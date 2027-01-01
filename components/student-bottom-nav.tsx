@@ -17,7 +17,8 @@ export function StudentBottomNav() {
       items={[
         { label: t("map"), href: "/student/map", active: path.startsWith("/student/map") || path.startsWith("/student/chapter"), icon: <MapIcon className={icon} aria-hidden="true" /> },
         { label: t("notebook"), href: "/student/notebook", active: path.startsWith("/student/notebook"), icon: <BookOpen className={icon} aria-hidden="true" /> },
-        { label: t("certificate"), href: "/student/map#finish", icon: <Award className={icon} aria-hidden="true" /> },
+        // Opens after the final quiz, which comes in a later phase. Until then it shows where it will be.
+        { label: <>{t("certificate")}<span className="sr-only"> ({t("locked")})</span></>, href: "/student/map#finish", locked: true, icon: <Award className={icon} aria-hidden="true" /> },
         { label: t("switchStudent"), action: switchStudent, icon: <UserRound className={icon} aria-hidden="true" /> },
       ]}
     />

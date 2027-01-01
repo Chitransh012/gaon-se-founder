@@ -127,6 +127,14 @@
     linear-gradient(150deg, #2dd4bf, #818cf8 35%, #d946ef 65%, #ff6b4a) border-box;
   box-shadow: 0 0 28px rgb(192 132 252 / 0.22), 0 0 8px rgb(255 107 74 / 0.18);
 }
+/* The card of the chapter to play now: the colours of the main button as its border. */
+@utility frame-now {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(120deg, #ff6b4a, #d946ef) border-box;
+  box-shadow: 0 0 24px rgb(255 107 74 / 0.25);
+}
 @utility bg-gradient-brand {
   background-image: var(--gradient-brand);
 }

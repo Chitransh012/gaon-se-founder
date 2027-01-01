@@ -12,6 +12,7 @@ import { outbox } from "@/lib/story/outbox";
 import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
 import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useSound } from "@/lib/sound";
 import { JobCard } from "./job-card";
 import { LessonCard } from "./lesson-card";
 import { NextBar } from "./next-bar";
@@ -251,10 +252,11 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
   );
 }
 
-/** Plays the voices there are, one after the other. A missing file or a phone that refuses sound is fine. */
+/** Plays the voices there are, one after the other, if the sound is on. A missing file or a phone that refuses sound is fine. */
 function useVoice(names: (string | undefined)[], voices: string[]) {
   const locale = useLocale();
-  const files = names.filter((name) => name && voices.includes(name)).map((name) => `/audio/${locale}/${name}.mp3`).join(" ");
+  const on = useSound();
+  const files = on ? names.filter((name) => name && voices.includes(name)).map((name) => `/audio/${locale}/${name}.mp3`).join(" ") : "";
   useEffect(() => {
     if (!files) return;
     const queue = files.split(" ");

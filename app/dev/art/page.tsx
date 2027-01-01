@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { POSES } from "@/components/art/svg";
 import { Card } from "@/components/ui/card";
 import { ArtDemo } from "./art-demo";
-import { BACKGROUNDS, CHARACTERS, JOBS } from "./cast";
+import { BACKGROUNDS, CHARACTERS, JOBS, JOURNEY } from "./cast";
 
 export const metadata: Metadata = {
   title: "Story art",
@@ -59,6 +59,17 @@ export default async function ArtPage() {
             <li key={name} className="flex flex-col gap-2">
               <Art label={name} className="aspect-[2/1] w-full rounded-card border border-border" />
               <p className="font-semibold">{name}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="journey" className="flex flex-col gap-3">
+        <h2 id="journey" className="text-xl font-semibold">The map</h2>
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {JOURNEY.map(({ name, Art }) => (
+            <li key={name} className="flex flex-col gap-2">
+              <Art label={name} className="h-auto w-full" />
+              <p className="text-center font-semibold">{name}</p>
             </li>
           ))}
         </ul>

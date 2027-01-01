@@ -113,7 +113,7 @@ describe.concurrent("joining", () => {
     await join(room.code, "Neha");
     expect(arjun.session.user.emailVerified).toBe(false);
     expect((await arjun.db.from("students").select("nickname, avatar")).data).toEqual([{ nickname: "Arjun", avatar: "bird" }]);
-    expect((await arjun.db.rpc("my_room")).data).toEqual([{ name: "Test Class", status: "open" }]);
+    expect((await arjun.db.rpc("my_room")).data).toEqual([{ name: "Test Class", status: "open", code: room.code }]);
   });
 
   it("a taken nickname is refused, whatever the capitals, with a free idea", async () => {
@@ -208,7 +208,7 @@ describe.concurrent("paused room", () => {
     if (!back.ok) throw new Error(back.reason);
     const session = await sessionOf(back.session);
     const db = createClient(sr.url, sr.key, { webTokenProvider: () => session!.access_token });
-    expect((await db.rpc("my_room")).data).toEqual([{ name: "Test Class", status: "paused" }]);
+    expect((await db.rpc("my_room")).data).toEqual([{ name: "Test Class", status: "paused", code: room.code }]);
   });
 });
 

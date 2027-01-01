@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
@@ -6,6 +7,8 @@ export interface NavItem {
   icon: ReactNode;
   href: string;
   active?: boolean;
+  /** Bottom bar: a small lock on the icon. Say "locked" in the label too, for screen readers. */
+  locked?: boolean;
   /** Opens it without loading a page; `href` still works in a new tab. */
   onSelect?: () => void;
 }
@@ -87,7 +90,7 @@ const bottomNavItem =
   "flex min-h-16 flex-col items-center justify-center gap-1 border-t-2 px-1 text-center text-xs font-semibold";
 
 /**
- * Student bottom navigation for phones: max 4 items, icon + bilingual label,
+ * Student bottom navigation: max 4 items, icon + bilingual label,
  * respects the bottom safe area. Set `fixed` on real pages.
  */
 export function BottomNav({ items, label, fixed = true }: { items: (NavItem | NavAction)[]; label: string; fixed?: boolean }) {
@@ -96,7 +99,7 @@ export function BottomNav({ items, label, fixed = true }: { items: (NavItem | Na
       aria-label={label}
       className={cn(
         "border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]",
-        fixed && "fixed inset-x-0 bottom-0 z-30 md:hidden",
+        fixed && "fixed inset-x-0 bottom-0 z-30",
       )}
     >
       <ul className="mx-auto grid max-w-md grid-cols-4">
@@ -115,9 +118,12 @@ export function BottomNav({ items, label, fixed = true }: { items: (NavItem | Na
               <a
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
-                className={cn(bottomNavItem, item.active ? "border-teal text-teal" : "border-transparent text-text-muted")}
+                className={cn(bottomNavItem, item.active ? "border-teal bg-linear-to-b from-teal/15 to-transparent text-teal" : "border-transparent text-text-muted")}
               >
-                {item.icon}
+                <span className="relative">
+                  {item.icon}
+                  {item.locked && <Lock className="absolute -right-2.5 -bottom-1 size-3.5 rounded-full bg-surface p-px" strokeWidth={3} aria-hidden="true" />}
+                </span>
                 {item.label}
               </a>
             </li>

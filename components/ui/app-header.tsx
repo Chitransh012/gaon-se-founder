@@ -133,7 +133,7 @@ export function AppHeader({
         {center && (
           <div className="hidden flex-1 items-center justify-center gap-3 lg:flex">{center}</div>
         )}
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">{children}</div>
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">{children}</div>
       </div>
     </header>
   );

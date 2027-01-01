@@ -6,7 +6,7 @@
 import { getTranslations } from "next-intl/server";
 import { StudentBottomNav } from "@/components/student-bottom-nav";
 import { StudentAvatar } from "@/components/student/pictures";
-import { SwitchStudentButton } from "@/components/student/switch-student-button";
+import { SoundToggle } from "@/components/student/sound-toggle";
 import { SaveSync } from "@/components/story/save-sync";
 import { AppHeader, LanguageToggle } from "@/components/ui/app-header";
 import { requireStudent } from "@/lib/backend/student";
@@ -18,20 +18,22 @@ export default async function StudentPlayLayout({ children }: LayoutProps<"/stud
   const points = (await listProgress(student.db, student.id)).reduce((sum, chapter) => sum + chapter.points, 0);
   return (
     <>
-      <AppHeader logoHref="/student/map">
-        <span className="hidden items-center gap-2 min-[420px]:flex">
+      <AppHeader logoHref="/student/map" shortLogoOnPhone>
+        <span className="flex min-w-0 items-center gap-1.5 max-sm:mr-1 sm:mr-2 sm:gap-2.5">
           <StudentAvatar avatar={student.avatar} name={student.nickname} />
-          <span className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold">{student.nickname}</span>
-            <span className="text-sm text-amber tabular-nums">{t("pointsStar", { points })}</span>
+          <span className="flex min-w-0 flex-col text-xs leading-tight sm:text-sm">
+            <span className="truncate text-sm font-semibold" title={student.nickname}>{student.nickname}</span>
+            <span className="whitespace-nowrap text-text-muted tabular-nums">
+              <span className="max-sm:sr-only">{t("roomCode", { code: "" })}</span>{student.room.code}
+            </span>
+            <span className="font-semibold whitespace-nowrap text-amber tabular-nums">{t("pointsStar", { points })}<span className="sr-only"> {t("founderPoints")}</span></span>
           </span>
         </span>
         <LanguageToggle />
-        {/* Phones have it in the bottom bar. */}
-        <SwitchStudentButton className="hidden md:block" />
+        <SoundToggle />
       </AppHeader>
-      {/* Bottom padding so nothing hides behind the fixed bottom nav on phones. */}
-      <main id="main" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-6 pb-28 sm:px-6 md:pb-10">
+      {/* Bottom padding so nothing hides behind the fixed bottom nav. */}
+      <main id="main" className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-6 pb-28 sm:px-6">
         {children}
         <SaveSync studentId={student.id} />
       </main>

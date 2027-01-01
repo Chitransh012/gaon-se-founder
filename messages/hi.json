@@ -50,7 +50,10 @@
       "open": "शुरू नहीं किया"
     },
     "required": "ज़रूरी",
-    "activeNow": "अभी सक्रिय"
+    "activeNow": "अभी सक्रिय",
+    "soundOn": "आवाज़ चालू करो",
+    "soundOff": "आवाज़ बंद करो",
+    "founderPoints": "फाउंडर पॉइंट्स"
   },
   "nav": {
     "main": "मुख्य",
@@ -58,7 +61,8 @@
     "notebook": "नोटबुक",
     "certificate": "सर्टिफिकेट",
     "switchStudent": "छात्र बदलो",
-    "teacherSections": "क्लास के हिस्से"
+    "teacherSections": "क्लास के हिस्से",
+    "locked": "बंद है"
   },
   "chapters": {
     "c1": "टूटी स्क्रीन",
@@ -171,7 +175,7 @@
   },
   "map": {
     "title": "तुम्हारा सफ़र",
-    "start": "यहाँ से शुरू",
+    "start": "शुरुआत: पहला क्विज़",
     "finish": "आख़िर: फ़ाइनल क्विज़ और सर्टिफिकेट",
     "completed": "पूरा हुआ",
     "earned": "★ +{points} पॉइंट्स",
