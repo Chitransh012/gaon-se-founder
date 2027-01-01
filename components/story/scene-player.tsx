@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
-import { hasStage, jobLines, type Chapter, type Option } from "@/lib/story/format";
+import { askCoach } from "@/lib/story/ask-coach";
+import { hasStage, jobLines, type Chapter, type Option, type PromptType } from "@/lib/story/format";
 import { mixOptions } from "@/lib/story/mix";
 import { outbox } from "@/lib/story/outbox";
 import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
@@ -29,6 +30,8 @@ export interface ScenePlayerProps {
   voices: string[];
   /** What the database has. */
   saved: StoryProgress;
+  /** The coach's replies so far, shown when the chapter is played again. */
+  replies: Partial<Record<PromptType, string>>;
 }
 
 /** Plays one chapter from content/chapters/ch<n>.json, scene by scene. */
@@ -53,7 +56,7 @@ type Step = "talk" | "again" | "won" | "end";
 const DOUBLE_TAP_MS = 350;
 const CELEBRATE_MS = 1800;
 
-function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlayerProps) {
+function Playing({ studentId, chapter, texts, names, voices, saved, replies }: ScenePlayerProps) {
   const t = useTranslations("player");
   const tc = useTranslations("chapter");
   const tu = useTranslations("ui");
@@ -122,8 +125,8 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
 
   function answer(given: Answer) {
     if (scene.type !== "prompt") return;
+    // Saved as "on to the next scene" already, so nothing is lost if the phone closes while the coach thinks.
     save(index + 1, { prompts: { ...story.prompts, [scene.prompt.type]: given } });
-    open(index + 1);
   }
 
   function choose(option: Option) {
@@ -189,7 +192,16 @@ function Playing({ studentId, chapter, texts, names, voices, saved }: ScenePlaye
         {scene.type === "lesson" && <LessonCard scene={scene} texts={texts} />}
         {scene.type === "job" && <JobCard key={scene.id} scene={scene} texts={texts} />}
         {scene.type === "prompt" && (
-          <PromptCard key={scene.id} prompt={scene.prompt} texts={texts} saved={replay ? story.prompts[scene.prompt.type] : undefined} onDone={answer} />
+          <PromptCard
+            key={scene.id}
+            prompt={scene.prompt}
+            texts={texts}
+            saved={replay ? story.prompts[scene.prompt.type] : undefined}
+            reply={replies[scene.prompt.type]}
+            onAnswer={answer}
+            askCoach={() => askCoach(studentId, n, scene.prompt.type)}
+            onNext={() => open(index + 1)}
+          />
         )}
         {step === "talk" && stage && line && (
           // A new key for each line, so it slides in.

@@ -195,6 +195,9 @@ async function main() {
   await refused("Student", "changes own before-quiz score", S.from("quiz_results").update({ score: 3 }).eq("id", qzS).select("id"));
   await refused("Student", "adds themselves to another room", S.from("students").insert({ room_id: roomB, nickname: "X", pin_hash: "x".repeat(40) }).select("id"));
   await refused("Student", "writes their own coach reply", S.from("coach_replies").insert({ answer_id: anS, reply_text: "x" }).select("id"));
+  for (const [who, client] of [["Student", S], ["Teacher A", A], ["Signed out", anon]])
+    await refused(who, "uses up the AI calls", client.rpc("claim_ai_call", { p_student: null, p_student_limit: 1, p_daily_limit: 1 }));
+  await refused("Student", "reads the AI counters", S.from("ai_calls_per_day").select("day"));
   await refused("Student", "reads own PIN hash", S.from("students").select("id, pin_hash"));
 
   // ===== Signed-out visitor: demo data only =====

@@ -10,7 +10,7 @@ import { chapterKeyFromParam } from "@/lib/chapters";
 import { loadChapter } from "@/lib/story/chapter-files";
 import { hasStage, textKeys } from "@/lib/story/format";
 import { openChapter } from "@/lib/story/progress";
-import { listProgress, loadStory } from "@/lib/story/store";
+import { listProgress, loadReplies, loadStory } from "@/lib/story/store";
 
 export default async function ChapterPage({ params }: PageProps<"/student/chapter/[n]">) {
   const student = await requireOpenRoom();
@@ -19,7 +19,7 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
   if (!key) notFound();
   const n = Number(param);
 
-  const [progress, saved, chapter] = await Promise.all([listProgress(student.db, student.id), loadStory(student.db, student.id, n), loadChapter(n)]);
+  const [progress, saved, replies, chapter] = await Promise.all([listProgress(student.db, student.id), loadStory(student.db, student.id, n), loadReplies(student.db, student.id, n), loadChapter(n)]);
   // Chapters open one by one.
   if (n > openChapter(progress.filter((c) => c.completed).map((c) => c.chapter))) redirect("/student/map");
 
@@ -64,6 +64,7 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
         names={Object.fromEntries(cast.map((id) => [id, text(`story.cast.${id}`)]))}
         voices={(voices as Record<string, string[]>)[await getLocale()] ?? []}
         saved={saved}
+        replies={replies}
       />
     </>
   );

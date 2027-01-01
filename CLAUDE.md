@@ -16,7 +16,7 @@
 
 ## Project status
 
-- **Phases done:** 0 to 7
+- **Phases done:** 0 to 8
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
@@ -35,19 +35,25 @@
   - UI polish A: clean transparent logo (`public/brand/logo-clean.png`; the original is in `design/brand-source/`), animated logo and scroll reveals on the home page (`components/home/`), footer on the home and demo pages (`components/site-footer.tsx`)
   - UI polish B: teacher dashboard (`/teacher/rooms/[id]`) like the mockup, real data only: five tabs (`?tab=`), chapter chips, each student's answers, auto-refresh switch, optional class size in Room Settings
   - UI polish C: student map (`/student/map`) like the mockup: winding glowing path with 6 isometric scenes (`components/journey/`, `components/art/journey/`), room code and sound switch in the header, bottom bar on all screen sizes. UI polish is done.
+  - 8: AI coach: `POST /api/coach` replies to a saved prompt answer; shown under the answer, in the notebook and in the teacher's answers panel (`npm run check:coach` sends 15 inputs to the preview site and adds about 25 to the day's AI count)
 - **Next step:**
-  - Phase 8: the AI coach replies to the students' prompt answers (through `lib/ai.ts` and `lib/safety.ts`)
+  - Phase 9: Polly narration (voices for the story)
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
   - `lib/safety.ts` runs before and after every call.
   - The key is an Amplify secret.
-  - The free tier allows about 500 requests a day.
+  - The free tier allows about 500 requests a day. `generateText()` counts every call in the database first: 450 a day for the whole app (Pacific time), 15 a day per student (India time).
+  - Gemini's filters are at `BLOCK_MEDIUM_AND_ABOVE`: the strictest level blocked good ideas. Our masking and word list run before it.
+  - The coach gets only the chapter number, the question and the masked answer text, plus fixed rules and the reply language (`lib/coach/coach.ts`). Logs get token counts, never the text.
+  - The Gemini key exists only on AWS, so on localhost the coach always shows its "resting" message. Test it on the preview site.
+  - **Under-18 rule (known trade-off):** Google's Gemini API terms don't allow use in apps aimed at under-18s, and this game is for ages 11-16. Accepted by the project owner for the hackathon demo only: judges and testers are adults, and no real children use it. Only the answer text is sent, with phone numbers masked, never nicknames or ids; that lowers the privacy risk but doesn't meet the terms. **Before any real classroom use, change the AI provider** (only `lib/ai.ts` talks to it). Put this in the README's AI section in Phase 13.
 - **Email:** Amplify's built-in sender, no SES.
 - **service_role:** server code can act as `service_role` and skip RLS.
   - Only student join, student login, PIN reset, and deleting the hidden login accounts (Remove student, Delete room) may use it, each with full checks. The teacher's buttons first check that she owns the room.
+  - The AI coach may use it for two jobs only, in `lib/coach/records.ts`: saving a reply in `coach_replies` and counting AI calls.
   - Everything else runs as the signed-in user.
-  - Only `lib/student-actions.ts` may import `lib/backend/service-role.ts`; a unit test enforces this.
+  - Only `lib/student-actions.ts` and `lib/coach/records.ts` may import `lib/backend/service-role.ts`; a unit test enforces this.
 - **Student accounts:**
   - Hidden email `@students.gaonsefounder.invalid`, always created with `emailVerified: false`. They can never get a teacher profile.
   - After a correct PIN, the server sets a new random password, signs in with it and forgets it. No password is stored.
@@ -73,7 +79,6 @@
 - **Sound:** the switch in the student header is kept on the phone (`lib/sound.ts`). Every voice or sound must ask `useSound()` first.
 - **Not done yet:**
   - The before-quiz, final quiz and certificate: the map says "Coming soon", and Certificate in the bottom bar is always locked (`components/student-bottom-nav.tsx`).
-  - Prompt answers are saved, but the AI coach doesn't reply yet (Phase 8).
   - On the room dashboard, the AI Class Report (Phase 10), Ideas Wall and Quiz Analysis (Phase 11) are friendly empty states in `components/teacher/room-tabs.tsx`; "Quiz improvement" shows "—".
 - **Room dashboard:** "Ideas submitted" counts `founder_plan` answers (one per chapter). "Today" means the day in India. Everything is read as the teacher, under RLS (`lib/backend/rooms.ts`).
 

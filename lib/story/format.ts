@@ -172,6 +172,8 @@ export const hasStage = (scene: Scene): scene is StageScene => scene.type === "s
 export const PROMPT_TEXT_MAX = 300;
 /** The lists to pick from: none, one or two. */
 export const pickLists = (prompt: Prompt): PromptOption[][] => [prompt.options, prompt.also?.options ?? []].filter((list) => list.length);
+/** The line above the text box: some options ask something of their own. */
+export const askFor = (prompt: Prompt, picks: string[]): string => pickLists(prompt).flatMap((list, i) => list.find((o) => o.id === picks[i])?.ask ?? [])[0] ?? prompt.ask;
 /** One option id for each list, as they are saved in one column. Option ids never contain "+". */
 export const joinPicks = (picks: string[]) => picks.join("+");
 export const splitPicks = (option: string) => (option ? option.split("+") : []);

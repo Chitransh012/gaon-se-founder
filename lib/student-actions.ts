@@ -2,7 +2,7 @@
 
 // Server actions for student join and sign-in, and for the teacher's buttons that touch the
 // hidden student accounts: Reset PIN, Remove student and Delete room. Anyone can call these, so the functions they use (lib/students/accounts.ts) check every value again.
-// Only this file may use service_role.
+// Only this file and lib/coach/records.ts may use service_role.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { deleteRoom, removeStudent } from "@/lib/backend/rooms";

@@ -1,5 +1,3 @@
-import { Info } from "lucide-react";
-import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { LanguageToggle, Logo } from "@/components/ui/app-header";
 
@@ -33,16 +31,5 @@ export function AuthCard({
         {footer && <div className="flex flex-col items-center gap-2 text-center">{footer}</div>}
       </div>
     </main>
-  );
-}
-
-/** Small note that a page is a placeholder for a later step. */
-export function PlaceholderNote() {
-  const t = useTranslations("common");
-  return (
-    <p className="flex items-start gap-2 rounded-control border border-border bg-surface-2 px-3 py-2 text-sm text-text-subtle">
-      <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      {t("placeholderNote")}
-    </p>
   );
 }

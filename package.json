@@ -11,6 +11,7 @@
     "check:rls": "node scripts/check-rls.mjs",
     "check:students": "vitest run --mode preview lib/students",
     "check:rooms": "vitest run --mode preview lib/backend/rooms",
+    "check:coach": "vitest run --mode preview lib/coach",
     "check:story": "vitest run --mode preview lib/story"
   },
   "dependencies": {

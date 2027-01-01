@@ -332,6 +332,8 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
   space. His business box fills week by week, or empties. A rival shop's
   offer hangs on an amber cloth banner above the heads; a message shows on a phone. The lesson is a teal card with 3 numbered points. Prompts
   use tap-to-pick chips (if there is something to pick) and one text box, and always say that no answer is wrong.
+- **AI coach** (`coach-reply.tsx`): a violet card under the student's own words, always labelled "AI coach". Three breathing dots
+  while it thinks; Next stays usable but quiet (outlined) until the reply is there.
 - **Less motion:** when the phone asks for it, only the drawing changes; nothing moves.
 
 - **Job cards:** a picture of someone at a desk with what they make beside them, the job's name, then

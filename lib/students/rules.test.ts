@@ -54,7 +54,7 @@ describe("service_role (the server's admin power)", () => {
   it("is created in one file only", () => {
     expect(using(/awsCredentialsProvider|createServerAdmin\(/)).toEqual(["lib/backend/service-role.ts"]);
   });
-  it("is used only by the student actions", () => {
-    expect(using(/from ["'].*service-role["']/)).toEqual(["lib/student-actions.ts"]);
+  it("is used only by the student actions and the coach's records", () => {
+    expect(using(/from ["'].*service-role["']/).sort()).toEqual(["lib/coach/records.ts", "lib/student-actions.ts"]);
   });
 });

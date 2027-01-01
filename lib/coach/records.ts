@@ -1,0 +1,34 @@
+// The coach's two jobs that need the server's admin client (service_role): counting AI calls and
+// storing a reply. Students must not be able to do either themselves. Nothing else belongs in
+// this file; reading the student, the room and the answer runs as the student, under RLS.
+import "server-only";
+import { serviceRole } from "@/lib/backend/service-role";
+import type { SafetyCheck } from "@/lib/safety";
+
+/** Coach calls for one student in one day (a day in India). */
+export const STUDENT_DAILY_LIMIT = 15;
+/** AI calls of the whole app in one day (Pacific time). Google's free tier allows about 500. */
+export const APP_DAILY_LIMIT = 450;
+
+export type Claim = "ok" | "student_limit" | "daily_limit";
+
+/** Counts one AI call, if the limits allow it. Anything but "ok": don't call the AI. */
+export async function claimAiCall(studentId: string | null): Promise<Claim> {
+  const { data, error } = await serviceRole().db.rpc("claim_ai_call", {
+    p_student: studentId,
+    p_student_limit: STUDENT_DAILY_LIMIT,
+    p_daily_limit: APP_DAILY_LIMIT,
+  });
+  if (error) throw new Error(`Could not count the AI call: ${error.code}`);
+  return data as Claim;
+}
+
+/** `answerId` must come from a read AS the student, so it is always their own answer. */
+export async function saveCoachReply(answerId: string, reply: { text: string; blocked: boolean; checks: SafetyCheck[] }): Promise<boolean> {
+  const { error } = await serviceRole().db
+    .from("coach_replies")
+    .insert({ answer_id: answerId, reply_text: reply.text, was_blocked: reply.blocked, check_fired: reply.checks })
+    .select("id");
+  if (error) console.error("[coach] reply not stored:", error.code);
+  return !error;
+}

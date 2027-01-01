@@ -5,27 +5,37 @@
 // so the API key can never end up in the browser.
 import "server-only";
 import {
+  ApiError,
   FinishReason,
   GoogleGenAI,
   HarmBlockThreshold,
   HarmCategory,
+  ThinkingLevel,
   type SafetySetting,
 } from "@google/genai";
+import { claimAiCall, type Claim } from "@/lib/coach/records";
 import type { ModelReply } from "@/lib/safety";
 
 /** The one place the model name lives. Gemini 3.5 Flash-Lite (stable). */
 export const AI_MODEL = "gemini-3.5-flash-lite";
 
-/** Upper limit on reply length; you pay only for the tokens actually used. */
-const MAX_OUTPUT_TOKENS = 1024;
+/** Upper limit on reply length (the model's short "thinking" counts too). */
+const MAX_OUTPUT_TOKENS = 300;
 
-/** Strictest level for every text harm category. Gemini's filters understand Hindi. */
+/** Nobody waits longer than this for the AI. */
+const TIMEOUT_MS = 15_000;
+
+/**
+ * Gemini's own filters, for every text harm category. They understand Hindi. Medium, not the strictest
+ * level: that one stopped good ideas (selling pickles: "harassment, low"), and our masking and word
+ * list (lib/safety.ts) have already run.
+ */
 const SAFETY_SETTINGS: SafetySetting[] = [
   HarmCategory.HARM_CATEGORY_HARASSMENT,
   HarmCategory.HARM_CATEGORY_HATE_SPEECH,
   HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
   HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-].map((category) => ({ category, threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE }));
+].map((category) => ({ category, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE }));
 
 /** Finish reasons that mean Gemini's filters stopped the reply. */
 const BLOCKING_FINISH_REASONS: ReadonlySet<string> = new Set([
@@ -54,6 +64,21 @@ export interface GeminiResponseLike {
   candidates?: { finishReason?: string }[];
 }
 
+/** The app's own limit is reached: the AI was not called. */
+export class AiLimitError extends Error {
+  constructor(readonly limit: Exclude<Claim, "ok">) {
+    super(limit);
+  }
+}
+
+/** Why a call failed, in one word. Never the message of an unknown error: it could quote the request. */
+export function failureReason(err: unknown): string {
+  if (err instanceof AiLimitError) return err.limit;
+  if (err instanceof ApiError) return `http_${err.status}`; // 429: Google's own limit
+  if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) return "timeout";
+  return err instanceof Error ? err.name : "unknown";
+}
+
 /**
  * Turn a Gemini response into the provider-neutral ModelReply.
  * Blocked when Gemini refused the prompt (promptFeedback.blockReason) or
@@ -68,6 +93,7 @@ export function toModelReply(response: GeminiResponseLike): ModelReply {
   if (finish && BLOCKING_FINISH_REASONS.has(finish)) {
     return { text: "", blockedByModel: true, blockReason: `reply:${finish}` };
   }
+  if (finish === FinishReason.MAX_TOKENS) throw new Error("The reply was cut off (MAX_TOKENS)");
   const text = response.text?.trim() ?? "";
   if (!text) {
     throw new Error(`The model returned an empty reply (finishReason: ${finish ?? "unknown"})`);
@@ -75,14 +101,52 @@ export function toModelReply(response: GeminiResponseLike): ModelReply {
   return { text, blockedByModel: false };
 }
 
-/** Send a text prompt to the AI with the strictest safety settings. */
-export async function generateText(prompt: string): Promise<ModelReply> {
-  const response = await getClient().models.generateContent({
-    model: AI_MODEL,
-    contents: prompt,
-    config: { maxOutputTokens: MAX_OUTPUT_TOKENS, safetySettings: SAFETY_SETTINGS },
-  });
-  return toModelReply(response);
+export interface GenerateOptions {
+  /** Who the call counts for: a student's id, or null for a call that isn't a student's. */
+  countFor: string | null;
+  /** The rules for the AI, kept apart from what the student wrote. */
+  system?: string;
+}
+
+/**
+ * Send a text prompt to the AI with Gemini's safety filters on. Every call is counted first, so
+ * no part of the app can go past the daily limits. It throws at a limit, on an error and after
+ * 15 seconds. The log gets numbers only, never the prompt, the reply or the key.
+ */
+export async function generateText(prompt: string, { countFor, system }: GenerateOptions): Promise<ModelReply> {
+  const started = Date.now();
+  const log = (fields: object) => console.info(JSON.stringify({ event: "ai_call", model: AI_MODEL, ms: Date.now() - started, ...fields }));
+  try {
+    const claim = await claimAiCall(countFor);
+    if (claim !== "ok") throw new AiLimitError(claim);
+    const response = await getClient().models.generateContent({
+      model: AI_MODEL,
+      contents: prompt,
+      config: {
+        systemInstruction: system,
+        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        safetySettings: SAFETY_SETTINGS,
+        // The lowest level there is: short replies need no long thinking, and students are waiting.
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+        abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+        // No "retryOptions": a retry would be a second call that our counter doesn't know about.
+      },
+    });
+    const usage = response.usageMetadata;
+    log({
+      result: response.promptFeedback?.blockReason ?? response.candidates?.[0]?.finishReason ?? "none",
+      // Google's filter ratings above "negligible", by name only.
+      flags: [...(response.promptFeedback?.safetyRatings ?? []), ...(response.candidates?.[0]?.safetyRatings ?? [])].filter((r) => r.blocked || (r.probability && r.probability !== "NEGLIGIBLE")).map((r) => `${r.category}:${r.probability}`),
+      promptTokens: usage?.promptTokenCount ?? 0,
+      replyTokens: usage?.candidatesTokenCount ?? 0,
+      thinkingTokens: usage?.thoughtsTokenCount ?? 0,
+      totalTokens: usage?.totalTokenCount ?? 0,
+    });
+    return toModelReply(response);
+  } catch (err) {
+    log({ failed: failureReason(err) });
+    throw err;
+  }
 }
 
 /**

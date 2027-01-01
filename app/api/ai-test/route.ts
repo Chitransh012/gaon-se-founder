@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = await runSafely(answer, buildPrompt, generateText);
+    const result = await runSafely(answer, buildPrompt, (prompt) => generateText(prompt, { countFor: null }));
     // result.checks says which check fired: masked, blocked_input,
     // blocked_by_model or blocked_output (empty = all passed).
     return Response.json({ ...result, model: AI_MODEL });

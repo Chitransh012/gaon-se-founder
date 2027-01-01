@@ -13,8 +13,7 @@
     "signIn": "Sign in",
     "back": "Back",
     "backHome": "Back to home",
-    "comingSoon": "Coming soon",
-    "placeholderNote": "This page is a placeholder. The real feature comes in a later step."
+    "comingSoon": "Coming soon"
   },
   "language": {
     "label": "Language",
@@ -894,5 +893,13 @@
         "askOther": "Which job? And if your idea worked, how would your village or basti look in 5 years?"
       }
     }
+  },
+  "coach": {
+    "name": "AI coach",
+    "thinking": "Thinking",
+    "ask": "Ask the coach",
+    "away": "The coach can't be reached right now. Your answer is safe. You can ask again later from your map.",
+    "blocked": "A safety check stopped this, so the coach showed a fixed message.",
+    "masked": "Personal details were hidden from the AI."
   }
 }

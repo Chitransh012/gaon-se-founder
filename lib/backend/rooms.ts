@@ -5,8 +5,8 @@ import { randomInt } from "node:crypto";
 import type { createClient } from "@aws-amplifygen3/backend-client-js";
 import { CHAPTER_COUNT } from "@/lib/chapters";
 import { loadChapter } from "@/lib/story/chapter-files";
-import { PROMPT_TYPES, type PromptType } from "@/lib/story/format";
 import { openChapter } from "@/lib/story/progress";
+import { listAnswers, type StoredAnswer } from "@/lib/story/store";
 import { isUuid } from "@/lib/uuid";
 
 type TeacherDb = ReturnType<typeof createClient>;
@@ -149,26 +149,12 @@ export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | 
 /** The calendar day in India, whatever clock the server runs on. */
 const indianDate = (time: Date) => time.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-export interface StoredAnswer {
-  chapter: number;
-  prompt_type: PromptType;
-  picked_option: string | null;
-  text: string | null;
-}
-
 /** What one student answered, in the order of the story. Null: not in this room, or not hers. */
 export async function loadAnswers(db: TeacherDb, roomId: string, studentId: string): Promise<StoredAnswer[] | null> {
   if (!isUuid(roomId) || !isUuid(studentId)) return null;
-  const { data, error } = await db
-    .from("students")
-    .select("id, prompt_answers(chapter, prompt_type, picked_option, text)")
-    .eq("id", studentId)
-    .eq("room_id", roomId)
-    .maybeSingle();
-  if (error) throw new Error(`Could not load the answers: ${error.code} ${error.message}`);
-  if (!data) return null;
-  const order = (a: StoredAnswer) => a.chapter * 10 + PROMPT_TYPES.indexOf(a.prompt_type);
-  return (data as unknown as { prompt_answers: StoredAnswer[] }).prompt_answers.sort((a, b) => order(a) - order(b));
+  const { data, error } = await db.from("students").select("id").eq("id", studentId).eq("room_id", roomId).maybeSingle();
+  if (error) throw new Error(`Could not load the student: ${error.code} ${error.message}`);
+  return data ? listAnswers(db, studentId) : null;
 }
 
 // These four return false when nothing changed: the room or student is already gone, or was

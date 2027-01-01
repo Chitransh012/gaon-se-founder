@@ -4,7 +4,6 @@ import { ChartColumn, FileText, KeyRound, LayoutGrid, Lightbulb, Pause, Play, Re
 import { unstable_rethrow, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import type { StudentAnswer } from "@/app/teacher/rooms/[id]/students/[studentId]/answers/route";
 import { PIN_ART, StudentAvatar } from "@/components/student/pictures";
 import { FormAlert } from "@/components/teacher-auth/form-alert";
 import { RoomCode } from "@/components/ui/app-header";
@@ -25,6 +24,8 @@ import { PIN_PICTURES } from "@/lib/students/rules";
 import { setClassSizeAction, setRoomPausedAction } from "@/lib/teacher-actions";
 import { useHydrated } from "@/lib/use-hydrated";
 import { ComingSoon, ReportPanel, RoomSettings } from "./room-tabs";
+import { AnswerCard } from "@/components/story/answer-card";
+import type { StudentAnswer } from "@/lib/story/answers";
 
 const REFRESH_MS = 30_000;
 const icon = "size-5";
@@ -552,13 +553,7 @@ function StudentPanel({
                     {t(`chapterStatus.${status}`)}
                   </Badge>
                 </div>
-                {mine.map((a, n) => (
-                  <div key={n} className="flex flex-col gap-1.5 rounded-control bg-surface-2 p-3">
-                    <p className="text-sm text-text-muted">{a.question}</p>
-                    {a.picks.length > 0 && <p className="font-semibold">{a.picks.join(" · ")}</p>}
-                    {a.text && <p className="border-l-2 border-teal pl-3 wrap-anywhere">{a.text}</p>}
-                  </div>
-                ))}
+                {mine.map((a, n) => <AnswerCard key={n} answer={a} forTeacher />)}
                 {Array.isArray(answers) && mine.length === 0 && (status === "done" || status === "started") && (
                   <p className="text-sm text-text-subtle">{t("noAnswers")}</p>
                 )}

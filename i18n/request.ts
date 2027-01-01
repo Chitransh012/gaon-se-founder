@@ -17,8 +17,9 @@ async function resolveLocale(): Promise<Locale> {
   return defaultLocale;
 }
 
-export default getRequestConfig(async () => {
-  const locale = await resolveLocale();
+export default getRequestConfig(async ({ locale: asked }) => {
+  // `asked`: getTranslations({ locale }) wants one particular language, whatever the reader uses.
+  const locale = isLocale(asked) ? asked : await resolveLocale();
   return {
     locale,
     messages: (await import(`../messages/${locale}.json`)).default,
