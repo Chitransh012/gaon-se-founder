@@ -1,23 +1,25 @@
 "use client";
 
-import { ArrowRight, Lightbulb, Map as MapIcon, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, Lightbulb, Map as MapIcon, Play, RotateCcw, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
 import { askCoach } from "@/lib/story/ask-coach";
-import { hasStage, jobLines, type Chapter, type Option, type PromptType } from "@/lib/story/format";
+import { audioNames, hasStage, jobLines, voiceFile, type Bubble, type Chapter, type Option, type PromptType, type Scene } from "@/lib/story/format";
 import { mixOptions } from "@/lib/story/mix";
+import { play, preload, stop } from "@/lib/story/narrator";
 import { outbox } from "@/lib/story/outbox";
 import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
 import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
-import { useSound } from "@/lib/sound";
+import { isOn, subscribe as onSoundSwitch, useSound } from "@/lib/sound";
 import { JobCard } from "./job-card";
 import { LessonCard } from "./lesson-card";
 import { NextBar } from "./next-bar";
 import { PromptCard } from "./prompt-card";
+import { ListenButton, Spoken } from "./spoken";
 import { placeOf, Stage } from "./stage";
 
 export interface ScenePlayerProps {
@@ -49,8 +51,8 @@ export function ScenePlayer(props: ScenePlayerProps) {
   return <Playing {...props} />;
 }
 
-/** talk: bubbles, options, a lesson, a job or a prompt. again: a gentle outcome. won: a short celebration. end: finished. */
-type Step = "talk" | "again" | "won" | "end";
+/** start: a Start button, because phones only allow sound after a tap. talk: bubbles, options, a lesson, a job or a prompt. again: a gentle outcome. won: a short celebration. end: finished. */
+type Step = "start" | "talk" | "again" | "won" | "end";
 
 // Longer than an accidental double tap, too short to feel.
 const DOUBLE_TAP_MS = 350;
@@ -60,6 +62,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   const t = useTranslations("player");
   const tc = useTranslations("chapter");
   const tu = useTranslations("ui");
+  const locale = useLocale();
   const n = chapter.chapter;
 
   const [story, setStory] = useState<StoryProgress>(() => {
@@ -72,7 +75,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   const [scenes] = useState(() => (replay ? chapter.scenes.filter((s) => s.type !== "prompt" || story.prompts[s.prompt.type]) : chapter.scenes));
   const [index, setIndex] = useState(() => (replay ? 0 : Math.max(0, scenes.findIndex((s) => s.id === story.lastScene))));
   const [bubble, setBubble] = useState(0);
-  const [step, setStep] = useState<Step>("talk");
+  const [step, setStep] = useState<Step>("start");
   const [picked, setPicked] = useState<Option | null>(null);
   const [tried, setTried] = useState<string[]>([]);
 
@@ -82,14 +85,28 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   const lastBubble = !stage || bubble === stage.bubbles.length - 1;
   const choosing = step === "talk" && scene.type === "choice" && lastBubble;
 
-  const speech =
-    step === "again" || step === "won" ? [picked?.audio]
-    : step === "end" ? []
-    : scene.type === "lesson" ? scene.points.map((p) => p.audio)
-    : scene.type === "job" ? jobLines(scene).map((l) => l.audio)
-    : scene.type === "prompt" ? [scene.prompt.audio, scene.prompt.also?.audio]
-    : [line?.audio];
-  useVoice(speech, voices);
+  // ---------- voices ----------
+  /** Call this directly in a tap handler (see lib/story/narrator.ts). Without a voice, or with the sound off, it only stops the last one. */
+  function say(lines: { text: string; audio?: string }[]) {
+    play(isOn() ? lines.flatMap((l) => (l.audio && voices.includes(l.audio) ? [{ file: voiceFile(locale, l.audio), text: texts[l.text] }] : [])) : []);
+  }
+  const outcomeOf = (option: Option | null) => (option?.outcome ? [{ text: option.outcome, audio: option.audio }] : []);
+  const onScreen = step === "start" || step === "end" ? [] : step === "talk" ? linesOf(scene, bubble) : outcomeOf(picked);
+  const listen = onScreen.some((l) => l.audio && voices.includes(l.audio)) && <ListenButton dark={step === "talk" && Boolean(line?.speaker)} onClick={() => say(onScreen)} />;
+
+  // The switch in the header: off stops the voice at once, on reads what is on screen.
+  const readScreen = useRef(() => {});
+  useEffect(() => {
+    readScreen.current = () => say(onScreen);
+  });
+  useEffect(() => onSoundSwitch(() => readScreen.current()), []);
+  useEffect(() => stop, []);
+
+  // This scene's voices, then the next one's. Not with the sound off: that would waste the student's data.
+  const sound = useSound();
+  useEffect(() => {
+    if (sound) void preload(scenes.slice(index, index + 2).flatMap(audioNames).filter((name) => name !== undefined).filter((name) => voices.includes(name)).map((name) => voiceFile(locale, name)));
+  }, [sound, scenes, index, voices, locale]);
 
   /** Remembers progress on this phone at once, then sends it. */
   function save(next: number, added: Partial<Pick<StoryProgress, "choices" | "prompts">> = {}) {
@@ -107,6 +124,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
     setBubble(0);
     if (next < scenes.length) setIndex(next);
     setStep(next < scenes.length ? "talk" : "end");
+    say(next < scenes.length ? linesOf(scenes[next], 0) : []);
   }
 
   // The options appear where Next was, so a double tap must not choose one.
@@ -118,13 +136,17 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   }
 
   function next() {
-    if (!lastBubble) return setBubble(bubble + 1);
+    if (!lastBubble) {
+      setBubble(bubble + 1);
+      return say(linesOf(scene, bubble + 1));
+    }
     save(index + 1);
     open(index + 1);
   }
 
   function answer(given: Answer) {
     if (scene.type !== "prompt") return;
+    stop();
     // Saved as "on to the next scene" already, so nothing is lost if the phone closes while the coach thinks.
     save(index + 1, { prompts: { ...story.prompts, [scene.prompt.type]: given } });
   }
@@ -136,6 +158,13 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
     setPicked(option);
     if (!option.best) setTried([...tried, option.id]);
     setStep(option.best ? "won" : "again");
+    say(outcomeOf(option));
+  }
+
+  /** Start, and "Try again": shows the lines of this scene and reads them. */
+  function talk() {
+    setStep("talk");
+    say(linesOf(scene, bubble));
   }
 
   // After the celebration the story moves on by itself, unless there is something to read.
@@ -145,7 +174,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
     if (!movesOn) return;
     const timer = setTimeout(() => open(index + 1), CELEBRATE_MS);
     return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open() only sets state
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open() only sets state and reads the next line
   }, [movesOn, index]);
 
   // When the button that was tapped is gone, keep keyboard and screen reader users in the story.
@@ -189,15 +218,21 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
       {stage && <Stage scene={stage} bubble={bubble} texts={texts} picked={step === "again" || step === "won" ? picked ?? undefined : undefined} celebrate={step === "won"} />}
 
       <div ref={panel} tabIndex={-1} aria-live="polite" className="focus:outline-none">
-        {scene.type === "lesson" && <LessonCard scene={scene} texts={texts} />}
-        {scene.type === "job" && <JobCard key={scene.id} scene={scene} texts={texts} />}
-        {scene.type === "prompt" && (
+        {step === "start" && (
+          <div className="flex min-h-28 items-center justify-center rounded-card border border-teal/40 bg-surface px-4 py-3 text-center">
+            <p className="text-lg font-semibold">{t("ready")}</p>
+          </div>
+        )}
+        {step !== "start" && scene.type === "lesson" && <LessonCard scene={scene} texts={texts} listen={listen} />}
+        {step !== "start" && scene.type === "job" && <JobCard key={scene.id} scene={scene} texts={texts} listen={listen} />}
+        {step !== "start" && scene.type === "prompt" && (
           <PromptCard
             key={scene.id}
             prompt={scene.prompt}
             texts={texts}
             saved={replay ? story.prompts[scene.prompt.type] : undefined}
             reply={replies[scene.prompt.type]}
+            listen={listen}
             onAnswer={answer}
             askCoach={() => askCoach(studentId, n, scene.prompt.type)}
             onNext={() => open(index + 1)}
@@ -208,35 +243,38 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
           <div
             key={`${scene.id} ${bubble}`}
             className={cn(
-              "relative rounded-card px-4 py-3 transition-[opacity,transform] duration-200 ease-out starting:translate-y-2 starting:opacity-0",
+              "relative flex items-start gap-1 rounded-card py-3 pr-2 pl-4 transition-[opacity,transform] duration-200 ease-out starting:translate-y-2 starting:opacity-0",
               // The storyteller's lines look different from what a character says.
               line.speaker ? "bg-text text-ink" : "border border-teal/40 bg-surface",
               !choosing && "min-h-28",
             )}
           >
             {line.speaker && (
-              <>
-                <span aria-hidden="true" className="absolute -top-2 size-5 -translate-x-1/2 rotate-45 bg-text" style={{ left: `${placeOf(stage, speaker)}%` }} />
-                <p className="relative text-sm font-bold text-ink/70">{names[line.speaker]}</p>
-              </>
+              <span aria-hidden="true" className="absolute -top-2 size-5 -translate-x-1/2 rotate-45 bg-text" style={{ left: `${placeOf(stage, speaker)}%` }} />
             )}
-            <p className="relative text-lg font-semibold">{texts[line.text]}</p>
+            <div className="relative min-w-0 flex-1">
+              {line.speaker && <p className="text-sm font-bold text-ink/70">{names[line.speaker]}</p>}
+              <p className="text-lg font-semibold"><Spoken text={texts[line.text]} audio={line.audio} /></p>
+            </div>
+            <div className="relative flex">{listen}</div>
           </div>
         )}
         {step === "again" && picked?.outcome && (
-          <div className="flex min-h-28 items-start gap-3 rounded-card border border-violet/40 bg-ai-tint px-4 py-3">
+          <div className="flex min-h-28 items-start gap-3 rounded-card border border-violet/40 bg-ai-tint py-3 pr-2 pl-4">
             <Lightbulb className="mt-1 size-6 shrink-0 text-amber" aria-hidden="true" />
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-violet">{t("thinkAgain")}</p>
-              <p className="text-lg">{texts[picked.outcome]}</p>
+              <p className="text-lg"><Spoken text={texts[picked.outcome]} audio={picked.audio} /></p>
             </div>
+            {listen}
           </div>
         )}
         {step === "won" && (
-          <div className="flex min-h-28 flex-col items-center justify-center rounded-card border border-success/40 bg-success-tint px-4 py-3 text-center">
+          <div className="relative flex min-h-28 flex-col items-center justify-center rounded-card border border-success/40 bg-success-tint px-4 py-3 text-center">
+            <div className="absolute top-3.5 right-1">{listen}</div>
             <p className="text-xl font-bold text-success">{t("wellDone")}</p>
             {!replay && <p className="text-3xl font-bold text-amber">{t("plusPoints", { points: POINTS_PER_CHOICE })}</p>}
-            {picked?.outcome && <p className="mt-1 text-lg">{texts[picked.outcome]}</p>}
+            {picked?.outcome && <p className="mt-1 text-lg"><Spoken text={texts[picked.outcome]} audio={picked.audio} /></p>}
           </div>
         )}
       </div>
@@ -254,8 +292,13 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
           })}
         </div>
       )}
+      {step === "start" && (
+        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, talk)} icon={<Play className="size-5" aria-hidden="true" />}>
+          {t("start")}
+        </Button>
+      )}
       {step === "again" && (
-        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, () => setStep("talk"))} icon={<RotateCcw className="size-5" aria-hidden="true" />}>
+        <Button variant="primary" size="lg" className="w-full" onClick={(e) => tap(e, talk)} icon={<RotateCcw className="size-5" aria-hidden="true" />}>
           {t("tryAgain")}
         </Button>
       )}
@@ -264,26 +307,13 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   );
 }
 
-/** Plays the voices there are, one after the other, if the sound is on. A missing file or a phone that refuses sound is fine. */
-function useVoice(names: (string | undefined)[], voices: string[]) {
-  const locale = useLocale();
-  const on = useSound();
-  const files = on ? names.filter((name) => name && voices.includes(name)).map((name) => `/audio/${locale}/${name}.mp3`).join(" ") : "";
-  useEffect(() => {
-    if (!files) return;
-    const queue = files.split(" ");
-    const audio = new Audio();
-    const next = () => {
-      const file = queue.shift();
-      if (!file) return;
-      audio.src = file;
-      audio.play().catch(() => undefined);
-    };
-    audio.addEventListener("ended", next);
-    next();
-    return () => {
-      audio.removeEventListener("ended", next);
-      audio.pause();
-    };
-  }, [files]);
+/** What is read out when this bubble, or this card, appears. */
+function linesOf(scene: Scene, bubble: number): Pick<Bubble, "text" | "audio">[] {
+  if (scene.type === "lesson") return scene.points;
+  if (scene.type === "job") return jobLines(scene);
+  if (scene.type === "prompt") {
+    const { question, audio, also } = scene.prompt;
+    return [{ text: question, audio }, ...(also ? [{ text: also.question, audio: also.audio }] : [])];
+  }
+  return [scene.bubbles[bubble]];
 }

@@ -2,7 +2,7 @@
 
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { FieldShell, inputClasses } from "@/components/ui/field";
@@ -11,17 +11,20 @@ import { askFor, joinPicks, needsText, pickLists, PROMPT_TEXT_MAX, splitPicks, t
 import { cleanText, isAnswered, type Answer } from "@/lib/story/progress";
 import { CoachReply } from "./coach-reply";
 import { NextBar } from "./next-bar";
+import { Spoken } from "./spoken";
 
 /**
  * A question about the student's own ideas: tap an answer in each list (none, one or two), and add words in
  * Hindi, English or Hinglish. Once they wrote something, the AI coach replies under it; Next never has to wait for that.
  * `saved` (playing the chapter again) shows the earlier answer, which can't be changed, with the coach's `reply`.
  */
-export function PromptCard({ prompt, texts, saved, reply, onAnswer, askCoach, onNext }: {
+export function PromptCard({ prompt, texts, saved, reply, listen, onAnswer, askCoach, onNext }: {
   prompt: Prompt;
   texts: Record<string, string>;
   saved?: Answer;
   reply?: string;
+  /** The button that reads the question again. */
+  listen: ReactNode;
   /** Saves a new answer. */
   onAnswer: (answer: Answer) => void;
   /** Null: the coach can't be reached. */
@@ -88,8 +91,13 @@ export function PromptCard({ prompt, texts, saved, reply, onAnswer, askCoach, on
       {(lists.length ? lists : [[]]).map((list, i) => (
         <fieldset key={i} disabled={sent} aria-describedby={error === i ? `${id}-pick-${i}` : undefined} className="flex flex-col gap-3">
           <legend className="mb-3 flex flex-col gap-1">
-            {i === 0 && <span className="text-xl font-bold text-teal">{texts[prompt.title]}</span>}
-            <span className="text-lg font-semibold">{texts[i === 0 || !prompt.also ? prompt.question : prompt.also.question]}</span>
+            {i === 0 && (
+              <span className="flex items-start justify-between gap-2">
+                <span className="text-xl font-bold text-teal">{texts[prompt.title]}</span>
+                {listen}
+              </span>
+            )}
+            <span className="text-lg font-semibold">{i === 0 || !prompt.also ? <Spoken text={texts[prompt.question]} audio={prompt.audio} /> : <Spoken text={texts[prompt.also.question]} audio={prompt.also.audio} />}</span>
             {i === 0 && !sent && <span className="text-sm font-normal text-text-muted">{lists.length > 0 && t(lists.length > 1 ? "tapEach" : "tapAnswer")} {t("noWrong")}</span>}
           </legend>
           <div className="flex flex-wrap gap-2">

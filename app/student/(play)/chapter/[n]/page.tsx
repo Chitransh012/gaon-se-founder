@@ -62,7 +62,7 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
         chapter={chapter}
         texts={Object.fromEntries(textKeys(chapter).map((k) => [k, text(k)]))}
         names={Object.fromEntries(cast.map((id) => [id, text(`story.cast.${id}`)]))}
-        voices={(voices as Record<string, string[]>)[await getLocale()] ?? []}
+        voices={((voices as Record<string, string[]>)[await getLocale()] ?? []).filter((name) => name.startsWith(`ch${n}-`))}
         saved={saved}
         replies={replies}
       />

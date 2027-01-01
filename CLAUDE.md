@@ -16,7 +16,7 @@
 
 ## Project status
 
-- **Phases done:** 0 to 8
+- **Phases done:** 0 to 9
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
@@ -36,8 +36,9 @@
   - UI polish B: teacher dashboard (`/teacher/rooms/[id]`) like the mockup, real data only: five tabs (`?tab=`), chapter chips, each student's answers, auto-refresh switch, optional class size in Room Settings
   - UI polish C: student map (`/student/map`) like the mockup: winding glowing path with 6 isometric scenes (`components/journey/`, `components/art/journey/`), room code and sound switch in the header, bottom bar on all screen sizes. UI polish is done.
   - 8: AI coach: `POST /api/coach` replies to a saved prompt answer; shown under the answer, in the notebook and in the teacher's answers panel (`npm run check:coach` sends 15 inputs to the preview site and adds about 25 to the day's AI count)
+  - 9: Polly narration: 362 voices (Kajal), each word lights up as it is spoken, Start and "Listen again" buttons
 - **Next step:**
-  - Phase 9: Polly narration (voices for the story)
+  - Phase 10: quizzes, Founder Plan, missions, certificate
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -71,7 +72,9 @@
   - From Chapter 5: 60 phones fixed, 40 happy customers, and 3 Phone Mitras who work all week in 3 villages. Jay and Arjun work only on Sundays.
   - The design is in `docs/chapter-design.md` (planning notes, never committed). Hindi: simple and spoken, for a 12-year-old. Bubbles: under 15 words in both languages.
   - Texts are keys under `story` in both message files. They stay on the server; a chapter page sends only its own.
-  - Voice files (Phase 9): `public/audio/<hi|en>/<name>.mp3`, and list the name in `content/audio.json`. Names not listed are skipped.
+  - Voice files: `public/audio/<hi|en>/<name>.mp3`, and `<name>.json` with the time of each word. After changing a story text, run `npm run generate:audio -- --all-lines`: it remakes only changed lines and updates `content/audio.json`. Names not listed there are skipped. Words Polly says wrongly are fixed in `SPOKEN` in the script, not on screen.
+  - Playing voices: call `say()` / `play()` (`lib/story/narrator.ts`) directly in a tap handler, never in an effect or after an await: phones block it. One shared audio element, unlocked by the Start tap.
+  - Lighting words: `lib/story/words.ts` matches Polly's words to the screen by what they say. Never cut a text with Polly's `start`/`end`: they are bytes.
   - The player mixes the order of every choice's options (`lib/story/mix.ts`), so a chapter file can list them as A, B, C. Picks are saved by option id.
   - Don't rename scene or option ids once students are playing: they are saved in the database.
   - Progress is written to local storage first, then sent to `/student/save`. The server works out the points (`lib/story/progress.ts`); it never trusts the phone's.
@@ -79,7 +82,7 @@
 - **Sound:** the switch in the student header is kept on the phone (`lib/sound.ts`). Every voice or sound must ask `useSound()` first.
 - **Not done yet:**
   - The before-quiz, final quiz and certificate: the map says "Coming soon", and Certificate in the bottom bar is always locked (`components/student-bottom-nav.tsx`).
-  - On the room dashboard, the AI Class Report (Phase 10), Ideas Wall and Quiz Analysis (Phase 11) are friendly empty states in `components/teacher/room-tabs.tsx`; "Quiz improvement" shows "—".
+  - On the room dashboard, the AI Class Report, Ideas Wall and Quiz Analysis (Phase 11) are friendly empty states in `components/teacher/room-tabs.tsx`; "Quiz improvement" shows "—".
 - **Room dashboard:** "Ideas submitted" counts `founder_plan` answers (one per chapter). "Today" means the day in India. Everything is read as the teacher, under RLS (`lib/backend/rooms.ts`).
 
 ## AWS profile (project rule — takes precedence over everything below)

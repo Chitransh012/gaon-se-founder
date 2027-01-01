@@ -214,7 +214,11 @@ export function textKeys(chapter: Chapter): string[] {
   });
 }
 
-function audioNames(scene: Scene): (string | undefined)[] {
+/** Where a voice lies, without ".mp3" or ".json" (when each word is spoken). */
+export const voiceFile = (locale: string, name: string) => `/audio/${locale}/${name}`;
+
+/** Every voice of a scene, in the order of the story. */
+export function audioNames(scene: Scene): (string | undefined)[] {
   if (scene.type === "lesson") return scene.points.map((p) => p.audio);
   if (scene.type === "job") return jobLines(scene).map((l) => l.audio);
   if (scene.type === "prompt") return [scene.prompt.audio, scene.prompt.also?.audio];

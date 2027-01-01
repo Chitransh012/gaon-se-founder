@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/button";
 import { setSound, useSound } from "@/lib/sound";
 
-/** Turns the voices of the story on and off (the voices come in Phase 9). */
+/** Turns the voices of the story on and off. */
 export function SoundToggle() {
   const t = useTranslations("ui");
   const on = useSound();

@@ -7,7 +7,8 @@ const KEY = "gsf.sound";
 const listeners = new Set<() => void>();
 let off: boolean | null = null; // null: not read yet
 
-function isOn(): boolean {
+/** For tap handlers. Components use useSound(). */
+export function isOn(): boolean {
   if (off === null) {
     try {
       off = window.localStorage.getItem(KEY) === "off";
@@ -26,7 +27,8 @@ export function setSound(on: boolean) {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: () => void) {
+/** Calls `listener` at once when the switch is tapped, still inside that tap. */
+export function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 }

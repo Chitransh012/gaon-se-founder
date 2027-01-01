@@ -325,6 +325,9 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
 - **Story player** (`components/story/`): picture on top, one light speech bubble below it (at most
   15 words, its tail points at the speaker), one big button. Only the character who enters or speaks
   moves. A pick that isn't best gets a gentle violet card and "Try again", never red or a cross.
+- **Voices:** a chapter opens with a Start button (phones allow sound only after a tap). The word being spoken gets a
+  teal background with `ink` text; only colours change, so lines never move. Each bubble, outcome, lesson, job card
+  and question has a 48 px "Listen again" speaker button in its top right corner, off while the sound is off.
 - **Storyteller lines** (no speaker) use a dark card with a teal border and no tail. Jay's notebook
   (ticks, a counter or a short note), his slate and his thought bubble lie over the picture, beside or
   between the people, never on a face. Money lies on a dark board with an amber frame on the right

@@ -12,7 +12,8 @@
     "check:students": "vitest run --mode preview lib/students",
     "check:rooms": "vitest run --mode preview lib/backend/rooms",
     "check:coach": "vitest run --mode preview lib/coach",
-    "check:story": "vitest run --mode preview lib/story"
+    "check:story": "vitest run --mode preview lib/story",
+    "generate:audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-audio.ts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",
+    "@aws-sdk/client-polly": "^3.1200.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/react": "^19",

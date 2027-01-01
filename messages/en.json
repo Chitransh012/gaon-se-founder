@@ -411,6 +411,10 @@
   "player": {
     "loading": "Opening the story…",
     "scene": "Scene {n} of {total}",
+    "start": "Start",
+    "ready": "Ready? Tap Start to open the story.",
+    "listen": "Listen again",
+    "soundIsOff": "Sound is off",
     "next": "Next",
     "chooseTitle": "What would you do?",
     "tried": "Tried",
