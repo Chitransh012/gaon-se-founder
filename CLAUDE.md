@@ -16,7 +16,7 @@
 
 ## Project status
 
-- **Phases done:** 0 to 9, and 10.1
+- **Phases done:** 0 to 10
   - 0: setup
   - 1: first deploy, Gemini, safety layer, Polly check, auth-email research
   - 2: design system, page skeleton
@@ -37,10 +37,10 @@
   - UI polish C: student map (`/student/map`) like the mockup: winding glowing path with 6 isometric scenes (`components/journey/`, `components/art/journey/`), room code and sound switch in the header, bottom bar on all screen sizes. UI polish is done.
   - 8: AI coach: `POST /api/coach` replies to a saved prompt answer; shown under the answer, in the notebook and in the teacher's answers panel (`npm run check:coach` sends 15 inputs to the preview site and adds about 25 to the day's AI count)
   - 9: Polly narration: 362 voices (Kajal), each word lights up as it is spoken, Start and "Listen again" buttons
-  - 10.1: before-quiz and after-quiz, scored and saved by the server (on preview)
+  - 10.1: before-quiz and after-quiz, scored and saved by the server
+  - 10.2: the ending (`/student/ending`): My Founder Plan, 3 missions, certificate; all of it also in the notebook (`npm run check:ending` makes 1 AI call)
 - **Next steps:**
-  - Phase 10.2 (next), then the rest of Phase 10: Founder Plan, missions, certificate and notebook
-  - Phase 11, on the teacher dashboard: AI Class Report, Quiz Analysis (before vs after chart), Ideas Wall
+  - Phase 11 (next: the teacher's AI Class Report), on the teacher dashboard: AI Class Report, Quiz Analysis (before vs after chart), Ideas Wall
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -54,9 +54,9 @@
 - **Email:** Amplify's built-in sender, no SES.
 - **service_role:** server code can act as `service_role` and skip RLS.
   - Only student join, student login, PIN reset, and deleting the hidden login accounts (Remove student, Delete room) may use it, each with full checks. The teacher's buttons first check that she owns the room.
-  - `lib/coach/records.ts` may use it for three jobs only: saving a coach reply in `coach_replies`, counting AI calls, and saving a scored quiz in `quiz_results` (only `POST /api/quiz` calls it, after checking the student, the room and that the quiz is open).
+  - `lib/coach/records.ts` may use it for four jobs only: saving a coach reply in `coach_replies`, counting AI calls, saving a scored quiz in `quiz_results` (only `POST /api/quiz` calls it, after checking the student, the room and that the quiz is open), and saving a founder plan in `founder_plans` (only `POST /api/plan`, after checking the student, the room and that the final quiz is done).
   - Everything else runs as the signed-in user.
-  - Only `lib/student-actions.ts` and `lib/coach/records.ts` may import `lib/backend/service-role.ts`; unit tests enforce this and the three jobs.
+  - Only `lib/student-actions.ts` and `lib/coach/records.ts` may import `lib/backend/service-role.ts`; unit tests enforce this and the four jobs.
 - **Student accounts:**
   - Hidden email `@students.gaonsefounder.invalid`, always created with `emailVerified: false`. They can never get a teacher profile.
   - After a correct PIN, the server sets a new random password, signs in with it and forgets it. No password is stored.
@@ -87,9 +87,15 @@
   - Question 1 is checked by Gemini (`yesNoField` in `lib/ai.ts` forces a true/false JSON reply), and counts like a coach call. If that fails, or a safety check stops it, the quiz is still saved with `correct: null`: **the teacher must review it**. Show these in Phase 11.
   - `quiz_results.answers` is a list of `{ question, answer, correct }`; `score` counts only `correct: true`. One row per phase, never changed.
   - Students and teachers can only read `quiz_results`. They have no permission to write it, so nobody can send a made-up score (`npm run check:rls`).
+- **The ending** (`lib/ending/`): opens when the after-quiz is done, and so does the certificate in the bottom bar.
+  - The plan is fixed sentences chosen by the picks, with the student's own words quoted beside them (`plan.ts`). Words with a phone number are masked; rude or one-letter words aren't quoted. The database keeps picks and words, not sentences, so the plan follows the language switch.
+  - Missions: 13 fixed ones in `plan.ts`; `pickMissions()` takes one by problem, one by job, and one by price (free) or plan B. No AI.
+  - Two lines from Gemini (`summary.ts`) get only the picks and the masked words. If anything fails, `summary.lines` is null and fixed lines show. One plan per student, never changed.
+  - Every text under `endingVoice` in the message files has a voice, named `end-...` (`lib/ending/lines.ts`). These texts stay on the server; a page sends only its own. Put texts without a voice under `ending`.
+  - The certificate is drawn on a canvas in the browser (`components/ending/draw-certificate.ts`), dated by the final quiz. It is never uploaded or stored.
+  - Students and teachers can only read `founder_plans`; the server writes it (`npm run check:rls`).
 - **Sound:** the switch in the student header is kept on the phone (`lib/sound.ts`). Every voice or sound must ask `useSound()` first.
 - **Not done yet:**
-  - The certificate: the map says it is coming soon after the final quiz, and Certificate in the bottom bar is always locked (`components/student-bottom-nav.tsx`).
   - On the room dashboard, the AI Class Report, Ideas Wall and Quiz Analysis (all Phase 11) are friendly empty states in `components/teacher/room-tabs.tsx`; "Quiz improvement" shows "—".
 - **Room dashboard:** "Ideas submitted" counts `founder_plan` answers (one per chapter). "Today" means the day in India. Everything is read as the teacher, under RLS (`lib/backend/rooms.ts`).
 

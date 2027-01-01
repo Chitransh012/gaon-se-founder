@@ -1,9 +1,12 @@
-// The three jobs that need the server's admin client (service_role): counting AI calls, storing a
-// coach reply and storing a quiz score. Students must not be able to do any of them themselves.
+// The four jobs that need the server's admin client (service_role): counting AI calls, storing a
+// coach reply, storing a quiz score and storing a founder plan. Students must not be able to do any
+// of them themselves.
 // Nothing else belongs in this file; reading the student, the room and the answers runs as the
 // student, under RLS.
 import "server-only";
 import { serviceRole } from "@/lib/backend/service-role";
+import type { MissionId } from "@/lib/ending/plan";
+import type { StoredPlan } from "@/lib/ending/store";
 import type { Phase } from "@/lib/quiz/quiz";
 import type { ScoredQuiz } from "@/lib/quiz/score";
 import type { SafetyCheck } from "@/lib/safety";
@@ -44,5 +47,16 @@ export async function saveCoachReply(answerId: string, reply: { text: string; bl
 export async function saveQuizResult(studentId: string, phase: Phase, { answers, score }: ScoredQuiz): Promise<boolean> {
   const { error } = await serviceRole().db.from("quiz_results").insert({ student_id: studentId, phase, answers, score }).select("id");
   if (error) console.error("[quiz] result not stored:", error.code);
+  return !error;
+}
+
+/**
+ * Saves a founder plan that the server made from the student's own answers. `studentId` must be the
+ * signed-in student (getStudent()), and the caller must have checked that the room is open and the
+ * final quiz is done. False: not saved, perhaps because there is one already (one per student).
+ */
+export async function saveFounderPlan(studentId: string, plan: StoredPlan, missions: MissionId[]): Promise<boolean> {
+  const { error } = await serviceRole().db.from("founder_plans").insert({ student_id: studentId, plan, missions, completed_at: new Date().toISOString() }).select("id");
+  if (error) console.error("[plan] not stored:", error.code);
   return !error;
 }

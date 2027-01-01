@@ -1,6 +1,6 @@
 // Makes the story's voice files with Amazon Polly (voice: Kajal, neural), in Hindi and English.
 //
-//   npm run generate:audio -- --chapter 1     only Chapter 1 (leave it out for all five and the quiz)
+//   npm run generate:audio -- --chapter 1     only Chapter 1 (leave it out for all five, the quiz and the ending)
 //   npm run generate:audio -- --dry-run       shows what would be sent and the cost; sends nothing
 //   npm run generate:audio -- --all-lines     also outcomes, lessons, job cards and prompt questions
 //
@@ -9,7 +9,8 @@
 //   <name>.json   when each word is spoken: [{ time, type, start, end, value }]. `time` is in
 //                 milliseconds. `start` and `end` count UTF-8 BYTES of the text, not letters.
 // <name> is the bubble's "audio" value, which is its text key as the story player needs it:
-// "story.ch1.problem.didi1" becomes "ch1-problem-didi1".
+// "story.ch1.problem.didi1" becomes "ch1-problem-didi1". For the ending, every text under "endingVoice"
+// gets a voice: "endingVoice.plan.step.text" becomes "end-plan-step-text".
 //
 // content/audio-hashes.json remembers what each file was made from. A line is sent again only
 // when its text or the voice settings changed, or a file is missing. Commit it with the audio.
@@ -65,6 +66,14 @@ interface Line {
 /** The questions of the quiz and their options (content/quiz.json). */
 const quizLines = (readJson(join(ROOT, "content/quiz.json")) as QuizQuestion[]).flatMap((q) => [q, ...(q.options ?? [])]).map((l): Line => ({ key: l.text, name: l.audio }));
 
+/** Every text under "endingVoice": the founder plan, the missions and the certificate. */
+const endingLines = (tree: object, path = ""): Line[] =>
+  Object.entries(tree).flatMap(([key, value]) => {
+    if (typeof value !== "string") return endingLines(value, `${path}${key}.`);
+    // The same names as line() in lib/ending/lines.ts; npm test compares them.
+    return [{ key: `endingVoice.${path}${key}`, name: `end-${path}${key}`.replaceAll(".", "-") }];
+  });
+
 function linesOf(scene: Scene, allLines: boolean): Line[] {
   const line = (key: string | undefined, name: string | undefined): Line[] => (key && name ? [{ key, name }] : []);
   if (scene.type === "story" || scene.type === "choice") {
@@ -105,12 +114,14 @@ const jobs = new Map<string, Job>();
 for (const lang of LANGS) {
   const messages = readJson(join(ROOT, `messages/${lang}.json`));
   const sources = chapters.map((n) => (readJson(join(ROOT, `content/chapters/ch${n}.json`)) as Chapter).scenes.flatMap((s) => linesOf(s, args["all-lines"])));
-  if (!args.chapter) sources.push(quizLines);
+  if (!args.chapter) sources.push(quizLines, endingLines(messages.endingVoice));
   for (const lines of sources) {
     for (const { key, name } of lines) {
       if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Audio name "${name}" must be small letters, digits and -`);
       const text = textIn(messages, key, lang);
-      const spoken = SPOKEN[`${lang} ${key}`]?.(text) ?? text;
+      // The ending has amounts in many short lines, so there all of them are said in full.
+      const say = SPOKEN[`${lang} ${key}`] ?? (lang === "en" && key.startsWith("endingVoice.") ? sayRupees : undefined);
+      const spoken = say?.(text) ?? text;
       const id = `${lang}/${name}`;
       // Two options may share one outcome and its voice, but one name must never mean two texts.
       const same = jobs.get(id);
@@ -195,7 +206,7 @@ async function make(id: string, job: Job) {
   console.log(`  ${id}  ${job.spoken.length} characters, ${kb(mp3.length)}`);
 }
 
-console.log(`Chapter ${chapters.join(", ")}${args.chapter ? "" : " and the quiz"}: ${jobs.size} lines, ${jobs.size - todo.length} unchanged, ${todo.length} to make`);
+console.log(`Chapter ${chapters.join(", ")}${args.chapter ? "" : ", the quiz and the ending"}: ${jobs.size} lines, ${jobs.size - todo.length} unchanged, ${todo.length} to make`);
 if (args["dry-run"]) {
   const characters = todo.reduce((sum, [, job]) => sum + job.spoken.length, 0) * REQUESTS_PER_LINE;
   console.log(`Dry run: would send about ${characters} characters, ${usd(characters)}. Nothing was sent.`);

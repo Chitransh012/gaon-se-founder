@@ -35,8 +35,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale(); // from the cookie (i18n/request.ts)
   const t = await getTranslations("common");
-  // The story texts of all chapters stay on the server; the chapter page sends just its own.
-  const messages = { ...(await getMessages()), story: undefined };
+  // The story texts of all chapters, and the ending's, stay on the server; a page sends just its own.
+  const messages = { ...(await getMessages()), story: undefined, endingVoice: undefined };
   return (
     <html lang={locale} className={`${inter.variable} ${devanagari.variable} antialiased`}>
       <body className="min-h-dvh bg-bg text-text">

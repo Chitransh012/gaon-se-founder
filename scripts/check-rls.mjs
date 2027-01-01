@@ -8,7 +8,7 @@
 // deleted at the end, which deletes all their test rows too (on delete cascade).
 //
 // Setup rows that only server code may write (demo room, student rows, coach replies,
-// quiz results, class reports) are written as service_role, signed with the `gsf` AWS profile.
+// quiz results, founder plans, class reports) are written as service_role, signed with the `gsf` AWS profile.
 // Needs: AWS credentials for profile gsf (aws login --profile gsf).
 
 import { execSync } from "node:child_process";
@@ -142,8 +142,16 @@ async function main() {
   const { data: fakes } = await svc.from("quiz_results").select("id").eq("student_id", stS);
   check("Server check", "no made-up score was stored", fakes?.length === 0);
   const qzS = await setup("quiz_results", { ...quiz("before"), score: 1 }, "quiz S");
-  const fpS = (await allowed("Student", "saves own founder plan", S.from("founder_plans").insert({ student_id: stS, plan: { problem: "phones" } }).select("id")))?.id;
-  [[prS, "progress S"], [chS, "choice S"], [anS, "answer S"], [fpS, "plan S"]].forEach(([id, n]) => id && label.set(id, n));
+  // Founder plans too: the server makes them from the answers.
+  const plan = { student_id: stS, plan: { problem: "made up" }, missions: [], completed_at: new Date().toISOString() };
+  await refused("Student", "saves a made-up founder plan", S.from("founder_plans").insert(plan).select("id"));
+  await refused("Student", "upserts a made-up founder plan", S.from("founder_plans").upsert(plan, { onConflict: "student_id" }).select("id"));
+  await refused("Teacher A", "saves a plan for her student", A.from("founder_plans").insert(plan).select("id"));
+  await refused("Signed out", "saves a plan", anon.from("founder_plans").insert(plan).select("id"));
+  const { data: fakePlans } = await svc.from("founder_plans").select("id").eq("student_id", stS);
+  check("Server check", "no made-up plan was stored", fakePlans?.length === 0);
+  const fpS = await setup("founder_plans", { ...plan, plan: { problem: "phones" } }, "plan S");
+  [[prS, "progress S"], [chS, "choice S"], [anS, "answer S"]].forEach(([id, n]) => id && label.set(id, n));
 
   const crS = await setup("coach_replies", { answer_id: anS, reply_text: "Good idea!", check_fired: [] }, "reply S");
   const prD = await setup("progress", { student_id: stD, chapter: 1, founder_points: 80 }, "progress D");
@@ -204,6 +212,10 @@ async function main() {
   await refused("Student", "deletes own before-quiz", S.from("quiz_results").delete().eq("id", qzS).select("id"));
   await refused("Student", "upserts over own score", S.from("quiz_results").upsert(quiz("before"), { onConflict: "student_id,phase" }).select("id"));
   await refused("Teacher A", "changes her student's score", A.from("quiz_results").update({ score: 3 }).eq("id", qzS).select("id"));
+  await refused("Student", "changes own founder plan", S.from("founder_plans").update({ plan: { problem: "changed" } }).eq("id", fpS).select("id"));
+  await refused("Student", "upserts over own founder plan", S.from("founder_plans").upsert(plan, { onConflict: "student_id" }).select("id"));
+  await refused("Student", "deletes own founder plan", S.from("founder_plans").delete().eq("id", fpS).select("id"));
+  await refused("Teacher A", "changes her student's plan", A.from("founder_plans").update({ missions: ["x"] }).eq("id", fpS).select("id"));
   await refused("Student", "adds themselves to another room", S.from("students").insert({ room_id: roomB, nickname: "X", pin_hash: "x".repeat(40) }).select("id"));
   await refused("Student", "writes their own coach reply", S.from("coach_replies").insert({ answer_id: anS, reply_text: "x" }).select("id"));
   for (const [who, client] of [["Student", S], ["Teacher A", A], ["Signed out", anon]])
@@ -232,28 +244,22 @@ async function main() {
     progress: { student_id: stS, chapter: 2 },
     choices: { student_id: stS, chapter: 1, choice_no: 2, first_pick: "a" },
     prompt_answers: { student_id: stS, chapter: 2, prompt_type: "idea", text: "x", language: "en" },
-    founder_plans: { student_id: stS },
   };
-  // Every student has one plan row at most, so take it away first: the refusal must come from the pause.
-  await svc.from("founder_plans").delete().eq("id", fpS);
   for (const [table, row] of Object.entries(newRows)) await refused(who, `adds to ${table}`, S.from(table).insert(row).select("id"));
-  const fpS2 = await setup("founder_plans", { student_id: stS, plan: { problem: "phones" } }, "plan S");
   const changes = {
     progress: [prS, { founder_points: 80 }],
     choices: [chS, { final_pick: "a", tries: 2 }],
     prompt_answers: [anS, { text: "changed" }],
-    founder_plans: [fpS2, { plan: { problem: "changed" } }],
   };
   for (const [table, [id, change]] of Object.entries(changes)) await refused(who, `changes ${table}`, S.from(table).update(change).eq("id", id).select("id"));
   for (const [table, [id]] of Object.entries(changes)) await sees(who, S, table, [id]);
   await sees(who, S, "coach_replies", [crS]);
   await sees(who, S, "quiz_results", [qzS]);
+  await sees(who, S, "founder_plans", [fpS]);
 
   await allowed("Teacher A", "reopens her room", A.from("rooms").update({ status: "open" }).eq("id", roomA).select("id"));
-  await svc.from("founder_plans").delete().eq("id", fpS2);
   for (const [table, row] of Object.entries(newRows)) await allowed("Reopened student", `adds to ${table}`, S.from(table).insert(row).select("id"));
   for (const table of ["progress", "choices", "prompt_answers"]) await allowed("Reopened student", `changes ${table}`, S.from(table).update(changes[table][1]).eq("id", changes[table][0]).select("id"));
-  await allowed("Reopened student", "changes founder_plans", S.from("founder_plans").update({ plan: { problem: "new" } }).eq("student_id", stS).select("id"));
 
   // ===== Nothing above changed A's data behind the scenes =====
   const { data: still } = await svc.from("rooms").select("id, status").eq("id", roomA).single();
@@ -262,6 +268,8 @@ async function main() {
   check("Server check", "Teacher A's student still exists", stillSt?.length === 1);
   const { data: scores } = await svc.from("quiz_results").select("phase, score").eq("student_id", stS);
   check("Server check", "the quiz score is still the server's", scores?.length === 1 && scores[0].phase === "before" && scores[0].score === 1);
+  const { data: plans } = await svc.from("founder_plans").select("plan").eq("student_id", stS);
+  check("Server check", "the founder plan is still the server's", plans?.length === 1 && plans[0].plan.problem === "phones");
 }
 
 async function cleanup() {

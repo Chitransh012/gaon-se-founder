@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CircleAlert, CircleCheck, ListChecks, Map as MapIcon, Play } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Flag, ListChecks, Map as MapIcon, Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -111,7 +111,12 @@ export function QuizPlayer({ studentId, phase, texts, voices }: { studentId: str
         <h1 className="text-2xl font-bold text-balance">{t(`${phase}.${finished ? "doneTitle" : "title"}`)}</h1>
         <p className="max-w-md text-lg text-text-muted">{t(`${phase}.${finished ? "doneText" : "text"}`)}</p>
         {finished ? (
-          <ButtonLink href="/student/map" variant="primary" size="lg" className="w-full sm:w-auto" icon={<MapIcon className="size-5" aria-hidden="true" />}>{t("toMap")}</ButtonLink>
+          // After the final quiz the founder plan comes next.
+          phase === "after" ? (
+            <ButtonLink href="/student/ending" variant="primary" size="lg" className="w-full sm:w-auto" icon={<Flag className="size-5" aria-hidden="true" />}>{t("toPlan")}</ButtonLink>
+          ) : (
+            <ButtonLink href="/student/map" variant="primary" size="lg" className="w-full sm:w-auto" icon={<MapIcon className="size-5" aria-hidden="true" />}>{t("toMap")}</ButtonLink>
+          )
         ) : (
           <Button
             variant="primary"

@@ -187,8 +187,9 @@
     "planText": "Your plan will grow here as you play the chapters.",
     "startQuiz": "Start quiz",
     "lockedByQuiz": "Unlocks after the first quiz",
-    "quizDone": "Quiz completed",
-    "certificateSoon": "Your certificate is coming soon."
+    "planReady": "Your plan, missions and certificate are ready.",
+    "makePlan": "Make plan",
+    "seeEnding": "See plan"
   },
   "chapter": {
     "title": "Chapter {n}",
@@ -200,7 +201,11 @@
     "title": "My notebook",
     "emptyTitle": "Your notebook is empty",
     "emptyText": "Play Chapter 1 and your answers will appear here.",
-    "startChapter1": "Start Chapter 1"
+    "startChapter1": "Start Chapter 1",
+    "answers": "My answers",
+    "quiz": "My quiz answers",
+    "before": "Before the story",
+    "after": "After the story"
   },
   "teacherAuth": {
     "loginTitle": "Teacher sign in",
@@ -949,6 +954,163 @@
       "spend-money": "Start spending money on a solution",
       "complain": "Complain to someone",
       "missing": "Tap one answer first."
+    },
+    "toPlan": "Make my founder plan"
+  },
+  "ending": {
+    "planTitle": "My founder plan",
+    "missionsTitle": "My 3 missions",
+    "certificateTitle": "My certificate",
+    "step": "Step {n} of {total}",
+    "make": "Make my plan",
+    "making": "Making your plan…",
+    "ready": "Your plan is ready!",
+    "open": "Open my plan",
+    "offline": "Your plan couldn't be made. Check the internet and try again.",
+    "paused": "Your teacher has paused this room. Try again when it is open.",
+    "waiting": "Your plan will be made here when the room is open again.",
+    "notYet": "Finish the story to see your plan, missions and certificate here.",
+    "cheerTitle": "A word for you",
+    "mission": "Mission {n}",
+    "words": {
+      "own": "In my words",
+      "who": "Who faces it most",
+      "why": "Why",
+      "future": "In 5 years"
+    },
+    "noWords": {
+      "problem": "people around me",
+      "step": "my idea",
+      "backup": "I'll change my plan and try again",
+      "dream": "work that I love"
+    },
+    "certificate": {
+      "title": "Young Founder",
+      "subtitle": "Certificate",
+      "to": "This certificate goes to",
+      "reason": "for finishing the whole story and thinking like a founder",
+      "room": "Class",
+      "date": "Date",
+      "points": "Founder Points",
+      "alt": "Young Founder certificate for {name}, {room}, {date}, {points} Founder Points",
+      "download": "Download as image",
+      "saved": "Look in your phone's downloads.",
+      "failed": "The picture couldn't be made. Reload the page and try again."
     }
+  },
+  "endingVoice": {
+    "intro": "Your story is complete! Now let's make your own founder plan.",
+    "plan": {
+      "problem": {
+        "label": "The problem I see",
+        "water": "Getting water is hard for people around me.",
+        "transport": "Going from place to place is hard for people around me.",
+        "phone": "Phones and internet are a trouble for people around me.",
+        "money": "Money and work are a worry for people around me.",
+        "other": "There is a problem around me that I want to solve."
+      },
+      "step": {
+        "label": "My first small step",
+        "text": "I can start small, with Rs 500 or less."
+      },
+      "price": {
+        "label": "Who pays, and how much",
+        "families": "My customers are families.",
+        "shopkeepers": "My customers are shopkeepers.",
+        "students": "My customers are students.",
+        "farmers": "My customers are farmers.",
+        "others": "I know who my customers are.",
+        "free": "At first, it is free for them.",
+        "under-20": "They would pay less than Rs 20.",
+        "rs-20-100": "They would pay between Rs 20 and Rs 100.",
+        "over-100": "They would pay more than Rs 100."
+      },
+      "backup": {
+        "label": "My plan B",
+        "text": "If something goes wrong, I won't stop. I'll change my plan."
+      },
+      "dream": {
+        "label": "My big dream",
+        "developer": "One day, I want to try the work of a software developer.",
+        "designer": "One day, I want to try the work of a designer.",
+        "marketer": "One day, I want to try the work of a marketer.",
+        "finance": "One day, I want to try the work of a finance manager.",
+        "founder": "One day, I want to run my own business.",
+        "other": "One day, I want to do work that I love."
+      },
+      "cheer": {
+        "one": "You saw a real problem and made your own plan for it.",
+        "two": "Start with one small step, and keep asking people what they need."
+      }
+    },
+    "missions": {
+      "intro": "Here are 3 small missions for you. Do them with your family or people you know.",
+      "water": {
+        "title": "Water diary",
+        "lead": "For 2 days, write down when water comes and how long it takes to fill it. Think of:",
+        "then": "Which time of day is the hardest for them?"
+      },
+      "transport": {
+        "title": "Travel times",
+        "lead": "Ask 3 people you know how long they take to reach school or the market. Think of:",
+        "then": "Who loses the most time?"
+      },
+      "phone": {
+        "title": "Phone trouble list",
+        "lead": "Ask 5 people you know what goes wrong with their phone. Think of:",
+        "then": "Which trouble comes up the most?"
+      },
+      "money": {
+        "title": "Hidden skills",
+        "lead": "Write down 5 things people at home can make, repair or teach. Think of:",
+        "then": "Which one could earn a little money?"
+      },
+      "other": {
+        "title": "Ask 3 people",
+        "lead": "Ask 3 people you know about the problem you found:",
+        "then": "Write down exactly what they say."
+      },
+      "developer": {
+        "title": "Five clear steps",
+        "lead": "Write your idea as 5 small steps, like code for a computer:",
+        "then": "Can a friend follow them without asking you anything?"
+      },
+      "designer": {
+        "title": "Make a poster",
+        "lead": "Draw a poster for your idea:",
+        "then": "Use few words and big letters. Then ask someone what they understood."
+      },
+      "marketer": {
+        "title": "A 30-second story",
+        "lead": "Tell someone at home about your idea in 30 seconds:",
+        "then": "Then ask them what they remember."
+      },
+      "finance": {
+        "title": "The cost list",
+        "lead": "On paper, list what your idea needs and what each thing costs:",
+        "then": "Is the total less than Rs 500? Don't buy anything yet."
+      },
+      "founder": {
+        "title": "A tiny test",
+        "lead": "Make a tiny version of your idea with things you already have:",
+        "then": "Show it to 3 people you know. What would they change?"
+      },
+      "job": {
+        "title": "Talk about work",
+        "lead": "Ask a grown-up you trust about their work. Then tell them your dream:",
+        "then": "What could you start learning this month?"
+      },
+      "price": {
+        "title": "Find a fair price",
+        "lead": "Ask 3 people you know what they would pay for your idea:",
+        "then": "Free is a good start. What would be a fair price later?"
+      },
+      "backup": {
+        "title": "Practise plan B",
+        "lead": "Read your plan B to someone at home:",
+        "then": "Ask them: what else could go wrong?"
+      }
+    },
+    "certificate": "Congratulations! You are a Young Founder now, and this certificate is yours."
   }
 }

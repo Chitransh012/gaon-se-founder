@@ -13,6 +13,7 @@
     "check:rooms": "vitest run --mode preview lib/backend/rooms",
     "check:coach": "vitest run --mode preview lib/coach",
     "check:story": "vitest run --mode preview lib/story",
+    "check:ending": "vitest run --mode preview lib/ending",
     "generate:audio": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-audio.ts"
   },
   "dependencies": {

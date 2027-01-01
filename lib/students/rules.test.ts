@@ -57,14 +57,18 @@ describe("service_role (the server's admin power)", () => {
   it("is used only by the student actions and the coach's records", () => {
     expect(using(/from ["'].*service-role["']/).sort()).toEqual(["lib/coach/records.ts", "lib/student-actions.ts"]);
   });
-  it("in the coach's records it does three jobs: AI counter, coach replies, quiz results", () => {
+  it("in the coach's records it does four jobs: AI counter, coach replies, quiz results, founder plans", () => {
     const code = readFileSync("lib/coach/records.ts", "utf8");
     const calls = [...code.matchAll(/serviceRole\(\)\s*\.(\w+)\s*\.(\w+)\(\s*"(\w+)"(?:\s*\)\s*\.(\w+)\()?/g)].map((m) => m.slice(1).filter(Boolean).join(" "));
-    expect(calls).toEqual(["db rpc claim_ai_call", "db from coach_replies insert", "db from quiz_results insert"]);
+    expect(calls).toEqual(["db rpc claim_ai_call", "db from coach_replies insert", "db from quiz_results insert", "db from founder_plans insert"]);
     expect(code.match(/serviceRole\(\)/g)).toHaveLength(calls.length); // no other use that the line above missed
   });
   it("quiz results are written in that file only, for the quiz route only", () => {
     expect(using(/from\("quiz_results"\)\s*\.(insert|update|upsert|delete)/)).toEqual(["lib/coach/records.ts"]);
     expect(using(/saveQuizResult\(/).sort()).toEqual(["app/api/quiz/route.ts", "lib/coach/records.ts"]);
+  });
+  it("founder plans are written in that file only, for the plan route only", () => {
+    expect(using(/from\("founder_plans"\)\s*\.(insert|update|upsert|delete)/)).toEqual(["lib/coach/records.ts"]);
+    expect(using(/saveFounderPlan\(/).sort()).toEqual(["app/api/plan/route.ts", "lib/coach/records.ts"]);
   });
 });

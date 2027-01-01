@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import hi from "@/messages/hi.json";
 import voices from "@/content/audio.json";
+import { line } from "@/lib/ending/lines";
 import type { Chapter } from "./format";
 import { beats, pieces, type Mark } from "./words";
 
@@ -42,6 +43,8 @@ describe("lighting the spoken words", () => {
       };
       for (let n = 1; n <= 5; n++) walk(JSON.parse(readFileSync(`content/chapters/ch${n}.json`, "utf8")) as Chapter);
       walk(JSON.parse(readFileSync("content/quiz.json", "utf8")));
+      const endings = (tree: object, path = ""): string[] => Object.entries(tree).flatMap(([k, v]) => (typeof v === "string" ? [path + k] : endings(v, `${path}${k}.`)));
+      walk(endings(en.endingVoice).map(line));
       expect([...texts.keys()].sort()).toEqual([...voices[lang as "hi" | "en"]].sort());
       for (const [name, text] of texts) {
         const words = pieces(text).filter((p) => p.word !== undefined).length;

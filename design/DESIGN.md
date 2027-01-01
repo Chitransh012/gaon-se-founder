@@ -292,7 +292,7 @@ Follows the "student dashboard" mockup. Built in `components/journey/`.
    - *Locked:* the scene darkened but not see-through, a lock, and "Unlocks after Chapter N".
    The path glows (teal to coral) up to the student's stop, and is dim and dashed after it. A small light
    travels along its last piece. The glow is made of wide, faint lines, not a blur filter.
-   START and FINISH say "Coming soon" until the quizzes exist: never show them as done.
+   FINISH is the final quiz, then "Make plan"; it gets its tick when the plan is made, and a link back to it.
 3. "My Founder Plan" card with a gradient border and "View Notebook".
 4. Fixed `BottomNav` on every screen size; page content gets bottom padding so nothing hides behind it.
 
@@ -331,6 +331,9 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
 - **Quiz** (`components/quiz/`): one question on a teal card at a time, a progress bar, one big button; answers look like the
   prompts in the chapters. Never red or green for an answer: it doesn't say what was right. On the map, a waiting quiz
   gets the same card as the current chapter.
+- **The ending** (`components/ending/`): three cards, one at a time, with a progress bar. The plan is a teal card: an icon, a coloured
+  label, a bold fixed sentence, and the student's own words in a quiet box. The AI's lines are violet and labelled "AI coach"; the fixed
+  ones are amber. Missions are numbered cards. The certificate is 1600 × 1200: near-black, a brand-gradient frame, the logo and its crystals.
 - **Storyteller lines** (no speaker) use a dark card with a teal border and no tail. Jay's notebook
   (ticks, a counter or a short note), his slate and his thought bubble lie over the picture, beside or
   between the people, never on a face. Money lies on a dark board with an amber frame on the right

@@ -1,6 +1,6 @@
 // The student's journey: a winding path from the start at the bottom, through the five chapters,
 // to the finish at the top. The scenes are drawn on the server: no JavaScript for them.
-import { Check, Footprints, Lock, Play, RotateCcw } from "lucide-react";
+import { Award, Check, Footprints, Lock, Play, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ComponentType, ReactNode } from "react";
@@ -44,7 +44,7 @@ const Picture = ({ children, className }: { children: ReactNode; className?: str
 const dimmed = "brightness-[.45] saturate-[.6]";
 const scene = "block h-[calc(var(--row)*0.64)] w-auto max-w-none";
 
-export async function JourneyMap({ progress, quiz }: { progress: ChapterProgress[]; quiz: QuizDone }) {
+export async function JourneyMap({ progress, quiz, planMade }: { progress: ChapterProgress[]; quiz: QuizDone; planMade: boolean }) {
   const t = await getTranslations("map");
   const tc = await getTranslations("chapters");
   const tch = await getTranslations("chapter");
@@ -53,6 +53,9 @@ export async function JourneyMap({ progress, quiz }: { progress: ChapterProgress
   // The before-quiz comes first, also for students who started before it existed.
   const quizFirst = !quiz.before;
   const finalQuiz = allDone && quiz.before && !quiz.after;
+  // The plan is made after the final quiz: a student who left in between finds the way back here.
+  const makePlan = quiz.after && !planMade;
+  const ended = quiz.after && planMade;
 
   return (
     <>
@@ -133,20 +136,23 @@ export async function JourneyMap({ progress, quiz }: { progress: ChapterProgress
 
         <Stop at={FINISH} id="finish">
           <Picture>
-            {finalQuiz ? <CurrentScene><Finish className={scene} /></CurrentScene> : <Finish className={cn(scene, !quiz.after && dimmed)} />}
-            {quiz.after && <Seal className="border-success bg-success-tint text-success" icon={<Check className="size-5" strokeWidth={3} aria-hidden="true" />} />}
+            {finalQuiz || makePlan ? (
+              <CurrentScene><Finish className={scene} /></CurrentScene>
+            ) : ended ? (
+              <Link href="/student/ending" tabIndex={-1} aria-hidden="true"><Finish className={scene} /></Link>
+            ) : (
+              <Finish className={cn(scene, dimmed)} />
+            )}
+            {ended && <Seal className="border-success bg-success-tint text-success" icon={<Check className="size-5" strokeWidth={3} aria-hidden="true" />} />}
             {!finalQuiz && !quiz.after && <Seal className="border-border-strong bg-surface text-text-muted" icon={<Lock className="size-4.5" aria-hidden="true" />} />}
           </Picture>
-          {finalQuiz ? (
-            <QuizCard href="/student/quiz/after" title={t("finish")} button={t("startQuiz")} />
-          ) : (
-            <h2 className={cn("leading-snug font-semibold text-balance md:text-lg", !quiz.after && "text-text-muted")}>{t("finish")}</h2>
-          )}
-          {quiz.after && (
+          {finalQuiz && <QuizCard href="/student/quiz/after" title={t("finish")} button={t("startQuiz")} />}
+          {makePlan && <QuizCard href="/student/ending" title={t("finish")} button={t("makePlan")} />}
+          {!finalQuiz && !makePlan && <h2 className={cn("leading-snug font-semibold text-balance md:text-lg", !ended && "text-text-muted")}>{t("finish")}</h2>}
+          {ended && (
             <>
-              <Badge tone="success">{t("quizDone")}</Badge>
-              {/* The next step of Phase 10. */}
-              <p className="text-sm text-balance text-text-muted">{t("certificateSoon")}</p>
+              <Badge tone="success">{t("completed")}</Badge>
+              <ButtonLink href="/student/ending" variant="teal" icon={<Award className="size-5" aria-hidden="true" />}>{t("seeEnding")}</ButtonLink>
             </>
           )}
           {!finalQuiz && !quiz.after && <p className="text-sm text-balance text-text-muted">{allDone ? t("lockedByQuiz") : t("locked", { n: CHAPTER_COUNT })}</p>}
@@ -163,7 +169,7 @@ const footprints = (
   </span>
 );
 
-/** The stop where a quiz waits, like the card of the current chapter. */
+/** The stop where a quiz or the plan waits, like the card of the current chapter. */
 const QuizCard = ({ href, title, button }: { href: string; title: string; button: string }) => (
   <div className="frame-now flex w-full max-w-72 flex-col gap-2.5 rounded-card p-2.5 md:p-4">
     <h2 className="leading-snug font-semibold text-balance md:text-lg">{title}</h2>
