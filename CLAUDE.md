@@ -33,8 +33,8 @@
   - 7.4: Chapter 4 "Everything Goes Wrong": 10 story and choice scenes, lesson card, 2 prompts; new character Dadi and her home, shop banner, phone message, counters that can fall, business box that can empty
   - 7.5: Chapter 5 "Flight to the City": 10 story and choice scenes, 4 job cards, lesson card, 2 prompts; showcase stage, village road, Phone Mitra on a cycle; on phones, Next stays above the bottom bar on job cards, lessons and prompts in every chapter
   - UI polish A: clean transparent logo (`public/brand/logo-clean.png`; the original is in `design/brand-source/`), animated logo and scroll reveals on the home page (`components/home/`), footer on the home and demo pages (`components/site-footer.tsx`)
+  - UI polish B: teacher dashboard (`/teacher/rooms/[id]`) like the mockup, real data only: five tabs (`?tab=`), chapter chips, each student's answers, auto-refresh switch, optional class size in Room Settings
 - **Next steps, in this order:**
-  - UI polish B: teacher dashboard like "teacher dashboard" in `design/references/`, with real data only
   - UI polish C: student map like "student dashboard" in `design/references/`
   - Phase 8: the AI coach replies to the students' prompt answers (through `lib/ai.ts` and `lib/safety.ts`)
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
@@ -72,7 +72,8 @@
   - A paused room: the database refuses student writes (restrictive policies using `private.my_room_is_open()`).
 - **Not done yet:**
   - Prompt answers are saved, but the AI coach doesn't reply yet (Phase 8).
-  - On the room dashboard, "Ideas submitted" is always 0 and the student panel has no answers: both need the chapters.
+  - On the room dashboard, the AI Class Report (Phase 10), Ideas Wall and Quiz Analysis (Phase 11) are friendly empty states in `components/teacher/room-tabs.tsx`; "Quiz improvement" shows "—".
+- **Room dashboard:** "Ideas submitted" counts `founder_plan` answers (one per chapter). "Today" means the day in India. Everything is read as the teacher, under RLS (`lib/backend/rooms.ts`).
 
 ## AWS profile (project rule — takes precedence over everything below)
 
