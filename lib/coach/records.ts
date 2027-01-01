@@ -1,8 +1,11 @@
-// The coach's two jobs that need the server's admin client (service_role): counting AI calls and
-// storing a reply. Students must not be able to do either themselves. Nothing else belongs in
-// this file; reading the student, the room and the answer runs as the student, under RLS.
+// The three jobs that need the server's admin client (service_role): counting AI calls, storing a
+// coach reply and storing a quiz score. Students must not be able to do any of them themselves.
+// Nothing else belongs in this file; reading the student, the room and the answers runs as the
+// student, under RLS.
 import "server-only";
 import { serviceRole } from "@/lib/backend/service-role";
+import type { Phase } from "@/lib/quiz/quiz";
+import type { ScoredQuiz } from "@/lib/quiz/score";
 import type { SafetyCheck } from "@/lib/safety";
 
 /** Coach calls for one student in one day (a day in India). */
@@ -30,5 +33,16 @@ export async function saveCoachReply(answerId: string, reply: { text: string; bl
     .insert({ answer_id: answerId, reply_text: reply.text, was_blocked: reply.blocked, check_fired: reply.checks })
     .select("id");
   if (error) console.error("[coach] reply not stored:", error.code);
+  return !error;
+}
+
+/**
+ * Saves a quiz that lib/quiz/score.ts has scored. `studentId` must be the signed-in student
+ * (getStudent()), and the caller must have checked that the room and the quiz are open: RLS doesn't
+ * check here. False: not saved, perhaps because this phase was saved before (one row per phase).
+ */
+export async function saveQuizResult(studentId: string, phase: Phase, { answers, score }: ScoredQuiz): Promise<boolean> {
+  const { error } = await serviceRole().db.from("quiz_results").insert({ student_id: studentId, phase, answers, score }).select("id");
+  if (error) console.error("[quiz] result not stored:", error.code);
   return !error;
 }

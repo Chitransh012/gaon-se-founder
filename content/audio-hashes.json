@@ -180,6 +180,13 @@
   "en/ch5-why-trust-jay1": "8e8327afa87dcc6ad64608a1d1e59baadddd91f7b63819766656751425a194f6",
   "en/ch5-your-turn-jay1": "f158574d77c26c5f56a1585204769ebb0be0960d6abbe05d0d05940f5b1ec1c2",
   "en/ch5-your-turn-jay2": "b024f38c993069e9ce438880311c482dabcf2a0e406fd12f9b80ac935d864aa5",
+  "en/quiz-earn": "648d8294f2ce764bc1f7768418e6017767549f1b597d19910c573dc7e385d8a4",
+  "en/quiz-pen": "22eaddd8325a982c5365806cfc223243ddfbbca2478140a342b791d84e73cc86",
+  "en/quiz-problem": "c7544fc8943d7f25221212e7ac5e8b18d08950f6d5ae32b07e2171b737a16284",
+  "en/quiz-problem-ask-people": "b18f46b9174c8dfa7bedc89b5bcfd30b5a09e6eeb3c66a3f65d488bdc9fbbbd3",
+  "en/quiz-problem-complain": "b97bfad41be0b9de99c51936d6da6c2cfafe672cb033ed8064da4fbf7b518671",
+  "en/quiz-problem-ignore": "89fb956081f296ca2314091f1e67b82e0b4a845d82f9951faa7098dba1843234",
+  "en/quiz-problem-spend-money": "c8a1d10bab9a09f29c686df818fd407936bb7a122a4049b2997950ce16d3d0d6",
   "hi/ch1-discovery-found1": "193a8f64fca4f88f6afaa87d71ba0f5c8ff1a8268df61dc0c31cc369788bf733",
   "hi/ch1-discovery-found2": "48415baa9fbac6ff52742f1fa8bf3ae917f79cb77ac54235c0fef697a6d405ae",
   "hi/ch1-discovery-jay1": "9759c4c0581fb2b4873504621f05934c0e8ca5066d924a6e1fa5bf6715e641ab",
@@ -360,5 +367,12 @@
   "hi/ch5-why-trust-clap": "67eb48fc44b5837cbcf18cf0614f6634c185447f5443cc5f1c8d22167d9295b2",
   "hi/ch5-why-trust-jay1": "33f3c292046cd3f82ac7c83cbb97d61d69a6d43c7473878f41b6ff5cca9c6377",
   "hi/ch5-your-turn-jay1": "724896a105fbf36b91a55824b7d3afe08e02cbae6fd9023fac01635584338956",
-  "hi/ch5-your-turn-jay2": "3a22aadce16a1c716c343fc4c6f8918b9d45c2688230afd3844f41b03eefc377"
+  "hi/ch5-your-turn-jay2": "3a22aadce16a1c716c343fc4c6f8918b9d45c2688230afd3844f41b03eefc377",
+  "hi/quiz-earn": "026b97c7a0b1a79942bdbfc1b1d9baa788562082083bc44f929d2be555b7379f",
+  "hi/quiz-pen": "32c5bd00307f7c53fa2e22377d4616a6c35d2e1cfd86ebfbd178da53cad29a84",
+  "hi/quiz-problem": "1f75ed1d69a61feda72aad94f3f51af9e38197dfe8a50f177f7488f851f92ffa",
+  "hi/quiz-problem-ask-people": "13070d190fddc11d393d0859ab85ae59c9a993ade3f720d1c23dbb35e8c68db6",
+  "hi/quiz-problem-complain": "f2453741d5f1c5b83da0d656925cf7367ffd5a345fd97f1795a01e0da2f77071",
+  "hi/quiz-problem-ignore": "007b892c9323d7f9115702009dbed0a751553ba408a9d08295f99f245ee5507d",
+  "hi/quiz-problem-spend-money": "eee3bf7d585b049056a5620811092a2dfea158519bb1d090a3d27ef9837b83de"
 }

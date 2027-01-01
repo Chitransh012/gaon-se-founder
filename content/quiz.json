@@ -1,0 +1,16 @@
+[
+  { "id": "earn", "type": "text", "text": "quiz.earn.question", "audio": "quiz-earn" },
+  { "id": "pen", "type": "number", "text": "quiz.pen.question", "audio": "quiz-pen" },
+  {
+    "id": "problem",
+    "type": "pick",
+    "text": "quiz.problem.question",
+    "audio": "quiz-problem",
+    "options": [
+      { "id": "ignore", "text": "quiz.problem.ignore", "audio": "quiz-problem-ignore" },
+      { "id": "ask-people", "text": "quiz.problem.ask-people", "audio": "quiz-problem-ask-people" },
+      { "id": "spend-money", "text": "quiz.problem.spend-money", "audio": "quiz-problem-spend-money" },
+      { "id": "complain", "text": "quiz.problem.complain", "audio": "quiz-problem-complain" }
+    ]
+  }
+]

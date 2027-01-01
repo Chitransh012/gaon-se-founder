@@ -12,7 +12,8 @@ function hash(text: string): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-const shuffled = <T>(items: T[], seed: string, name: (item: T) => string): T[] =>
+/** In an order that depends only on `seed`. */
+export const shuffled = <T>(items: T[], seed: string, name: (item: T) => string): T[] =>
   items.map((item) => ({ item, at: hash(`${seed}/${name(item)}`) })).sort((a, b) => a.at - b.at).map(({ item }) => item);
 
 /**

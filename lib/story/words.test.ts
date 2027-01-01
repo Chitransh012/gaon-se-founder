@@ -41,6 +41,7 @@ describe("lighting the spoken words", () => {
         Object.values(o).forEach(walk);
       };
       for (let n = 1; n <= 5; n++) walk(JSON.parse(readFileSync(`content/chapters/ch${n}.json`, "utf8")) as Chapter);
+      walk(JSON.parse(readFileSync("content/quiz.json", "utf8")));
       expect([...texts.keys()].sort()).toEqual([...voices[lang as "hi" | "en"]].sort());
       for (const [name, text] of texts) {
         const words = pieces(text).filter((p) => p.word !== undefined).length;

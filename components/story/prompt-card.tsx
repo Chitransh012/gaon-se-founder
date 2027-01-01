@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { FieldShell, inputClasses } from "@/components/ui/field";
+import { FieldShell, inputClasses, pickClasses } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
 import { askFor, joinPicks, needsText, pickLists, PROMPT_TEXT_MAX, splitPicks, type Prompt } from "@/lib/story/format";
 import { cleanText, isAnswered, type Answer } from "@/lib/story/progress";
@@ -104,11 +104,7 @@ export function PromptCard({ prompt, texts, saved, reply, listen, onAnswer, askC
             {list.map((o) => (
               <label
                 key={o.id}
-                className={
-                  "flex min-h-tap cursor-pointer items-center rounded-control border border-border-strong bg-surface-2 px-4 py-2 font-semibold " +
-                  "has-checked:border-teal has-checked:bg-info-tint has-checked:text-info has-checked:shadow-glow-teal " +
-                  "has-disabled:cursor-default has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal"
-                }
+                className={pickClasses}
               >
                 <input type="radio" name={`${id}-option-${i}`} value={o.id} checked={picks[i] === o.id} onChange={() => { setPicks(lists.map((_, j) => (j === i ? o.id : picks[j] ?? ""))); setError(null); }} className="sr-only" />
                 {texts[o.text]}

@@ -396,7 +396,7 @@ function Overview({ room }: { room: RoomDetail }) {
         change={room.ideas.today ? t("ideasToday", { count: room.ideas.today }) : t("noneToday")}
         icon={<Lightbulb className="size-6" aria-hidden="true" />}
       />
-      {/* Nothing saves quiz results yet (Phase 11). */}
+      {/* Quiz results are saved (quiz_results); the before and after numbers come here in Phase 11. */}
       <StatCard tone="violet" label={t("statQuiz")} value="—" change={t("statQuizSoon")} icon={<TrendingUp className="size-6" aria-hidden="true" />} />
     </div>
   );

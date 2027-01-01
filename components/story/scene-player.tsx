@@ -1,20 +1,19 @@
 "use client";
 
 import { ArrowRight, Lightbulb, Map as MapIcon, Play, RotateCcw, Trophy } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress";
 import { askCoach } from "@/lib/story/ask-coach";
-import { audioNames, hasStage, jobLines, voiceFile, type Bubble, type Chapter, type Option, type PromptType, type Scene } from "@/lib/story/format";
+import { audioNames, hasStage, jobLines, type Chapter, type Option, type PromptType, type Scene } from "@/lib/story/format";
 import { mixOptions } from "@/lib/story/mix";
-import { play, preload, stop } from "@/lib/story/narrator";
 import { outbox } from "@/lib/story/outbox";
 import { addPick, mergeStory, POINTS_PER_CHOICE, type Answer, type StoryProgress } from "@/lib/story/progress";
 import { cn } from "@/lib/cn";
+import { useNarration, type SpokenLine } from "@/lib/story/use-narration";
 import { useHydrated } from "@/lib/use-hydrated";
-import { isOn, subscribe as onSoundSwitch, useSound } from "@/lib/sound";
 import { JobCard } from "./job-card";
 import { LessonCard } from "./lesson-card";
 import { NextBar } from "./next-bar";
@@ -62,7 +61,6 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   const t = useTranslations("player");
   const tc = useTranslations("chapter");
   const tu = useTranslations("ui");
-  const locale = useLocale();
   const n = chapter.chapter;
 
   const [story, setStory] = useState<StoryProgress>(() => {
@@ -85,28 +83,11 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
   const lastBubble = !stage || bubble === stage.bubbles.length - 1;
   const choosing = step === "talk" && scene.type === "choice" && lastBubble;
 
-  // ---------- voices ----------
-  /** Call this directly in a tap handler (see lib/story/narrator.ts). Without a voice, or with the sound off, it only stops the last one. */
-  function say(lines: { text: string; audio?: string }[]) {
-    play(isOn() ? lines.flatMap((l) => (l.audio && voices.includes(l.audio) ? [{ file: voiceFile(locale, l.audio), text: texts[l.text] }] : [])) : []);
-  }
   const outcomeOf = (option: Option | null) => (option?.outcome ? [{ text: option.outcome, audio: option.audio }] : []);
   const onScreen = step === "start" || step === "end" ? [] : step === "talk" ? linesOf(scene, bubble) : outcomeOf(picked);
-  const listen = onScreen.some((l) => l.audio && voices.includes(l.audio)) && <ListenButton dark={step === "talk" && Boolean(line?.speaker)} onClick={() => say(onScreen)} />;
-
-  // The switch in the header: off stops the voice at once, on reads what is on screen.
-  const readScreen = useRef(() => {});
-  useEffect(() => {
-    readScreen.current = () => say(onScreen);
-  });
-  useEffect(() => onSoundSwitch(() => readScreen.current()), []);
-  useEffect(() => stop, []);
-
-  // This scene's voices, then the next one's. Not with the sound off: that would waste the student's data.
-  const sound = useSound();
-  useEffect(() => {
-    if (sound) void preload(scenes.slice(index, index + 2).flatMap(audioNames).filter((name) => name !== undefined).filter((name) => voices.includes(name)).map((name) => voiceFile(locale, name)));
-  }, [sound, scenes, index, voices, locale]);
+  // Loads this scene's voices, then the next one's.
+  const { say, stop, hasVoice } = useNarration({ texts, voices, onScreen, soon: scenes.slice(index, index + 2).flatMap(audioNames) });
+  const listen = hasVoice && <ListenButton dark={step === "talk" && Boolean(line?.speaker)} onClick={() => say(onScreen)} />;
 
   /** Remembers progress on this phone at once, then sends it. */
   function save(next: number, added: Partial<Pick<StoryProgress, "choices" | "prompts">> = {}) {
@@ -308,7 +289,7 @@ function Playing({ studentId, chapter, texts, names, voices, saved, replies }: S
 }
 
 /** What is read out when this bubble, or this card, appears. */
-function linesOf(scene: Scene, bubble: number): Pick<Bubble, "text" | "audio">[] {
+function linesOf(scene: Scene, bubble: number): SpokenLine[] {
   if (scene.type === "lesson") return scene.points;
   if (scene.type === "job") return jobLines(scene);
   if (scene.type === "prompt") {

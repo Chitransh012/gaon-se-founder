@@ -1,6 +1,6 @@
 // Makes the story's voice files with Amazon Polly (voice: Kajal, neural), in Hindi and English.
 //
-//   npm run generate:audio -- --chapter 1     only Chapter 1 (leave it out for all five)
+//   npm run generate:audio -- --chapter 1     only Chapter 1 (leave it out for all five and the quiz)
 //   npm run generate:audio -- --dry-run       shows what would be sent and the cost; sends nothing
 //   npm run generate:audio -- --all-lines     also outcomes, lessons, job cards and prompt questions
 //
@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PollyClient, SynthesizeSpeechCommand, type SynthesizeSpeechCommandInput } from "@aws-sdk/client-polly";
 import { fromIni } from "@aws-sdk/credential-providers";
+import type { QuizQuestion } from "../lib/quiz/quiz";
 import type { Chapter, Scene } from "../lib/story/format";
 
 const PROFILE = "gsf";
@@ -60,6 +61,9 @@ interface Line {
   key: string;
   name: string;
 }
+
+/** The questions of the quiz and their options (content/quiz.json). */
+const quizLines = (readJson(join(ROOT, "content/quiz.json")) as QuizQuestion[]).flatMap((q) => [q, ...(q.options ?? [])]).map((l): Line => ({ key: l.text, name: l.audio }));
 
 function linesOf(scene: Scene, allLines: boolean): Line[] {
   const line = (key: string | undefined, name: string | undefined): Line[] => (key && name ? [{ key, name }] : []);
@@ -100,9 +104,10 @@ interface Job {
 const jobs = new Map<string, Job>();
 for (const lang of LANGS) {
   const messages = readJson(join(ROOT, `messages/${lang}.json`));
-  for (const n of chapters) {
-    const chapter: Chapter = readJson(join(ROOT, `content/chapters/ch${n}.json`));
-    for (const { key, name } of chapter.scenes.flatMap((s) => linesOf(s, args["all-lines"]))) {
+  const sources = chapters.map((n) => (readJson(join(ROOT, `content/chapters/ch${n}.json`)) as Chapter).scenes.flatMap((s) => linesOf(s, args["all-lines"])));
+  if (!args.chapter) sources.push(quizLines);
+  for (const lines of sources) {
+    for (const { key, name } of lines) {
       if (!/^[a-z0-9-]+$/.test(name)) throw new Error(`Audio name "${name}" must be small letters, digits and -`);
       const text = textIn(messages, key, lang);
       const spoken = SPOKEN[`${lang} ${key}`]?.(text) ?? text;
@@ -190,7 +195,7 @@ async function make(id: string, job: Job) {
   console.log(`  ${id}  ${job.spoken.length} characters, ${kb(mp3.length)}`);
 }
 
-console.log(`Chapter ${chapters.join(", ")}: ${jobs.size} lines, ${jobs.size - todo.length} unchanged, ${todo.length} to make`);
+console.log(`Chapter ${chapters.join(", ")}${args.chapter ? "" : " and the quiz"}: ${jobs.size} lines, ${jobs.size - todo.length} unchanged, ${todo.length} to make`);
 if (args["dry-run"]) {
   const characters = todo.reduce((sum, [, job]) => sum + job.spoken.length, 0) * REQUESTS_PER_LINE;
   console.log(`Dry run: would send about ${characters} characters, ${usd(characters)}. Nothing was sent.`);

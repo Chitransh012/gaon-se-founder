@@ -1,5 +1,5 @@
 // What the room page shows besides the student list: the AI report panel, the tabs whose feature
-// comes later (report: Phase 10, ideas wall and quiz: Phase 11), and the room's settings.
+// comes in Phase 11 (report, ideas wall and quiz analysis), and the room's settings.
 import { ArrowLeft, ChartColumn, CircleHelp, Lightbulb, Pause, Play, Sparkles, Star, Target, Trash2, Zap, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";

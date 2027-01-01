@@ -11,6 +11,7 @@ import {
   HarmBlockThreshold,
   HarmCategory,
   ThinkingLevel,
+  Type,
   type SafetySetting,
 } from "@google/genai";
 import { claimAiCall, type Claim } from "@/lib/coach/records";
@@ -106,6 +107,8 @@ export interface GenerateOptions {
   countFor: string | null;
   /** The rules for the AI, kept apart from what the student wrote. */
   system?: string;
+  /** The reply must be JSON with exactly this one field, true or false. Still check it: a reply can be cut off. */
+  yesNoField?: string;
 }
 
 /**
@@ -113,7 +116,7 @@ export interface GenerateOptions {
  * no part of the app can go past the daily limits. It throws at a limit, on an error and after
  * 15 seconds. The log gets numbers only, never the prompt, the reply or the key.
  */
-export async function generateText(prompt: string, { countFor, system }: GenerateOptions): Promise<ModelReply> {
+export async function generateText(prompt: string, { countFor, system, yesNoField }: GenerateOptions): Promise<ModelReply> {
   const started = Date.now();
   const log = (fields: object) => console.info(JSON.stringify({ event: "ai_call", model: AI_MODEL, ms: Date.now() - started, ...fields }));
   try {
@@ -125,6 +128,10 @@ export async function generateText(prompt: string, { countFor, system }: Generat
       config: {
         systemInstruction: system,
         maxOutputTokens: MAX_OUTPUT_TOKENS,
+        ...(yesNoField && {
+          responseMimeType: "application/json",
+          responseSchema: { type: Type.OBJECT, properties: { [yesNoField]: { type: Type.BOOLEAN } }, required: [yesNoField] },
+        }),
         safetySettings: SAFETY_SETTINGS,
         // The lowest level there is: short replies need no long thinking, and students are waiting.
         thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },

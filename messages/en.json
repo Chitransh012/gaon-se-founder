@@ -184,8 +184,11 @@
     "viewNotebook": "View notebook",
     "continue": "Continue",
     "again": "Play again",
-    "soon": "Coming soon",
-    "planText": "Your plan will grow here as you play the chapters."
+    "planText": "Your plan will grow here as you play the chapters.",
+    "startQuiz": "Start quiz",
+    "lockedByQuiz": "Unlocks after the first quiz",
+    "quizDone": "Quiz completed",
+    "certificateSoon": "Your certificate is coming soon."
   },
   "chapter": {
     "title": "Chapter {n}",
@@ -905,5 +908,47 @@
     "away": "The coach can't be reached right now. Your answer is safe. You can ask again later from your map.",
     "blocked": "A safety check stopped this, so the coach showed a fixed message.",
     "masked": "Personal details were hidden from the AI."
+  },
+  "quiz": {
+    "before": {
+      "name": "Before we start",
+      "title": "3 quick questions before the story",
+      "text": "This is not an exam. Just say what you think.",
+      "doneTitle": "Thank you!",
+      "doneText": "Your answers are saved. Now your journey begins."
+    },
+    "after": {
+      "name": "Final quiz",
+      "title": "The same 3 questions, one last time",
+      "text": "You finished the whole story! Let's see what you think now.",
+      "doneTitle": "You did it!",
+      "doneText": "Your answers are saved. You finished the whole journey."
+    },
+    "step": "Question {n} of {total}",
+    "finish": "Finish",
+    "saving": "Saving your answers…",
+    "toMap": "See my map",
+    "offline": "Your answers couldn't be saved. Check the internet and tap Finish again.",
+    "paused": "Your teacher has paused this room. Tap Finish again when it is open.",
+    "earn": {
+      "question": "Name one way people can earn money other than doing a job.",
+      "label": "Your answer",
+      "help": "A few words are enough. Hindi, English or Hinglish.",
+      "missing": "Write a few words first."
+    },
+    "pen": {
+      "question": "A shopkeeper buys a pen for Rs 5 and sells it for Rs 8. What is his profit?",
+      "label": "Profit in rupees",
+      "help": "Write only the number.",
+      "missing": "Write a number first."
+    },
+    "problem": {
+      "question": "You notice a problem in your village. What would you do first?",
+      "ignore": "Ignore it",
+      "ask-people": "Ask people about it",
+      "spend-money": "Start spending money on a solution",
+      "complain": "Complain to someone",
+      "missing": "Tap one answer first."
+    }
   }
 }

@@ -9,6 +9,12 @@ export const inputClasses =
   "disabled:cursor-not-allowed disabled:opacity-45 " +
   "aria-[invalid=true]:border-danger-solid";
 
+/** A tappable answer: a label around a hidden radio button. */
+export const pickClasses =
+  "flex min-h-tap cursor-pointer items-center rounded-control border border-border-strong bg-surface-2 px-4 py-2 font-semibold " +
+  "has-checked:border-teal has-checked:bg-info-tint has-checked:text-info has-checked:shadow-glow-teal " +
+  "has-disabled:cursor-default has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-teal";
+
 /** Label above, helper or error below; the error is linked with aria-describedby. */
 export function FieldShell({
   id,

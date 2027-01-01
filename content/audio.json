@@ -180,7 +180,14 @@
     "ch5-why-trust-clap",
     "ch5-why-trust-jay1",
     "ch5-your-turn-jay1",
-    "ch5-your-turn-jay2"
+    "ch5-your-turn-jay2",
+    "quiz-earn",
+    "quiz-pen",
+    "quiz-problem",
+    "quiz-problem-ask-people",
+    "quiz-problem-complain",
+    "quiz-problem-ignore",
+    "quiz-problem-spend-money"
   ],
   "en": [
     "ch1-discovery-found1",
@@ -363,6 +370,13 @@
     "ch5-why-trust-clap",
     "ch5-why-trust-jay1",
     "ch5-your-turn-jay1",
-    "ch5-your-turn-jay2"
+    "ch5-your-turn-jay2",
+    "quiz-earn",
+    "quiz-pen",
+    "quiz-problem",
+    "quiz-problem-ask-people",
+    "quiz-problem-complain",
+    "quiz-problem-ignore",
+    "quiz-problem-spend-money"
   ]
 }

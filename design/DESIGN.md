@@ -328,6 +328,9 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
 - **Voices:** a chapter opens with a Start button (phones allow sound only after a tap). The word being spoken gets a
   teal background with `ink` text; only colours change, so lines never move. Each bubble, outcome, lesson, job card
   and question has a 48 px "Listen again" speaker button in its top right corner, off while the sound is off.
+- **Quiz** (`components/quiz/`): one question on a teal card at a time, a progress bar, one big button; answers look like the
+  prompts in the chapters. Never red or green for an answer: it doesn't say what was right. On the map, a waiting quiz
+  gets the same card as the current chapter.
 - **Storyteller lines** (no speaker) use a dark card with a teal border and no tail. Jay's notebook
   (ticks, a counter or a short note), his slate and his thought bubble lie over the picture, beside or
   between the people, never on a face. Money lies on a dark board with an amber frame on the right

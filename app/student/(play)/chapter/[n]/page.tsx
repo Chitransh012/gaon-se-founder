@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import voices from "@/content/audio.json";
 import { requireOpenRoom } from "@/lib/backend/student";
 import { chapterKeyFromParam } from "@/lib/chapters";
+import { loadQuizDone } from "@/lib/quiz/store";
 import { loadChapter } from "@/lib/story/chapter-files";
 import { hasStage, textKeys } from "@/lib/story/format";
 import { openChapter } from "@/lib/story/progress";
@@ -19,7 +20,9 @@ export default async function ChapterPage({ params }: PageProps<"/student/chapte
   if (!key) notFound();
   const n = Number(param);
 
-  const [progress, saved, replies, chapter] = await Promise.all([listProgress(student.db, student.id), loadStory(student.db, student.id, n), loadReplies(student.db, student.id, n), loadChapter(n)]);
+  const [quiz, progress, saved, replies, chapter] = await Promise.all([loadQuizDone(student.db, student.id), listProgress(student.db, student.id), loadStory(student.db, student.id, n), loadReplies(student.db, student.id, n), loadChapter(n)]);
+  // Everyone answers the before-quiz once, also students who started before it existed.
+  if (!quiz.before) redirect("/student/quiz/before");
   // Chapters open one by one.
   if (n > openChapter(progress.filter((c) => c.completed).map((c) => c.chapter))) redirect("/student/map");
 
