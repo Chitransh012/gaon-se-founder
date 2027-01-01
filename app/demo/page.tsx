@@ -1,5 +1,6 @@
 import { GraduationCap, Laptop } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,6 +30,7 @@ export default function DemoPage() {
           </Card>
         </div>
       </main>
+      <SiteFooter />
     </>
   );
 }

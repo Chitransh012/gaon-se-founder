@@ -16,7 +16,7 @@ export function Logo({ compact = false, shortOnPhone = false, href = "/" }: { co
       {/* Crop to the staircase mark: the PNG also contains the wordmark. */}
       <span className="relative size-10 shrink-0 overflow-hidden rounded-lg">
         <Image
-          src="/brand/logo.png"
+          src="/brand/logo-clean.png"
           alt={compact ? t("logoAlt") : ""}
           width={58}
           height={60}

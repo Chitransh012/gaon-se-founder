@@ -8,7 +8,7 @@ is shown on **`/dev/design`**.
 
 1. **Built for a ₹7,000 Android phone on 3G.** One dark theme, system-light assets, no blur
    effects, no autoplay video, no heavy animation
-   libraries (one small exception: Framer Motion's smallest part, for story characters). Every screen must work at **360 px**
+   libraries (one exception: Framer Motion, its smallest part for story characters and `domAnimation` for the home page). Every screen must work at **360 px**
    wide and stay usable on a slow network.
 2. **Bilingual by default.** Every text exists in Hindi and English (`messages/hi.json`,
    `messages/en.json`, via next-intl); the **हिं / EN** toggle in the header picks one, remembered
@@ -28,7 +28,7 @@ is shown on **`/dev/design`**.
 
 | Source | What we took |
 |---|---|
-| **Logo** (`public/brand/logo.png`) | The palette: teal → indigo → violet → coral → magenta on near-black; isometric "village to skyline" staircase. |
+| **Logo** (`public/brand/logo-clean.png`, transparent; the original is in `design/brand-source/`) | The palette: teal → indigo → violet → coral → magenta on near-black; isometric "village to skyline" staircase. |
 | **Our mockups** ("sign in", "teacher dashboard", "student dashboard") | Layouts and components: dark navy surfaces, rounded cards with thin borders, teal active states, coral→magenta CTA, amber room-code highlight, bilingual labels, chapter chips, map-style student journey, bottom navigation. **Followed closely.** |
 | **Reference screenshots 00–09** (another company) | Mood only: calm near-black canvas, 1 px hairline borders, small uppercase "eyebrow" labels with a coloured dot, big confident headings with muted continuation text, generous section spacing, isometric illustration as the hero idea. |
 
@@ -146,6 +146,9 @@ glow is reserved for emphasis.
 
 **Motion:** 150 ms for press/hover colour changes, 200 ms for panels, `ease-out`; animate only
 `opacity` and `transform` (story characters move longer: see "Story art"). Everything respects `prefers-reduced-motion` (animations off).
+Two exceptions, both on the home page (`components/home/`): the big logo floats slowly with a breathing glow and a
+passing shine (it stops while off the screen), and sections and cards fade and slide in once (0.5 s, 0.1 s apart).
+Everything is visible without JavaScript: only content still below the screen is hidden before it slides in.
 No parallax, no animated backgrounds, no `backdrop-filter` blur (slow on cheap phones).
 
 ## 6. Components
@@ -204,6 +207,11 @@ with `aria-valuenow`.
 - The browser's own `<dialog>` (focus stays inside, Esc closes). `rounded-sheet` box in the middle;
   with `panel`, a 448 px panel from the right (full screen on phones).
 - Confirmation: says what is lost, Cancel first (it gets the focus), then the `danger` button.
+
+### Footer — `SiteFooter` (home and demo)
+- Logo and one line on the left, two link columns (each link 48 px tall), a hairline, the copyright line.
+- At the very bottom the name in huge faint letters cut into thin lines, with brand colours only on
+  the lowest lines. It is decoration (`aria-hidden`), one line on laptops and two on phones.
 
 ### Header — `AppHeader`
 - Height 64 px, `surface` with bottom hairline, sticky.
@@ -325,7 +333,7 @@ Jay's room, kitchen, Dadi's home (the village home in other colours), showcase s
 ## 8. Performance budget (cheap Android)
 
 - First load JS for student pages: keep under ~150 KB gzipped; no UI kit. Framer Motion only through
-  `components/art/actor.tsx` (`LazyMotion` + `domMin`), never the full `motion` component.
+  `components/art/actor.tsx` (`LazyMotion` + `domMin`) and `components/home/` (`domAnimation`), never the full `motion` component.
 - Icons: `lucide-react` line icons, imported one by one (tree-shaken, ~1 KB each), 20–24 px,
   stroke 2, `aria-hidden` when next to text.
 - Images: `next/image` with explicit width/height (no layout shift), WebP/AVIF, `loading="lazy"`

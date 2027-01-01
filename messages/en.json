@@ -89,6 +89,19 @@
     "teacher3": "Get an AI summary of your class's ideas.",
     "tryDemo": "Try the demo"
   },
+  "footer": {
+    "product": "Product",
+    "how": "How it works",
+    "features": "Features",
+    "demo": "Try demo",
+    "account": "Account",
+    "signIn": "Teacher sign in",
+    "join": "Join a room",
+    "about": "A story game where students in villages and bastis learn to think like founders.",
+    "copyright": "© {year} Gaon Se Founder. Made for curious students everywhere.",
+    "big1": "Gaon Se",
+    "big2": "Founder"
+  },
   "join": {
     "title": "Join your class",
     "subtitle": "Play the story with your class.",

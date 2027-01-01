@@ -122,6 +122,16 @@
 @utility bg-gradient-brand {
   background-image: var(--gradient-brand);
 }
+/* The huge name in the footer: faint letters cut into thin lines, the lowest ones in brand colours. */
+@utility footer-wordmark {
+  /* --cut: where the colour starts, set by the component. */
+  color: transparent;
+  background-image: linear-gradient(to bottom, var(--color-surface-3) var(--cut), transparent var(--cut)), var(--gradient-brand);
+  background-clip: text;
+  -webkit-background-clip: text;
+  mask-image: repeating-linear-gradient(to bottom, #000 0 4px, transparent 4px 6px);
+  opacity: 0.7;
+}
 /* Gradient text, e.g. the "GAON SE FOUNDER" wordmark */
 @utility text-gradient-brand {
   background-image: var(--gradient-brand);

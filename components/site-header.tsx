@@ -12,7 +12,7 @@ export function SiteHeader() {
       <ButtonLink
         href="/teacher/login"
         variant="ghost"
-        className="hidden sm:inline-flex"
+        className="max-sm:hidden"
         icon={<LogIn className="size-5" aria-hidden="true" />}
       >
         {t("signIn")}

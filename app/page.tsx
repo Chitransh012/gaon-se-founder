@@ -1,6 +1,8 @@
 import { BookOpenText, ClipboardList, Eye, KeyRound, PenLine, Play, Sparkles } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { HeroLogo } from "@/components/home/hero-logo";
+import { Reveal } from "@/components/home/reveal";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, Eyebrow } from "@/components/ui/card";
@@ -42,17 +44,16 @@ export default function HomePage() {
             </div>
           </div>
           <div className="mx-auto w-full max-w-xs lg:max-w-sm">
-            {/* Decorative: the same logo is already named in the header. */}
-            <Image src="/brand/logo.png" alt="" width={520} height={541} sizes="(min-width: 1024px) 384px, 320px" className="h-auto w-full rounded-card" />
+            <HeroLogo />
           </div>
         </section>
 
         {/* How it works */}
         <section aria-labelledby="how" className="flex flex-col gap-4">
-          <h2 id="how" className="text-2xl font-semibold">{t("howTitle")}</h2>
+          <Reveal><h2 id="how" className="scroll-mt-24 text-2xl font-semibold">{t("howTitle")}</h2></Reveal>
           <ol className="grid gap-4 lg:grid-cols-3">
             {steps.map((s, i) => (
-              <li key={i}>
+              <Reveal as="li" key={i} order={i}>
                 <Card className="flex h-full flex-col gap-3">
                   <span className="flex items-center gap-3">
                     <span className="flex size-12 items-center justify-center rounded-full bg-info-tint text-info">{s.icon}</span>
@@ -61,42 +62,43 @@ export default function HomePage() {
                   <h3 className="text-lg font-semibold">{s.title}</h3>
                   <p className="text-text-muted">{s.text}</p>
                 </Card>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </section>
 
         {/* Journey */}
         <section aria-labelledby="journey" className="flex flex-col gap-4">
-          <h2 id="journey" className="text-2xl font-semibold">{t("journeyTitle")}</h2>
+          <Reveal><h2 id="journey" className="text-2xl font-semibold">{t("journeyTitle")}</h2></Reveal>
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {CHAPTER_KEYS.map((key, i) => (
-              <li key={key} className="flex min-h-tap items-center gap-3 rounded-control border border-border bg-surface px-4 py-3">
+              <Reveal as="li" key={key} order={i} className="flex min-h-tap items-center gap-3 rounded-control border border-border bg-surface px-4 py-3">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-brand font-bold text-ink tabular-nums">{i + 1}</span>
                 <span className="font-semibold">{tc(key)}</span>
-              </li>
+              </Reveal>
             ))}
           </ol>
         </section>
 
         {/* Teachers */}
-        <section aria-labelledby="teachers" className="flex flex-col gap-4">
-          <h2 id="teachers" className="text-2xl font-semibold">{t("teacherTitle")}</h2>
+        <section aria-labelledby="features" className="flex flex-col gap-4">
+          <Reveal><h2 id="features" className="scroll-mt-24 text-2xl font-semibold">{t("teacherTitle")}</h2></Reveal>
           <ul className="grid gap-4 lg:grid-cols-3">
             {teacherPoints.map((p, i) => (
-              <li key={i}>
+              <Reveal as="li" key={i} order={i}>
                 <Card className="flex h-full items-start gap-3">
                   <span className="text-violet">{p.icon}</span>
                   <p>{p.text}</p>
                 </Card>
-              </li>
+              </Reveal>
             ))}
           </ul>
-          <div>
+          <Reveal>
             <ButtonLink href="/demo" variant="teal">{t("tryDemo")}</ButtonLink>
-          </div>
+          </Reveal>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }
