@@ -10,6 +10,7 @@ export const CHARACTERS = [
   { name: "Arjun", hi: "अर्जुन", Art: CHARACTER_ART.arjun },
   { name: "Vikram Bhaiya", hi: "विक्रम भैया", Art: CHARACTER_ART["vikram-bhaiya"] },
   { name: "Neha Di", hi: "नेहा दी", Art: CHARACTER_ART["neha-di"] },
+  { name: "Dadi", hi: "दादी", Art: CHARACTER_ART.dadi },
 ];
 
 export const BACKGROUNDS = [
@@ -22,4 +23,5 @@ export const BACKGROUNDS = [
   { name: "Incubator office", time: "daytime", Art: BACKGROUND_ART.incubator },
   { name: "Jay's room", time: "evening", Art: BACKGROUND_ART["jay-room"] },
   { name: "Kitchen", time: "dinner time", Art: BACKGROUND_ART.kitchen },
+  { name: "Dadi's home", time: "dusk", Art: BACKGROUND_ART["dadi-home"] },
 ];

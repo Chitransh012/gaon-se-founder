@@ -54,7 +54,7 @@ export function Stage({ scene, bubble, texts, picked, celebrate = false }: {
         );
       })}
       {scene.notebook && bubble >= (scene.notebook.from ?? 0) && (
-        <NotebookPage key={scene.id} notebook={scene.notebook} texts={texts} bubble={bubble} middle={scene.characters.length > 1} solved={celebrate} result={picked?.result} />
+        <NotebookPage key={scene.id} notebook={scene.notebook} texts={texts} bubble={bubble} middle={scene.characters.length > 1} solved={celebrate} picked={picked} />
       )}
     </div>
   );

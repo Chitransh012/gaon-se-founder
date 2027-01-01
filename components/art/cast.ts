@@ -10,8 +10,9 @@ import { Market } from "./backgrounds/market";
 import { Mela } from "./backgrounds/mela";
 import { MobileShop } from "./backgrounds/mobile-shop";
 import { Rooftop } from "./backgrounds/rooftop";
-import { VillageHome } from "./backgrounds/village-home";
+import { DadiHome, VillageHome } from "./backgrounds/village-home";
 import { Arjun } from "./characters/arjun";
+import { Dadi } from "./characters/dadi";
 import { Didi } from "./characters/didi";
 import { Jay } from "./characters/jay";
 import { NehaDi } from "./characters/neha-di";
@@ -31,10 +32,12 @@ export const CHARACTER_ART: Record<CharacterId, ComponentType<CharacterProps>> =
   arjun: Arjun,
   "vikram-bhaiya": VikramBhaiya,
   "neha-di": NehaDi,
+  dadi: Dadi,
 };
 
 export const BACKGROUND_ART: Record<BackgroundId, ComponentType<ArtProps>> = {
   "village-home": VillageHome,
+  "dadi-home": DadiHome,
   market: Market,
   rooftop: Rooftop,
   mela: Mela,

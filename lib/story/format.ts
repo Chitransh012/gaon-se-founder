@@ -5,9 +5,9 @@
 // Names of files that exist are listed in content/audio.json; anything else is silently skipped.
 import { POSES, type Pose } from "@/components/art/svg";
 
-export const CHARACTER_IDS = ["jay", "didi", "papa", "ramesh-uncle", "salma-aunty", "arjun", "vikram-bhaiya", "neha-di"] as const;
+export const CHARACTER_IDS = ["jay", "didi", "papa", "ramesh-uncle", "salma-aunty", "arjun", "vikram-bhaiya", "neha-di", "dadi"] as const;
 export type CharacterId = (typeof CHARACTER_IDS)[number];
-export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room", "kitchen"] as const;
+export const BACKGROUND_IDS = ["village-home", "market", "rooftop", "mela", "mobile-shop", "city-street", "incubator", "jay-room", "kitchen", "dadi-home"] as const;
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 /** Listed left to right as they stand on the stage, 3 at most. */
@@ -38,6 +38,8 @@ export interface Option {
   audio?: string;
   /** Only with a "shop" notebook: what its two counters show after this pick. */
   result?: ShopNumbers;
+  /** Only with a "box" notebook: how full the business box is after this pick, 0 to 4. */
+  box?: number;
 }
 
 /** One week of Jay's business. */
@@ -52,6 +54,8 @@ export interface MoneyRow {
   amount: number;
 }
 
+export const SIGN_LOOKS = ["page", "slate", "dream", "kit", "banner", "phone"] as const;
+
 /** Something laid over the picture: a page of Jay's notebook, his slate or his dream. */
 export type Notebook = {
   /** Appears with this bubble (0 is the first). Left out: there from the start. */
@@ -59,10 +63,13 @@ export type Notebook = {
 } & (
   /** A tick for each person asked; the newest one is drawn while the student watches. */
   | { type: "ticks"; done: number; total: number }
-  /** Counts up to `to` (10 at most: each one is a dot), out of `of` if that is given. `label` is a text key. */
-  | { type: "counter"; to: number; of?: number; label: string }
-  /** A few words (`text` is a key): on a notebook page, on the slate, as the price of the big shop Jay dreams of, or under his repair kit. */
-  | { type: "sign"; look: "page" | "slate" | "dream" | "kit"; text: string }
+  /**
+   * Counts to `to` (each one is a dot, 12 at most), out of `of` if that is given. `label` is a text key.
+   * `start`: where it begins, 0 if left out. It can be higher than `to`: then the student sees it fall.
+   */
+  | { type: "counter"; start?: number; to: number; of?: number; label: string }
+  /** A few words (`text` is a key): on a notebook page, on the slate, as the price of the big shop Jay dreams of, under his repair kit, on a shop's cloth banner, or as a message on his phone. */
+  | { type: "sign"; look: (typeof SIGN_LOOKS)[number]; text: string }
   /**
    * The money board: money in and money out, with coin counters. The totals are added up from the rows.
    * `outFrom`: money out appears with this bubble. `profit`: a last line with "?", until the choice is solved.
@@ -70,8 +77,11 @@ export type Notebook = {
   | { type: "money"; in: MoneyRow[]; out: MoneyRow[]; outFrom?: number; profit?: boolean }
   /** Customers and profit in one week. Both counters move to the picked option's `result`. */
   | ({ type: "shop" } & ShopNumbers)
-  /** Jay's business box. Empty until the choice is solved, then it fills for this many weeks (4 at most). */
-  | { type: "box"; weeks: number; label: string }
+  /**
+   * Jay's business box. Empty until the choice is solved, then it fills for this many weeks (4 at most).
+   * `start`: how full it is before the choice. An option's `box` changes it.
+   */
+  | { type: "box"; start?: number; weeks: number; label: string }
 );
 
 interface SceneId {
@@ -250,8 +260,9 @@ export function chapterProblems(chapter: Chapter, n: number, texts: Record<strin
     } else if (scene.type !== "story") bad("type must be story, choice, lesson or prompt");
     const book = scene.notebook;
     if (book?.type === "ticks" && (book.done > book.total || book.total > 6)) bad("has a notebook with too many ticks");
-    if (book?.type === "counter" && (book.to > (book.of ?? 10) || (book.of ?? 0) > 10)) bad("has a notebook with too many dots");
-    if (book?.type === "sign" && !["page", "slate", "dream", "kit"].includes(book.look)) bad(`unknown look "${book.look}"`);
+    if (book?.type === "counter" && Math.max(book.to, book.start ?? 0) > (book.of ?? 12)) bad("has a notebook with too many dots");
+    if (book?.type === "sign" && !SIGN_LOOKS.includes(book.look)) bad(`unknown look "${book.look}"`);
+    if (scene.type === "choice" && book?.type !== "box" && scene.choice.options.some((o) => o.box !== undefined)) bad('"box" in an option needs a "box" notebook');
     if (book?.type === "box" && (book.weeks < 1 || book.weeks > 4)) bad("has a box with too many weeks");
     if (book?.type === "money" && book.outFrom !== undefined && !scene.bubbles[book.outFrom]) bad("money out appears after the last bubble");
     if (scene.type === "choice" && (book?.type === "shop") !== scene.choice.options.every((o) => o.result)) bad('a "shop" notebook and "result" in every option belong together');

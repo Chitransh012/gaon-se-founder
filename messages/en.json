@@ -366,7 +366,8 @@
       "salma-aunty": "Salma Aunty",
       "arjun": "Arjun",
       "vikram-bhaiya": "Vikram Bhaiya",
-      "neha-di": "Neha Di"
+      "neha-di": "Neha Di",
+      "dadi": "Dadi"
     },
     "common": {
       "whatWouldYou": "What would you have done?",
@@ -602,6 +603,93 @@
         "over100": "Over Rs 100",
         "ask": "Why? Write one line",
         "askOther": "Who would pay, and why?"
+      }
+    },
+    "ch4": {
+      "big-shop": {
+        "opens": "Vikram Bhaiya opens a big mobile shop across the road.",
+        "vikram1": "Come in, come in! All repairs only Rs 40!",
+        "banner": "All repairs Rs 40!",
+        "price": "With my own kit, a repair is Rs 50, home pickup included.",
+        "compare": "The big shop is Rs 40, but you must go there."
+      },
+      "customers-drop": {
+        "drop": "Jay had 12 customers a week. Now only 3 come.",
+        "jay1": "Maybe this was a stupid idea.",
+        "counter": "customers a week"
+      },
+      "big-rival": {
+        "question": "What should Jay do now?",
+        "cut": "Cut his price to Rs 30.",
+        "cutOutcome": "Vikram Bhaiya cuts his price too. He can afford a loss. Jay can't: his business box is empty.",
+        "quit": "Quit. He can't beat a big shop.",
+        "quitOutcome": "The slate is wiped clean. But what about the 3 people who still come?",
+        "ask": "Ask his loyal customers why they still come to him.",
+        "askOutcome": "Good question! Jay takes his notebook and goes to ask them.",
+        "box": "Business box"
+      },
+      "ask-dadi": {
+        "jay1": "Dadi, why do you still give me your phone?",
+        "dadi1": "I can't walk to the main market. You come to my house."
+      },
+      "ask-salma": {
+        "salma1": "You explain things simply. I trust you.",
+        "jay1": "Home pickup, trust, and the people the big shop forgets. That's us!",
+        "note": "Home pickup + trust"
+      },
+      "mela": {
+        "charge": "At the district mela, a stranger's phone stops charging.",
+        "jay1": "Give me 2 minutes! Arjun taught me how to fix this.",
+        "neha": "Neha Di works at an incubator in Jaipur. It helps new businesses grow.",
+        "neha1": "Impressive! It works again! What do you do?",
+        "kit": "Repair kit"
+      },
+      "answer-neha": {
+        "question": "How should Jay answer Neha Di?",
+        "shy": "Say shyly: “Oh, nothing much.”",
+        "shyOutcome": "Neha Di smiles and walks away. Jay missed a chance.",
+        "clear": "Tell her in 3 clear lines: the problem, what he does, and how many customers he has.",
+        "clearOutcome": "Neha Di: “That's a real business!” She gives Jay the incubator's card: “Ask your Papa to call me.”",
+        "money": "Ask her for money right away.",
+        "moneyOutcome": "Neha Di: “Let's first understand your work.”"
+      },
+      "papa-worried": {
+        "marks": "Jay's half-yearly marks have dropped.",
+        "papa1": "Enough of this business. Focus on your studies!",
+        "question": "What should Jay do?",
+        "argue": "Argue, and stop talking to Papa.",
+        "argueOutcome": "The house goes quiet and sad. Nothing gets better.",
+        "plan": "Make a plan: business only on Sundays. Show Papa the notebook and a study timetable.",
+        "planOutcome": "Papa: “Okay. Sundays only, and marks come first.”",
+        "secret": "Keep working secretly.",
+        "secretOutcome": "Papa finds out. Now he is even more upset."
+      },
+      "papa-proud": {
+        "papa1": "I read your notebook. You're really running a business!",
+        "climb": "With home pickups, customers climb back from 3 to 10."
+      },
+      "message": {
+        "buzz": "Papa called Neha Di. Now a message comes from her!",
+        "invite": "“Gaon Innovators showcase in Jaipur next month. Want to present?”",
+        "jay1": "Me? On a stage in Jaipur?",
+        "phone": "Neha Di: Want to present in Jaipur?"
+      },
+      "lesson": {
+        "point1": "Every founder faces setbacks. Be different; don't copy the big player.",
+        "point2": "Lucky breaks often come from helping people and speaking clearly about your work.",
+        "point3": "Be honest with family. Show progress with numbers and a plan."
+      },
+      "what-would-you": {
+        "question": "When the big shop opened, what would you have done?",
+        "partner": "Partner with Vikram Bhaiya",
+        "villages": "Focus on villages far from the market",
+        "service": "Start a new service",
+        "different": "Offer something the big shop doesn't"
+      },
+      "backup-plan": {
+        "title": "Your backup plan",
+        "question": "What could go wrong with your idea, and what would you do then?",
+        "ask": "Write one or two lines"
       }
     }
   }

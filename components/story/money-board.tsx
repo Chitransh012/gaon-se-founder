@@ -96,15 +96,15 @@ export function ShopBoard({ customers, profit }: ShopNumbers) {
   );
 }
 
-/** The business box. Once the student decides to save, it fills week by week. */
-export function SavingsBox({ weeks, label, solved }: { weeks: number; label: string; solved: boolean }) {
+/** The business box. It fills week by week when the student decides to save, and empties when a pick costs Jay his savings. */
+export function SavingsBox({ level, start, label }: { level: number; start?: number; label: string }) {
   const t = useTranslations("player");
-  const week = useCount(solved ? weeks : 0, WEEK_MS);
+  const week = useCount(level, WEEK_MS, false, start);
   return (
     <div className="absolute top-2 right-[10%] flex w-36 flex-col items-center sm:top-6 sm:w-64">
       <BusinessBox full={week} className="block h-auto w-28 sm:w-56" />
       <p className="rounded-md px-2 text-center text-xs font-bold whitespace-nowrap text-ink sm:text-lg" style={{ background: art.amber }}>
-        {week > 0 ? t("week", { n: week }) : label}
+        {week > 0 && start === undefined ? t("week", { n: week }) : label}
       </p>
     </div>
   );

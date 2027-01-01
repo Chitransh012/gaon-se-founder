@@ -1,0 +1,468 @@
+{
+  "chapter": 4,
+  "scenes": [
+    {
+      "id": "big-shop",
+      "type": "story",
+      "background": "mobile-shop",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried"
+        },
+        {
+          "id": "vikram-bhaiya",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.big-shop.opens",
+          "audio": "ch4-big-shop-opens"
+        },
+        {
+          "speaker": "vikram-bhaiya",
+          "text": "story.ch4.big-shop.vikram1",
+          "audio": "ch4-big-shop-vikram1",
+          "pose": "happy"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch4.big-shop.price",
+          "audio": "ch4-big-shop-price"
+        },
+        {
+          "text": "story.ch4.big-shop.compare",
+          "audio": "ch4-big-shop-compare"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "banner",
+        "text": "story.ch4.big-shop.banner",
+        "from": 1
+      }
+    },
+    {
+      "id": "customers-drop",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.customers-drop.drop",
+          "audio": "ch4-customers-drop-drop"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch4.customers-drop.jay1",
+          "audio": "ch4-customers-drop-jay1",
+          "pose": "worried"
+        }
+      ],
+      "notebook": {
+        "type": "counter",
+        "start": 12,
+        "to": 3,
+        "label": "story.ch4.customers-drop.counter"
+      }
+    },
+    {
+      "id": "big-rival",
+      "type": "choice",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.big-rival.question",
+          "audio": "ch4-big-rival-question"
+        }
+      ],
+      "notebook": {
+        "type": "box",
+        "start": 4,
+        "weeks": 4,
+        "label": "story.ch4.big-rival.box"
+      },
+      "choice": {
+        "no": 1,
+        "options": [
+          {
+            "id": "price-30",
+            "text": "story.ch4.big-rival.cut",
+            "outcome": "story.ch4.big-rival.cutOutcome",
+            "audio": "ch4-big-rival-cutoutcome",
+            "box": 0
+          },
+          {
+            "id": "quit",
+            "text": "story.ch4.big-rival.quit",
+            "outcome": "story.ch4.big-rival.quitOutcome",
+            "audio": "ch4-big-rival-quitoutcome"
+          },
+          {
+            "id": "ask-loyal",
+            "text": "story.ch4.big-rival.ask",
+            "best": true,
+            "outcome": "story.ch4.big-rival.askOutcome",
+            "audio": "ch4-big-rival-askoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ask-dadi",
+      "type": "story",
+      "background": "dadi-home",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        },
+        {
+          "id": "dadi",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "jay",
+          "text": "story.ch4.ask-dadi.jay1",
+          "audio": "ch4-ask-dadi-jay1"
+        },
+        {
+          "speaker": "dadi",
+          "text": "story.ch4.ask-dadi.dadi1",
+          "audio": "ch4-ask-dadi-dadi1",
+          "pose": "happy"
+        }
+      ]
+    },
+    {
+      "id": "ask-salma",
+      "type": "story",
+      "background": "market",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "salma-aunty",
+          "pose": "idle",
+          "enter": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "salma-aunty",
+          "text": "story.ch4.ask-salma.salma1",
+          "audio": "ch4-ask-salma-salma1",
+          "pose": "happy"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch4.ask-salma.jay1",
+          "audio": "ch4-ask-salma-jay1",
+          "pose": "happy"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "page",
+        "text": "story.ch4.ask-salma.note",
+        "from": 1
+      }
+    },
+    {
+      "id": "mela",
+      "type": "story",
+      "background": "mela",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        },
+        {
+          "id": "neha-di",
+          "pose": "worried"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.mela.charge",
+          "audio": "ch4-mela-charge"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch4.mela.jay1",
+          "audio": "ch4-mela-jay1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch4.mela.neha",
+          "audio": "ch4-mela-neha"
+        },
+        {
+          "speaker": "neha-di",
+          "text": "story.ch4.mela.neha1",
+          "audio": "ch4-mela-neha1",
+          "pose": "happy"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "kit",
+        "text": "story.ch4.mela.kit",
+        "from": 1
+      }
+    },
+    {
+      "id": "answer-neha",
+      "type": "choice",
+      "background": "mela",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "neha-di",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.answer-neha.question",
+          "audio": "ch4-answer-neha-question"
+        }
+      ],
+      "choice": {
+        "no": 2,
+        "options": [
+          {
+            "id": "shy",
+            "text": "story.ch4.answer-neha.shy",
+            "outcome": "story.ch4.answer-neha.shyOutcome",
+            "audio": "ch4-answer-neha-shyoutcome"
+          },
+          {
+            "id": "three-lines",
+            "text": "story.ch4.answer-neha.clear",
+            "best": true,
+            "outcome": "story.ch4.answer-neha.clearOutcome",
+            "audio": "ch4-answer-neha-clearoutcome"
+          },
+          {
+            "id": "ask-money",
+            "text": "story.ch4.answer-neha.money",
+            "outcome": "story.ch4.answer-neha.moneyOutcome",
+            "audio": "ch4-answer-neha-moneyoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "papa-worried",
+      "type": "choice",
+      "background": "kitchen",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "worried"
+        },
+        {
+          "id": "papa",
+          "pose": "worried"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.papa-worried.marks",
+          "audio": "ch4-papa-worried-marks"
+        },
+        {
+          "speaker": "papa",
+          "text": "story.ch4.papa-worried.papa1",
+          "audio": "ch4-papa-worried-papa1",
+          "pose": "worried"
+        },
+        {
+          "text": "story.ch4.papa-worried.question",
+          "audio": "ch4-papa-worried-question"
+        }
+      ],
+      "choice": {
+        "no": 3,
+        "options": [
+          {
+            "id": "argue",
+            "text": "story.ch4.papa-worried.argue",
+            "outcome": "story.ch4.papa-worried.argueOutcome",
+            "audio": "ch4-papa-worried-argueoutcome"
+          },
+          {
+            "id": "sunday-plan",
+            "text": "story.ch4.papa-worried.plan",
+            "best": true,
+            "outcome": "story.ch4.papa-worried.planOutcome",
+            "audio": "ch4-papa-worried-planoutcome"
+          },
+          {
+            "id": "secretly",
+            "text": "story.ch4.papa-worried.secret",
+            "outcome": "story.ch4.papa-worried.secretOutcome",
+            "audio": "ch4-papa-worried-secretoutcome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "papa-proud",
+      "type": "story",
+      "background": "jay-room",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle"
+        },
+        {
+          "id": "papa",
+          "pose": "idle"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "papa",
+          "text": "story.ch4.papa-proud.papa1",
+          "audio": "ch4-papa-proud-papa1",
+          "pose": "happy"
+        },
+        {
+          "text": "story.ch4.papa-proud.climb",
+          "audio": "ch4-papa-proud-climb"
+        }
+      ],
+      "notebook": {
+        "type": "counter",
+        "start": 3,
+        "to": 10,
+        "label": "story.ch4.customers-drop.counter",
+        "from": 1
+      }
+    },
+    {
+      "id": "message",
+      "type": "story",
+      "background": "rooftop",
+      "characters": [
+        {
+          "id": "jay",
+          "pose": "idle",
+          "enter": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "text": "story.ch4.message.buzz",
+          "audio": "ch4-message-buzz"
+        },
+        {
+          "text": "story.ch4.message.invite",
+          "audio": "ch4-message-invite"
+        },
+        {
+          "speaker": "jay",
+          "text": "story.ch4.message.jay1",
+          "audio": "ch4-message-jay1",
+          "pose": "happy"
+        }
+      ],
+      "notebook": {
+        "type": "sign",
+        "look": "phone",
+        "text": "story.ch4.message.phone",
+        "from": 1
+      }
+    },
+    {
+      "id": "lesson",
+      "type": "lesson",
+      "points": [
+        {
+          "text": "story.ch4.lesson.point1",
+          "audio": "ch4-lesson-point1"
+        },
+        {
+          "text": "story.ch4.lesson.point2",
+          "audio": "ch4-lesson-point2"
+        },
+        {
+          "text": "story.ch4.lesson.point3",
+          "audio": "ch4-lesson-point3"
+        }
+      ]
+    },
+    {
+      "id": "what-would-you",
+      "type": "prompt",
+      "prompt": {
+        "type": "what_would_you",
+        "title": "story.common.whatWouldYou",
+        "question": "story.ch4.what-would-you.question",
+        "audio": "ch4-what-would-you",
+        "options": [
+          {
+            "id": "partner",
+            "text": "story.ch4.what-would-you.partner"
+          },
+          {
+            "id": "far-villages",
+            "text": "story.ch4.what-would-you.villages"
+          },
+          {
+            "id": "new-service",
+            "text": "story.ch4.what-would-you.service"
+          },
+          {
+            "id": "be-different",
+            "text": "story.ch4.what-would-you.different"
+          },
+          {
+            "id": "own-idea",
+            "text": "story.common.ownIdea",
+            "ask": "story.common.askOwnIdea",
+            "write": true
+          }
+        ],
+        "ask": "story.common.askMore"
+      }
+    },
+    {
+      "id": "backup-plan",
+      "type": "prompt",
+      "prompt": {
+        "type": "founder_plan",
+        "title": "story.ch4.backup-plan.title",
+        "question": "story.ch4.backup-plan.question",
+        "audio": "ch4-backup-plan",
+        "options": [],
+        "ask": "story.ch4.backup-plan.ask",
+        "write": true
+      }
+    }
+  ]
+}

@@ -5,7 +5,14 @@ import { Art, type ArtProps } from "../svg";
  * Jay's home at dusk. The empty yard on the left and in the middle is where characters stand.
  * On the horizon: a temple, the village water tank and trees.
  */
-export function VillageHome(props: ArtProps) {
+export const VillageHome = (props: ArtProps) => <House {...props} wall={{ lit: c.violet, shade: c.violetShade, edge: c.violetEdge }} door={{ lit: c.amber, shade: c.amberShade, edge: c.amberEdge }} />;
+
+/** Dadi's home: the same kind of house in the same village, with teal walls and an indigo door. */
+export const DadiHome = (props: ArtProps) => <House {...props} wall={{ lit: c.tealShade, shade: c.tealDeep, edge: c.tealEdge }} door={{ lit: c.indigo, shade: c.indigoShade, edge: c.indigoEdge }} />;
+
+type Paint = { lit: string; shade: string; edge: string };
+
+function House({ wall, door, ...props }: ArtProps & { wall: Paint; door: Paint }) {
   return (
     <Art viewBox="0 0 800 450" cover {...props}>
       {/* sky: flat bands, no gradients */}
@@ -39,24 +46,24 @@ export function VillageHome(props: ArtProps) {
       <path d="M24 176q4-32 38-34 10-36 48-32" stroke={c.teal} strokeWidth="2.5" />
 
       {/* house: lit front, shaded side, tiled roof */}
-      <path d="M598 236l146-6v112l-146 8z" fill={c.violetShade} />
-      <path d="M466 236l66-62 66 62v114H466z" fill={c.violet} />
+      <path d="M598 236l146-6v112l-146 8z" fill={wall.shade} />
+      <path d="M466 236l66-62 66 62v114H466z" fill={wall.lit} />
       <path d="M526 154l152-4 86 88-152 6z" fill={c.coralShade} />
       <path d="M526 154l86 90-18 2-64-68-68 66-18-2z" fill={c.coral} />
       <path d="M444 242l82-88 152-4 86 88M563 182l145-4M588 210l148-5" stroke={c.coralEdge} strokeWidth="2.5" />
-      <path d="M466 250v100M598 250v98" stroke={c.violetEdge} strokeWidth="2" />
+      <path d="M466 250v100M598 250v98" stroke={wall.edge} strokeWidth="2" />
       {/* door, window, lamp light */}
-      <path d="M508 350v-82q24-18 48 0v82z" fill={c.amber} />
-      <path d="M532 350v-91q14 0 24 9v82z" fill={c.amberShade} />
-      <path d="M508 350v-82q24-18 48 0v82" stroke={c.amberEdge} strokeWidth="3" />
+      <path d="M508 350v-82q24-18 48 0v82z" fill={door.lit} />
+      <path d="M532 350v-91q14 0 24 9v82z" fill={door.shade} />
+      <path d="M508 350v-82q24-18 48 0v82" stroke={door.edge} strokeWidth="3" />
       <path d="M646 262l52-3v42l-52 3z" fill={c.amber} />
-      <path d="M672 261v42M646 283l52-3" stroke={c.violetShade} strokeWidth="4" />
+      <path d="M672 261v42M646 283l52-3" stroke={wall.shade} strokeWidth="4" />
       {/* marigold string over the door, white wall painting */}
       <path d="M496 252q36 16 72 0" stroke={c.amber} strokeWidth="7" strokeDasharray="0 9" />
       <path d="M472 336l7-10 7 10 7-10 7 10M564 336l7-10 7 10 7-10 7 10M532 200l9 11-9 11-9-11z" stroke={c.white} strokeWidth="2.5" />
       <path d="M606 334l130-7" stroke={c.white} strokeWidth="3" strokeDasharray="0 10" />
       {/* step */}
-      <path d="M494 350h78l8 12h-94z" fill={c.violetEdge} />
+      <path d="M494 350h78l8 12h-94z" fill={wall.edge} />
 
       {/* charpai */}
       <path d="M632 392v30M754 386v30M660 376v24M736 372v20" stroke={c.amberShade} strokeWidth="7" />

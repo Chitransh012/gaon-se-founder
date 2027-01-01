@@ -28,7 +28,7 @@ export default async function ArtPage() {
       </section>
       <section aria-labelledby="together" className="flex flex-col gap-3">
         <h2 id="together" className="text-xl font-semibold">Everyone together, at the same scale</h2>
-        <Card className="grid grid-cols-4 items-end gap-y-4 sm:grid-cols-8">
+        <Card className="grid grid-cols-5 items-end gap-y-4 sm:grid-cols-9">
           {CHARACTERS.map(({ name, Art }) => <Art key={name} label={name} className="h-auto w-full" />)}
         </Card>
       </section>
