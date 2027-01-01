@@ -9,7 +9,7 @@ import { createServerAdmin, createServerAuth } from "@aws-amplifygen3/auth-js/se
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { createRoom, loadAnswers, setRoomStatus } from "@/lib/backend/rooms";
+import { createRoom, loadWork, setRoomStatus } from "@/lib/backend/rooms";
 import { failsTextChecks } from "@/lib/safety";
 import { joinRoom } from "@/lib/students/accounts";
 import { FIXED_MESSAGES } from "./coach";
@@ -97,7 +97,7 @@ it("replies to 15 answers, and keeps the rules", async () => {
       return { ...(await ask(who, { chapter, type })), ms: Date.now() - start };
     }))));
   }
-  const stored = [...(await loadAnswers(teacher, roomId, arjun.id))!, ...(await loadAnswers(teacher, roomId, neha.id))!];
+  const stored = [...(await loadWork(teacher, roomId, arjun.id))!.answers, ...(await loadWork(teacher, roomId, neha.id))!.answers];
   const report = rows.map((row, i) => {
     const coach = stored.find((a) => a.text === row.text)?.coach;
     return { ...row, who: undefined, ...results[i], coach };

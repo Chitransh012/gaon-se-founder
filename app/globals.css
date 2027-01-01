@@ -34,6 +34,10 @@
   --color-pink: #f472b6;
   --color-amber: #fbbf24;
 
+  /* Charts: before and after the story. Checked together for colour blindness and contrast on a card. */
+  --color-chart-before: #6672e5;
+  --color-chart-after: #e8553a;
+
   /* Status: text colour + tint background (all >= 8.9:1) */
   --color-success: #4ade80;
   --color-success-tint: #10291c;

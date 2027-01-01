@@ -272,11 +272,13 @@ Follows the "teacher dashboard" mockup, with real data only.
 1. Top card: room name and status pill, amber room code, auto-refresh switch, and the room actions (Pause
    room = warning button, Reset student PIN, Refresh).
 2. Tabs: Class Dashboard · AI Class Report · Ideas Wall · Quiz Analysis · Room Settings (details, class size, pause,
-   delete). A tab whose feature isn't built yet says what will appear there, with a "Coming soon" pill.
+   delete). An empty tab says what will appear there. Ideas Wall: one card per student, tinted by the kind of
+   problem. Quiz Analysis: horizontal bars, before = `chart-before` (indigo), after = `chart-after` (coral), always
+   with a legend, the number at the bar's end and a table; don't change one chart colour without checking the pair.
 3. 4 stat cards: Students joined ("6", or "6 / 32" if the teacher set the class size), Avg. chapter progress (bar), Business ideas submitted (the "founder plan"
    answers), Quiz improvement. 1 column (phone) → 2 (`sm`) → 4 (`lg`).
 4. Main area: Student Progress table (cards on phones) **+** AI Class Report panel (violet/coral
-   glow border) — stacked on phones, 2/3 + 1/3 side by side on `lg`.
+   glow border; here only the summary and the themes, the rest is in its tab) — stacked on phones, 2/3 + 1/3 side by side on `lg`.
 5. Status footer line ("● Connected").
 
 ### Student map (`/student/map`)

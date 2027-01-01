@@ -21,11 +21,17 @@ import { CHAPTER_COUNT, CHAPTER_KEYS } from "@/lib/chapters";
 import { cn } from "@/lib/cn";
 import { deleteRoomAction, removeStudentAction, resetPinAction } from "@/lib/student-actions";
 import { PIN_PICTURES } from "@/lib/students/rules";
-import { setClassSizeAction, setRoomPausedAction } from "@/lib/teacher-actions";
+import { analyseQuiz, type QuizAnalysis, type ReviewItem } from "@/lib/quiz/analysis";
+import { MIN_FINISHED } from "@/lib/report/limits";
+import { markQuizAnswerAction, setClassSizeAction, setRoomPausedAction } from "@/lib/teacher-actions";
 import { useHydrated } from "@/lib/use-hydrated";
-import { ComingSoon, ReportPanel, RoomSettings } from "./room-tabs";
+import { IdeasWall } from "./ideas-wall";
+import { QuizTab } from "./quiz-tab";
+import { ReportPanel, useClassReport } from "./report-panel";
+import { EmptyTab, RoomSettings } from "./room-tabs";
+import { ChoiceCard, QuizWork } from "./student-work";
 import { AnswerCard } from "@/components/story/answer-card";
-import type { StudentAnswer } from "@/lib/story/answers";
+import type { DescribedWork } from "@/app/teacher/rooms/[id]/students/[studentId]/answers/route";
 
 const REFRESH_MS = 30_000;
 const icon = "size-5";
@@ -103,7 +109,7 @@ function useRoom(initial: RoomDetail, auto: boolean) {
 }
 
 type Confirm = { kind: "remove" | "reset"; student: RoomStudent } | { kind: "delete" };
-type Job = "status" | "size" | "reset" | "remove" | "delete";
+type Job = "status" | "size" | "mark" | "reset" | "remove" | "delete";
 
 export function RoomDashboard({ initial }: { initial: RoomDetail }) {
   const t = useTranslations("room");
@@ -135,6 +141,9 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
 
   const student = room.students.find((s) => s.id === openId); // gone from the room: the panel closes
   const paused = room.status === "paused";
+  const quiz = analyseQuiz(room.students);
+  const report = useClassReport(room.id, refresh);
+  const reportProps = { room, quiz, state: report, enough: room.students.filter((s) => s.completed > 0).length >= MIN_FINISHED, disabled: !hydrated, onOpen: () => openTab("report") };
 
   /** Runs one button's work; `work` returns false when the student or room is already gone. */
   function run(j: Job, work: () => Promise<boolean | void>) {
@@ -164,6 +173,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
       if (!(await setClassSizeAction(room.id, text))) return false;
       setNotice(t("settings.sizeSaved"));
     });
+  const mark = (item: ReviewItem, correct: boolean) => run("mark", () => markQuizAnswerAction(room.id, item.studentId, item.phase, item.question, correct));
   const confirmed = () =>
     run(confirm!.kind, async () => {
       if (confirm!.kind === "delete") return deleteRoomAction(room.id);
@@ -242,7 +252,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
 
       {tab === "class" && (
         <>
-          <Overview room={room} />
+          <Overview room={room} quiz={quiz} />
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
             <section aria-labelledby="students" className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-border px-4 py-3">
@@ -267,7 +277,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
                 />
               )}
             </section>
-            <ReportPanel />
+            <ReportPanel {...reportProps} />
           </div>
           <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
             <span className={cn("size-2 shrink-0 rounded-full", offline ? "bg-warning" : "bg-success")} aria-hidden="true" />
@@ -278,9 +288,9 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
           </p>
         </>
       )}
-      {tab === "report" && <ReportPanel wide />}
-      {tab === "ideas" && <ComingSoon kind="ideasWall" onBack={() => openTab("class")} />}
-      {tab === "quiz" && <ComingSoon kind="quizTab" onBack={() => openTab("class")} />}
+      {tab === "report" && <ReportPanel {...reportProps} wide />}
+      {tab === "ideas" && (room.students.some((s) => s.idea) ? <IdeasWall students={room.students} /> : <EmptyTab kind="ideasWall" onBack={() => openTab("class")} />)}
+      {tab === "quiz" && (quiz.all.before ? <QuizTab quiz={quiz} disabled={!hydrated || pending} onMark={mark} /> : <EmptyTab kind="quizTab" onBack={() => openTab("class")} />)}
       {tab === "settings" && (
         <RoomSettings
           room={room}
@@ -361,7 +371,7 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
 }
 
 /** The four numbers at the top. All of them are counted from the students' saved work. */
-function Overview({ room }: { room: RoomDetail }) {
+function Overview({ room, quiz: { before, after, waiting } }: { room: RoomDetail; quiz: QuizAnalysis }) {
   const t = useTranslations("room");
   const format = useFormatter();
   const { students } = room;
@@ -396,8 +406,19 @@ function Overview({ room }: { room: RoomDetail }) {
         change={room.ideas.today ? t("ideasToday", { count: room.ideas.today }) : t("noneToday")}
         icon={<Lightbulb className="size-6" aria-hidden="true" />}
       />
-      {/* Quiz results are saved (quiz_results); the before and after numbers come here in Phase 11. */}
-      <StatCard tone="violet" label={t("statQuiz")} value="—" change={t("statQuizSoon")} icon={<TrendingUp className="size-6" aria-hidden="true" />} />
+      <StatCard
+        tone="violet"
+        label={t("statQuiz")}
+        value={before === null || after === null ? "—" : format.number(after - before, { maximumFractionDigits: 1, signDisplay: "exceptZero" })}
+        unit={before !== null && after !== null && t("statQuizUnit")}
+        change={
+          <>
+            {before === null || after === null ? t("statQuizNone") : t("statQuizFrom", { before: format.number(before, { maximumFractionDigits: 1 }), after: format.number(after, { maximumFractionDigits: 1 }) })}
+            {waiting > 0 && <span className="block text-warning">{t("quizTab.waiting", { count: waiting })}</span>}
+          </>
+        }
+        icon={<TrendingUp className="size-6" aria-hidden="true" />}
+      />
     </div>
   );
 }
@@ -444,9 +465,9 @@ function NewPin({ pin }: { pin: string }) {
   );
 }
 
-/** One student's answers, loaded when their panel opens. "failed": no internet or a server problem. */
+/** One student's choices and answers, loaded when their panel opens. "failed": no internet or a server problem. */
 function useAnswers(roomId: string, studentId: string) {
-  const [answers, setAnswers] = useState<StudentAnswer[] | "loading" | "failed">("loading");
+  const [answers, setAnswers] = useState<DescribedWork | "loading" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const stop = new AbortController();
@@ -455,8 +476,8 @@ function useAnswers(roomId: string, studentId: string) {
     fetch(`/teacher/rooms/${roomId}/students/${studentId}/answers`, { cache: "no-store", signal: stop.signal })
       .then(async (answer) => {
         if (!answer.ok || answer.redirected) throw new Error(`HTTP ${answer.status}`);
-        const list: StudentAnswer[] = await answer.json();
-        if (!left) setAnswers(list);
+        const work: DescribedWork = await answer.json();
+        if (!left) setAnswers(work);
       })
       .catch(() => !left && setAnswers("failed"))
       .finally(() => clearTimeout(timer));
@@ -541,7 +562,9 @@ function StudentPanel({
         <ol className="divide-y divide-border rounded-card border border-border">
           {CHAPTER_KEYS.map((key, i) => {
             const { status } = student.chapters[i];
-            const mine = Array.isArray(answers) ? answers.filter((a) => a.chapter === i + 1) : [];
+            const work = typeof answers === "object" ? answers : null;
+            const mine = work?.answers.filter((a) => a.chapter === i + 1) ?? [];
+            const choices = work?.choices.filter((c) => c.chapter === i + 1) ?? [];
             return (
               <li key={key} className="flex flex-col gap-3 px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
@@ -553,8 +576,9 @@ function StudentPanel({
                     {t(`chapterStatus.${status}`)}
                   </Badge>
                 </div>
+                {choices.map((c, n) => <ChoiceCard key={n} choice={c} />)}
                 {mine.map((a, n) => <AnswerCard key={n} answer={a} forTeacher />)}
-                {Array.isArray(answers) && mine.length === 0 && (status === "done" || status === "started") && (
+                {work && !mine.length && !choices.length && (status === "done" || status === "started") && (
                   <p className="text-sm text-text-subtle">{t("noAnswers")}</p>
                 )}
               </li>
@@ -562,6 +586,7 @@ function StudentPanel({
           })}
         </ol>
       </section>
+      <QuizWork quiz={student.quiz} />
 
       {children}
       <div className="flex flex-col gap-2">

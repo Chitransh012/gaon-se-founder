@@ -4,9 +4,13 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import type { createClient } from "@aws-amplifygen3/backend-client-js";
 import { CHAPTER_COUNT } from "@/lib/chapters";
+import { buildPlan, type FounderPlan } from "@/lib/ending/plan";
+import type { Phase } from "@/lib/quiz/quiz";
+import type { ScoredAnswer } from "@/lib/quiz/score";
+import type { ClassReport } from "@/lib/report/report";
 import { loadChapter } from "@/lib/story/chapter-files";
 import { openChapter } from "@/lib/story/progress";
-import { listAnswers, type StoredAnswer } from "@/lib/story/store";
+import { listAnswers, listChoices, type StoredAnswer, type StoredChoice } from "@/lib/story/store";
 import { isUuid } from "@/lib/uuid";
 
 type TeacherDb = ReturnType<typeof createClient>;
@@ -71,6 +75,10 @@ export interface RoomStudent {
   completed: number;
   /** Founder Points, all chapters together. */
   points: number;
+  /** Their quizzes, with what was right. */
+  quiz: Partial<Record<Phase, ScoredAnswer[]>>;
+  /** For the Ideas Wall: the problem they chose and their first small step. Null: neither yet. Safe to show to the class. */
+  idea: Pick<FounderPlan, "problem" | "step"> | null;
 }
 
 export interface RoomDetail extends Room {
@@ -82,6 +90,8 @@ export interface RoomDetail extends Room {
   joinedToday: number;
   /** The students' own business ideas: their "founder plan" answers, one in each chapter. */
   ideas: { total: number; today: number };
+  /** The newest AI Class Report. */
+  report: (ClassReport & { generatedAt: string }) | null;
   /** The server's clock, so "2 minutes ago" is right even if the teacher's phone clock isn't. */
   now: string;
 }
@@ -89,11 +99,15 @@ export interface RoomDetail extends Room {
 /** One room with its students, sorted by nickname. Null: no such room, or not hers. */
 export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | null> {
   if (!isUuid(id)) return null;
-  const { data, error } = await db
-    .from("rooms")
-    .select("id, name, code, status, class_size, students(id, nickname, avatar, created_at, last_active_at, progress(chapter, last_scene, completed_at, founder_points), prompt_answers(prompt_type, created_at))")
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data, error }, reports] = await Promise.all([
+    db
+      .from("rooms")
+      .select("id, name, code, status, class_size, students(id, nickname, avatar, created_at, last_active_at, progress(chapter, last_scene, completed_at, founder_points), prompt_answers(chapter, prompt_type, picked_option, text, created_at), quiz_results(phase, answers))")
+      .eq("id", id)
+      .maybeSingle(),
+    db.from("class_reports").select("report, generated_at").eq("room_id", id).order("generated_at", { ascending: false }).limit(1),
+  ]);
+  if (reports.error) throw new Error(`Could not load the report: ${reports.error.code} ${reports.error.message}`);
   if (error) throw new Error(`Could not load the room: ${error.code} ${error.message}`);
   if (!data) return null;
 
@@ -104,8 +118,10 @@ export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | 
     created_at: string;
     last_active_at: string;
     progress: { chapter: number; last_scene: string | null; completed_at: string | null; founder_points: number }[];
-    prompt_answers: { prompt_type: string; created_at: string }[];
+    prompt_answers: (Pick<StoredAnswer, "chapter" | "prompt_type" | "picked_option" | "text"> & { created_at: string })[];
+    quiz_results: { phase: Phase; answers: ScoredAnswer[] }[];
   };
+  const [latest] = reports.data as { report: ClassReport; generated_at: string }[];
   const { students: rows, class_size: classSize, ...room } = data as Room & { class_size: number | null; students: Row[] };
   const stories = await Promise.all(Array.from({ length: CHAPTER_COUNT }, (_, i) => loadChapter(i + 1)));
   const now = new Date();
@@ -130,6 +146,8 @@ export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | 
         chapters,
         completed: chapters.filter((c) => c.status === "done").length,
         points: s.progress.reduce((sum, p) => sum + p.founder_points, 0),
+        quiz: Object.fromEntries(s.quiz_results.map((q) => [q.phase, q.answers])),
+        idea: ideaOf(s.prompt_answers),
       };
     })
     .sort((a, b) => a.nickname.localeCompare(b.nickname, "hi", { numeric: true }));
@@ -142,19 +160,34 @@ export async function loadRoom(db: TeacherDb, id: string): Promise<RoomDetail | 
     averageCompleted: students.length ? total / students.length : 0,
     joinedToday: rows.filter((s) => isToday(s.created_at)).length,
     ideas: { total: ideas.length, today: ideas.filter((a) => isToday(a.created_at)).length },
+    report: latest ? { ...latest.report, generatedAt: latest.generated_at } : null,
     now: now.toISOString(),
   };
+}
+
+/** From the answers, not from the finished plan: the wall fills up from Chapter 1 on. */
+function ideaOf(answers: Pick<StoredAnswer, "chapter" | "prompt_type" | "picked_option" | "text">[]): RoomStudent["idea"] {
+  if (!answers.some((a) => a.prompt_type === "founder_plan" && a.chapter <= 2)) return null;
+  const { problem, step } = buildPlan(answers);
+  return { problem, step };
 }
 
 /** The calendar day in India, whatever clock the server runs on. */
 const indianDate = (time: Date) => time.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-/** What one student answered, in the order of the story. Null: not in this room, or not hers. */
-export async function loadAnswers(db: TeacherDb, roomId: string, studentId: string): Promise<StoredAnswer[] | null> {
+export interface StudentWork {
+  answers: StoredAnswer[];
+  choices: StoredChoice[];
+}
+
+/** What one student answered and chose, in the order of the story. Null: not in this room, or not hers. */
+export async function loadWork(db: TeacherDb, roomId: string, studentId: string): Promise<StudentWork | null> {
   if (!isUuid(roomId) || !isUuid(studentId)) return null;
   const { data, error } = await db.from("students").select("id").eq("id", studentId).eq("room_id", roomId).maybeSingle();
   if (error) throw new Error(`Could not load the student: ${error.code} ${error.message}`);
-  return data ? listAnswers(db, studentId) : null;
+  if (!data) return null;
+  const [answers, choices] = await Promise.all([listAnswers(db, studentId), listChoices(db, studentId)]);
+  return { answers, choices };
 }
 
 // These four return false when nothing changed: the room or student is already gone, or was

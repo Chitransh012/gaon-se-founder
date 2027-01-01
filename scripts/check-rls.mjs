@@ -220,7 +220,15 @@ async function main() {
   await refused("Student", "writes their own coach reply", S.from("coach_replies").insert({ answer_id: anS, reply_text: "x" }).select("id"));
   for (const [who, client] of [["Student", S], ["Teacher A", A], ["Signed out", anon]])
     await refused(who, "uses up the AI calls", client.rpc("claim_ai_call", { p_student: null, p_student_limit: 1, p_daily_limit: 1 }));
+  for (const [who, client] of [["Student", S], ["Teacher A", A], ["Signed out", anon]])
+    await refused(who, "uses up a room's class reports", client.rpc("claim_class_report", { p_room: roomA, p_room_limit: 1, p_daily_limit: 1 }));
   await refused("Student", "reads the AI counters", S.from("ai_calls_per_day").select("day"));
+  await refused("Teacher A", "reads the report counters", A.from("report_calls_per_room").select("day"));
+  for (const [who, client] of [["Student", S], ["Teacher A", A], ["Teacher B", B], ["Signed out", anon]]) {
+    await refused(who, "writes a class report", client.from("class_reports").insert({ room_id: roomA, report: { progress: "made up" } }).select("id"));
+    await refused(who, "changes a class report", client.from("class_reports").update({ report: {} }).eq("id", rpA).select("id"));
+    await refused(who, "deletes a class report", client.from("class_reports").delete().eq("id", rpA).select("id"));
+  }
   await refused("Student", "reads own PIN hash", S.from("students").select("id, pin_hash"));
 
   // ===== Signed-out visitor: demo data only =====

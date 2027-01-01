@@ -331,7 +331,6 @@
     "noneFinished": "No chapter finished yet",
     "ideasToday": "{count} new today",
     "statQuiz": "Quiz improvement",
-    "statQuizSoon": "Shows after the quizzes are ready",
     "studentCount": "{count, plural, one {# student} other {# students}}",
     "points": "Founder Points",
     "pointsValue": "{points} pts",
@@ -341,7 +340,6 @@
     "pickTitle": "Reset whose PIN?",
     "pickText": "Choose the student who forgot their PIN.",
     "resetTitle": "Reset the PIN of {name}?",
-    "comingSoon": "Coming soon",
     "tabs": {
       "class": "Class Dashboard",
       "report": "AI Class Report",
@@ -352,23 +350,78 @@
     "report": {
       "title": "AI Class Report",
       "by": "by Gemini",
+      "summarise": "Summarise my class",
+      "refresh": "Refresh report",
+      "writing": "Writing the report…",
+      "wait": "This takes up to half a minute.",
+      "open": "Read the full report",
+      "writtenAt": "Written on {time}",
+      "otherLanguage": "This report is in Hindi. Refresh it to get one in English.",
+      "check": "AI can make mistakes. Check the students’ own answers before you act on this. Nicknames are never sent to the AI.",
       "emptyTitle": "No report yet",
-      "emptyText": "Once students finish chapters, Gemini will read the class’s answers and write a short report for you here.",
+      "emptyText": "Gemini reads the class’s answers and writes a short report for you.",
+      "notEnoughTitle": "Not enough activity yet",
       "inside": "What the report will tell you",
+      "progress": "How the class is doing",
       "themes": "Top problems students noticed",
       "highlights": "Class highlights",
+      "encourage": "Who may like some encouragement",
+      "encourageFixed": "A few kind words from you would help them take the next step.",
+      "encourageNone": "Nobody in particular right now.",
       "confusion": "Where students got confused",
+      "confusionNone": "No choice needed many tries.",
       "activity": "An activity to try next",
-      "scores": "Quiz scores, before and after"
+      "scores": "Quiz scores, before and after",
+      "scoresLine": "Quiz: {before} → {after} out of 3 on average",
+      "problems": {
+        "notEnough": "The report is ready to be written once at least 2 students have finished a chapter.",
+        "roomLimit": "This class has had its 10 reports for today. You can make a new one tomorrow.",
+        "dailyLimit": "The AI has reached its limit for today. Please try again tomorrow.",
+        "offline": "No internet. Check your connection and try again.",
+        "failed": "The report couldn’t be written this time. Please try again."
+      }
     },
     "ideasWall": {
       "title": "The wall is waiting for ideas",
       "text": "Once students finish chapters, their business ideas will appear here as cards, ready to show to the class.",
-      "hint": "Until then, press “View answers” next to a student to read what they wrote."
+      "hint": "Until then, press “View answers” next to a student to read what they wrote.",
+      "heading": "Ideas Wall",
+      "count": "{count, plural, one {# student has} other {# students have}} shared an idea.",
+      "missing": "{count, plural, one {# student hasn’t} other {# students haven’t}} yet.",
+      "problem": "Problem: {problem}",
+      "problems": {
+        "water": "Water",
+        "transport": "Transport",
+        "phone": "Phone and internet",
+        "money": "Money and jobs",
+        "other": "Something else"
+      },
+      "idea": "My idea to start small",
+      "noIdea": "Coming in Chapter 2",
+      "hiddenIdea": "Can’t be shown here. Open “View answers” to read it."
     },
     "quizTab": {
       "title": "No quiz results yet",
-      "text": "Once students finish chapters and take the quizzes, you will see here how much they learned, before and after."
+      "text": "Once students finish chapters and take the quizzes, you will see here how much they learned, before and after.",
+      "chartTitle": "Average score out of {total}",
+      "bothCount": "{count, plural, one {# student} other {# students}} took both quizzes. Only they are compared.",
+      "onlyBefore": "{count, plural, one {# student has} other {# students have}} taken the first quiz. Nobody has taken the final quiz yet.",
+      "before": "Before the story",
+      "after": "After the story",
+      "perQuestion": "Students who got each question right",
+      "tipAverage": "{phase}: {value} out of {total}",
+      "tipQuestion": "{phase}: {n} of {count} students",
+      "asTable": "Show as a table",
+      "question": "Question",
+      "averageRow": "Average score out of {total}",
+      "outOf": "{n} of {count}",
+      "reviewTitle": "Answers for you to check",
+      "waiting": "{count, plural, one {# answer} other {# answers}} to check",
+      "reviewNone": "Nothing to check. The AI could check every answer.",
+      "reviewText": "The AI couldn’t check these. They don’t count as right until you mark them. You can change your mark later.",
+      "markOf": "Mark the answer of {name}",
+      "right": "Right",
+      "wrong": "Wrong"
     },
     "toDashboard": "Go to Class Dashboard",
     "settings": {
@@ -389,7 +442,21 @@
     "answersFailed": "Couldn’t load the answers.",
     "tryAgain": "Try again",
     "noAnswers": "No answers yet",
-    "noneToday": "None new today"
+    "noneToday": "None new today",
+    "statQuizNone": "Shows when a student has taken both quizzes",
+    "statQuizUnit": "points",
+    "statQuizFrom": "{before} → {after} out of 3",
+    "work": {
+      "first": "First pick:",
+      "final": "Then:",
+      "strong": "Strong first pick",
+      "tries": "{count, plural, one {# try} other {# tries}}",
+      "quiz": "Quiz, before and after",
+      "noQuiz": "No quiz taken yet",
+      "right": "Right",
+      "wrong": "Not right",
+      "waiting": "Waiting for you to check"
+    }
   },
   "demo": {
     "title": "Try Gaon Se Founder",

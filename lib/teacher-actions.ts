@@ -1,12 +1,14 @@
 "use server";
 
 // Server actions for teacher accounts. They run as the signed-in teacher (their JWT),
-// never as service_role, so the database's row-level security still applies.
+// so the database's row-level security applies. Only the quiz mark is then saved by the server
+// (lib/quiz/review.ts), after a read as the teacher has shown that the quiz is her own student's.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createRoom, setClassSize, setRoomStatus } from "@/lib/backend/rooms";
 import { dbAs, getSession } from "@/lib/backend/server";
 import { readOwnProfile, requireTeacher } from "@/lib/backend/teacher";
+import { markQuizAnswer } from "@/lib/quiz/review";
 import { cleanClassSize, cleanRoomName } from "@/lib/room-name";
 import { isUuid } from "@/lib/uuid";
 
@@ -31,6 +33,12 @@ export async function setClassSizeAction(roomId: string, sizeInput: string): Pro
   const { db } = await requireTeacher();
   const size = cleanClassSize(sizeInput);
   return isUuid(roomId) && size !== undefined && setClassSize(db, roomId, size);
+}
+
+/** Marks a quiz answer the AI couldn't check. False: gone, not hers, or not an answer she can mark. */
+export async function markQuizAnswerAction(roomId: string, studentId: string, phase: string, question: string, correct: boolean): Promise<boolean> {
+  const { db } = await requireTeacher();
+  return markQuizAnswer(db, roomId, studentId, phase, question, correct);
 }
 
 export type SetupResult = { ok: false; reason: "signedOut" | "notVerified" | "failed" };

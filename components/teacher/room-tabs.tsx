@@ -1,6 +1,5 @@
-// What the room page shows besides the student list: the AI report panel, the tabs whose feature
-// comes in Phase 11 (report, ideas wall and quiz analysis), and the room's settings.
-import { ArrowLeft, ChartColumn, CircleHelp, Lightbulb, Pause, Play, Sparkles, Star, Target, Trash2, Zap, type LucideIcon } from "lucide-react";
+// The room page's settings, and what the Ideas Wall and Quiz Analysis tabs show while they are empty.
+import { ArrowLeft, ChartColumn, Lightbulb, Pause, Play, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -12,54 +11,12 @@ import type { RoomDetail } from "@/lib/backend/rooms";
 import { cn } from "@/lib/cn";
 import { CLASS_SIZE_MAX, cleanClassSize } from "@/lib/room-name";
 
-const REPORT_PARTS = [
-  ["themes", Target, "text-coral-soft"],
-  ["highlights", Star, "text-amber"],
-  ["confusion", CircleHelp, "text-pink"],
-  ["activity", Zap, "text-teal"],
-  ["scores", ChartColumn, "text-indigo"],
-] as const satisfies readonly (readonly [string, LucideIcon, string])[];
-
-/** The glowing AI panel. Beside the student list, and alone (`wide`) in its own tab. */
-export function ReportPanel({ wide = false }: { wide?: boolean }) {
-  const t = useTranslations("room");
-  return (
-    <section aria-labelledby="report" className="overflow-hidden rounded-card frame-ai">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-violet/30 bg-linear-to-r from-teal/25 via-violet/25 to-coral/25 px-4 py-3">
-        <h2 id="report" className="text-lg font-semibold">{t("report.title")}</h2>
-        <span className="flex items-center gap-1.5 text-sm font-semibold text-ai">
-          <Sparkles className="size-4" aria-hidden="true" />
-          {t("report.by")}
-        </span>
-      </div>
-      <div className={cn("flex flex-col gap-5 p-4", wide && "md:grid md:grid-cols-2 md:items-center md:gap-10 md:p-8")}>
-        <div className="flex flex-col items-center gap-2 py-2 text-center">
-          <Medallion icon={<Sparkles className="size-8" aria-hidden="true" />} tone="from-violet/40 to-coral/25 text-ai" />
-          <h3 className="mt-1 text-lg font-semibold">{t("report.emptyTitle")}</h3>
-          <p className="max-w-sm text-text-muted">{t("report.emptyText")}</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-text-muted">{t("report.inside")}</h3>
-          <ul className="divide-y divide-border rounded-control border border-border bg-bg/50">
-            {REPORT_PARTS.map(([part, Icon, tone]) => (
-              <li key={part} className="flex items-center gap-3 px-3 py-2.5">
-                <Icon className={cn("size-5 shrink-0", tone)} aria-hidden="true" />
-                {t(`report.${part}`)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const Medallion = ({ icon, tone }: { icon: ReactNode; tone: string }) => (
   <span className={cn("flex size-16 items-center justify-center rounded-full bg-linear-to-br ring-8 ring-white/4", tone)}>{icon}</span>
 );
 
-/** A tab whose feature isn't built yet: what will be here, and the way back to what is. */
-export function ComingSoon({ kind, onBack }: { kind: "ideasWall" | "quizTab"; onBack: () => void }) {
+/** Nobody has an idea or a quiz yet: what will be here, and the way back to the class. */
+export function EmptyTab({ kind, onBack }: { kind: "ideasWall" | "quizTab"; onBack: () => void }) {
   const t = useTranslations("room");
   const ideas = kind === "ideasWall";
   const Icon = ideas ? Lightbulb : ChartColumn;
@@ -77,7 +34,6 @@ export function ComingSoon({ kind, onBack }: { kind: "ideasWall" | "quizTab"; on
           <Medallion icon={<Icon className="size-8" aria-hidden="true" />} tone="from-indigo/40 to-magenta/25 text-indigo" />
         )}
       </span>
-      <Badge tone="ai">{t("comingSoon")}</Badge>
       <h2 className="text-xl font-semibold">{t(`${kind}.title`)}</h2>
       <p className="max-w-md text-text-muted">{t(`${kind}.text`)}</p>
       {ideas && <p className="max-w-md text-text-muted">{t("ideasWall.hint")}</p>}

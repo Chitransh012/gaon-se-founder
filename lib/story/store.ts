@@ -122,6 +122,21 @@ export async function loadReplies(db: StudentDb, studentId: string, chapter: num
   return Object.fromEntries(rows.flatMap((r) => { const reply = one(r.coach_replies); return reply ? [[r.prompt_type, reply.reply_text]] : []; }));
 }
 
+export interface StoredChoice {
+  chapter: number;
+  choice_no: number;
+  first_pick: string;
+  final_pick: string | null;
+  tries: number;
+}
+
+/** Every choice one student made. `db`: the student or their teacher. */
+export async function listChoices(db: StudentDb, studentId: string): Promise<StoredChoice[]> {
+  const { data, error } = await db.from("choices").select("chapter, choice_no, first_pick, final_pick, tries").eq("student_id", studentId);
+  must("load the choices", error);
+  return (data as StoredChoice[]).sort((a, b) => a.chapter - b.chapter || a.choice_no - b.choice_no);
+}
+
 export interface StoredAnswer {
   chapter: number;
   prompt_type: PromptType;

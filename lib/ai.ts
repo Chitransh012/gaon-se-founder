@@ -13,8 +13,9 @@ import {
   ThinkingLevel,
   Type,
   type SafetySetting,
+  type Schema,
 } from "@google/genai";
-import { claimAiCall, type Claim } from "@/lib/coach/records";
+import { claimAiCall, claimReportCall, type Claim } from "@/lib/coach/records";
 import type { ModelReply } from "@/lib/safety";
 
 /** The one place the model name lives. Gemini 3.5 Flash-Lite (stable). */
@@ -25,6 +26,9 @@ const MAX_OUTPUT_TOKENS = 300;
 
 /** Nobody waits longer than this for the AI. */
 const TIMEOUT_MS = 15_000;
+
+/** A reply with a shape (the class report) is longer. The hosting stops every request after 60 seconds. */
+const LONG = { maxOutputTokens: 4000, timeoutMs: 40_000 };
 
 /**
  * Gemini's own filters, for every text harm category. They understand Hindi. Medium, not the strictest
@@ -102,32 +106,49 @@ export function toModelReply(response: GeminiResponseLike): ModelReply {
   return { text, blockedByModel: false };
 }
 
+/** The shape of a JSON reply, in our own words so that no other file depends on the provider. Every field is required. */
+export type JsonShape =
+  | { type: "string"; description: string }
+  | { type: "list"; of: JsonShape; max: number }
+  | { type: "object"; fields: Record<string, JsonShape> };
+
+/** Gemini's own way to say it (responseSchema). */
+export function toSchema(shape: JsonShape): Schema {
+  if (shape.type === "string") return { type: Type.STRING, description: shape.description };
+  if (shape.type === "list") return { type: Type.ARRAY, items: toSchema(shape.of), maxItems: String(shape.max) };
+  const names = Object.keys(shape.fields);
+  return { type: Type.OBJECT, properties: Object.fromEntries(names.map((n) => [n, toSchema(shape.fields[n])])), required: names, propertyOrdering: names };
+}
+
 export interface GenerateOptions {
-  /** Who the call counts for: a student's id, or null for a call that isn't a student's. */
-  countFor: string | null;
+  /** Who the call counts for: a student's id, a room (its class report), or null for neither. */
+  countFor: string | { room: string } | null;
   /** The rules for the AI, kept apart from what the student wrote. */
   system?: string;
   /** The reply must be JSON with exactly this one field, true or false. Still check it: a reply can be cut off. */
   yesNoField?: string;
+  /** The reply must be JSON in this shape, and may be long. Still check it. */
+  shape?: JsonShape;
 }
 
 /**
  * Send a text prompt to the AI with Gemini's safety filters on. Every call is counted first, so
  * no part of the app can go past the daily limits. It throws at a limit, on an error and after
- * 15 seconds. The log gets numbers only, never the prompt, the reply or the key.
+ * 15 seconds (40 with a shape). The log gets numbers only, never the prompt, the reply or the key.
  */
-export async function generateText(prompt: string, { countFor, system, yesNoField }: GenerateOptions): Promise<ModelReply> {
+export async function generateText(prompt: string, { countFor, system, yesNoField, shape }: GenerateOptions): Promise<ModelReply> {
   const started = Date.now();
   const log = (fields: object) => console.info(JSON.stringify({ event: "ai_call", model: AI_MODEL, ms: Date.now() - started, ...fields }));
   try {
-    const claim = await claimAiCall(countFor);
+    const claim = await (typeof countFor === "object" && countFor ? claimReportCall(countFor.room) : claimAiCall(countFor));
     if (claim !== "ok") throw new AiLimitError(claim);
     const response = await getClient().models.generateContent({
       model: AI_MODEL,
       contents: prompt,
       config: {
         systemInstruction: system,
-        maxOutputTokens: MAX_OUTPUT_TOKENS,
+        maxOutputTokens: shape ? LONG.maxOutputTokens : MAX_OUTPUT_TOKENS,
+        ...(shape && { responseMimeType: "application/json", responseSchema: toSchema(shape) }),
         ...(yesNoField && {
           responseMimeType: "application/json",
           responseSchema: { type: Type.OBJECT, properties: { [yesNoField]: { type: Type.BOOLEAN } }, required: [yesNoField] },
@@ -135,7 +156,7 @@ export async function generateText(prompt: string, { countFor, system, yesNoFiel
         safetySettings: SAFETY_SETTINGS,
         // The lowest level there is: short replies need no long thinking, and students are waiting.
         thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
-        abortSignal: AbortSignal.timeout(TIMEOUT_MS),
+        abortSignal: AbortSignal.timeout(shape ? LONG.timeoutMs : TIMEOUT_MS),
         // No "retryOptions": a retry would be a second call that our counter doesn't know about.
       },
     });

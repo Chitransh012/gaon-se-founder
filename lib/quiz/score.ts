@@ -14,6 +14,8 @@ export interface ScoredAnswer {
   answer: string | number;
   /** Null: not scored, the teacher has to review it. */
   correct: boolean | null;
+  /** The AI couldn't check it, and the teacher marked it (lib/quiz/review.ts). */
+  markedBy?: "teacher";
 }
 export interface ScoredQuiz {
   answers: ScoredAnswer[];

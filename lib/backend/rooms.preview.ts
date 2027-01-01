@@ -7,7 +7,7 @@ import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { joinRoom } from "@/lib/students/accounts";
-import { createRoom, deleteRoom, listRooms, loadAnswers, loadRoom, newRoomCode, removeStudent, setClassSize, setRoomStatus } from "./rooms";
+import { createRoom, deleteRoom, listRooms, loadRoom, loadWork, newRoomCode, removeStudent, setClassSize, setRoomStatus } from "./rooms";
 
 process.env.AWS_PROFILE = "gsf";
 process.env.AWS_REGION = "ap-south-1";
@@ -118,13 +118,13 @@ it("the dashboard shows real progress; only the owner can see, pause, remove or 
   expect(chapters(1)).toEqual([["done", 100], ["done", 100], ["done", 100], ["started", 46], ["locked", 0]]);
   expect(room?.students.map((s) => s.points)).toEqual([0, 100]);
   expect(room).toMatchObject({ joinedToday: 2, ideas: { total: 2, today: 2 } });
-  expect((await loadAnswers(a, id, nehaId))?.map((x) => [x.chapter, x.prompt_type, x.picked_option, x.text])).toEqual([
+  expect((await loadWork(a, id, nehaId))?.answers.map((x) => [x.chapter, x.prompt_type, x.picked_option, x.text])).toEqual([
     [1, "what_would_you", "family", null],
     [1, "founder_plan", "water", "मम्मी को"],
     [2, "founder_plan", null, "पानी की बोतल"],
   ]);
-  expect(await loadAnswers(a, id, arjunId)).toEqual([]);
-  expect(await loadAnswers(a, (await createRoom(a, "Other room")).id, nehaId)).toBeNull();
+  expect(await loadWork(a, id, arjunId)).toEqual({ answers: [], choices: [] });
+  expect(await loadWork(a, (await createRoom(a, "Other room")).id, nehaId)).toBeNull();
   expect(room?.averageCompleted).toBe(1.5);
 
   // Last active: move both into the past, then only Neha opens a page.
@@ -138,7 +138,7 @@ it("the dashboard shows real progress; only the owner can see, pause, remove or 
   // Another signed-in person, and a student in the room, can do none of it.
   for (const other of [b, arjun]) {
     expect(await loadRoom(other, id)).toBeNull();
-    expect(await loadAnswers(other, id, nehaId)).toBeNull();
+    expect(await loadWork(other, id, nehaId)).toBeNull();
     expect(await setRoomStatus(other, id, "paused")).toBe(false);
     expect(await setClassSize(other, id, 1)).toBe(false);
     expect(await removeStudent(other, nehaId)).toBe(false);
