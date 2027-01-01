@@ -32,7 +32,11 @@
   - 7.3: Chapter 3 "Money Math": 7 story and choice scenes, lesson card, 2 prompts; money board and shop counters with coins, business box, repair kit, kitchen background and prompts with two pick-lists
   - 7.4: Chapter 4 "Everything Goes Wrong": 10 story and choice scenes, lesson card, 2 prompts; new character Dadi and her home, shop banner, phone message, counters that can fall, business box that can empty
   - 7.5: Chapter 5 "Flight to the City": 10 story and choice scenes, 4 job cards, lesson card, 2 prompts; showcase stage, village road, Phone Mitra on a cycle; on phones, Next stays above the bottom bar on job cards, lessons and prompts in every chapter
-- **Next step:** Phase 8: the AI coach replies to the students' prompt answers (through `lib/ai.ts` and `lib/safety.ts`).
+  - UI polish A: clean transparent logo (`public/brand/logo-clean.png`; the original is in `design/brand-source/`), animated logo and scroll reveals on the home page (`components/home/`), footer on the home and demo pages (`components/site-footer.tsx`)
+- **Next steps, in this order:**
+  - UI polish B: teacher dashboard like "teacher dashboard" in `design/references/`, with real data only
+  - UI polish C: student map like "student dashboard" in `design/references/`
+  - Phase 8: the AI coach replies to the students' prompt answers (through `lib/ai.ts` and `lib/safety.ts`)
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
