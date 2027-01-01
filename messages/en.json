@@ -46,13 +46,11 @@
       "done": "completed",
       "progress": "in progress",
       "current": "current chapter",
-      "locked": "locked"
+      "locked": "locked",
+      "open": "not started"
     },
     "required": "required",
-    "activeNow": "Active now",
-    "chaptersDone": "{done} of {total} chapters",
-    "view": "View",
-    "viewStudent": "View {name}"
+    "activeNow": "Active now"
   },
   "nav": {
     "main": "Main",
@@ -279,11 +277,9 @@
     "reopenedNotice": "Room is open again.",
     "pausedInfo": "This room is paused. No one new can join, and students can only read their notebook.",
     "statJoined": "Students joined",
-    "statProgress": "Average chapters completed",
-    "statProgressBar": "Class average",
-    "statIdeas": "Ideas submitted",
-    "statIdeasSoon": "Counting starts when the chapters are ready.",
-    "progressTitle": "Students",
+    "statProgress": "Avg. chapter progress",
+    "statIdeas": "Business ideas submitted",
+    "progressTitle": "Student progress",
     "emptyTitle": "No students yet.",
     "emptyText": "Share code {code}.",
     "updated": "Updated at {time}. Refreshes every 30 seconds.",
@@ -291,12 +287,12 @@
     "close": "Close",
     "cancel": "Cancel",
     "joinedOn": "Joined on",
-    "workTitle": "Choices and answers",
-    "workSoon": "This student's choices and answers will show here, chapter by chapter, once the chapters are ready.",
+    "workTitle": "Answers",
     "chapterStatus": {
       "done": "Completed",
       "started": "Started",
-      "new": "Not started"
+      "open": "Not started",
+      "locked": "Locked"
     },
     "resetPin": "Reset PIN",
     "resetting": "Making a new PIN…",
@@ -313,7 +309,76 @@
     "deleteHelp": "Finished with this class? Deleting the room removes it and all its student data.",
     "deleteTitle": "Delete {name}?",
     "deleteWarning": "All student data will be removed permanently: {count, plural, one {# student} other {# students}} and all their work. This can't be undone.",
-    "gone": "This student or room is no longer here."
+    "gone": "This student or room is no longer here.",
+    "updatedManual": "Updated at {time}. Auto-refresh is off.",
+    "autoRefresh": "Auto-refresh",
+    "everySeconds": "every 30 s",
+    "roomActions": "Room actions",
+    "resetStudentPin": "Reset student PIN",
+    "joinedToday": "+{count} joined today",
+    "finishedChapter": "{count, plural, one {# student} other {# students}} finished Ch {n}",
+    "noneFinished": "No chapter finished yet",
+    "ideasToday": "{count} new today",
+    "statQuiz": "Quiz improvement",
+    "statQuizSoon": "Shows after the quizzes are ready",
+    "studentCount": "{count, plural, one {# student} other {# students}}",
+    "points": "Founder Points",
+    "pointsValue": "{points} pts",
+    "viewAnswers": "View answers",
+    "viewAnswersOf": "View answers of {name}",
+    "resetPinOf": "Reset PIN of {name}",
+    "pickTitle": "Reset whose PIN?",
+    "pickText": "Choose the student who forgot their PIN.",
+    "resetTitle": "Reset the PIN of {name}?",
+    "comingSoon": "Coming soon",
+    "tabs": {
+      "class": "Class Dashboard",
+      "report": "AI Class Report",
+      "ideas": "Ideas Wall",
+      "quiz": "Quiz Analysis",
+      "settings": "Room Settings"
+    },
+    "report": {
+      "title": "AI Class Report",
+      "by": "by Gemini",
+      "emptyTitle": "No report yet",
+      "emptyText": "Once students finish chapters, Gemini will read the class’s answers and write a short report for you here.",
+      "inside": "What the report will tell you",
+      "themes": "Top problems students noticed",
+      "highlights": "Class highlights",
+      "confusion": "Where students got confused",
+      "activity": "An activity to try next",
+      "scores": "Quiz scores, before and after"
+    },
+    "ideasWall": {
+      "title": "The wall is waiting for ideas",
+      "text": "Once students finish chapters, their business ideas will appear here as cards, ready to show to the class.",
+      "hint": "Until then, press “View answers” next to a student to read what they wrote."
+    },
+    "quizTab": {
+      "title": "No quiz results yet",
+      "text": "Once students finish chapters and take the quizzes, you will see here how much they learned, before and after."
+    },
+    "toDashboard": "Go to Class Dashboard",
+    "settings": {
+      "details": "Room details",
+      "name": "Room name",
+      "code": "Room code",
+      "status": "Status",
+      "access": "Who can play",
+      "openInfo": "This room is open. Students can join with the code and play.",
+      "danger": "Delete this room",
+      "size": "Class size (optional)",
+      "sizeHelp": "How many students are in this class? Leave it empty to hide it.",
+      "sizeWrong": "Write a whole number from 1 to {max}, or leave it empty.",
+      "save": "Save",
+      "sizeSaved": "Class size saved."
+    },
+    "answersLoading": "Loading answers…",
+    "answersFailed": "Couldn’t load the answers.",
+    "tryAgain": "Try again",
+    "noAnswers": "No answers yet",
+    "noneToday": "None new today"
   },
   "demo": {
     "title": "Try Gaon Se Founder",

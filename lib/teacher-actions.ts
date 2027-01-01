@@ -4,10 +4,10 @@
 // never as service_role, so the database's row-level security still applies.
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createRoom, setRoomStatus } from "@/lib/backend/rooms";
+import { createRoom, setClassSize, setRoomStatus } from "@/lib/backend/rooms";
 import { dbAs, getSession } from "@/lib/backend/server";
 import { readOwnProfile, requireTeacher } from "@/lib/backend/teacher";
-import { cleanRoomName } from "@/lib/room-name";
+import { cleanClassSize, cleanRoomName } from "@/lib/room-name";
 import { isUuid } from "@/lib/uuid";
 
 /** Creates a room for the signed-in teacher. Null: the name is empty or too long. */
@@ -24,6 +24,13 @@ export async function createRoomAction(nameInput: string): Promise<{ name: strin
 export async function setRoomPausedAction(roomId: string, paused: boolean): Promise<boolean> {
   const { db } = await requireTeacher();
   return isUuid(roomId) && setRoomStatus(db, roomId, paused === true ? "paused" : "open");
+}
+
+/** Empty text: no class size. False: not a size we accept, or the room is gone or isn't hers. */
+export async function setClassSizeAction(roomId: string, sizeInput: string): Promise<boolean> {
+  const { db } = await requireTeacher();
+  const size = cleanClassSize(sizeInput);
+  return isUuid(roomId) && size !== undefined && setClassSize(db, roomId, size);
 }
 
 export type SetupResult = { ok: false; reason: "signedOut" | "notVerified" | "failed" };

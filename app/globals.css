@@ -119,6 +119,14 @@
 @utility bg-gradient-cta {
   background-image: var(--gradient-cta);
 }
+/* The glowing frame around the AI panel: brand colours as the border, a soft glow outside. */
+@utility frame-ai {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    linear-gradient(150deg, #2dd4bf, #818cf8 35%, #d946ef 65%, #ff6b4a) border-box;
+  box-shadow: 0 0 28px rgb(192 132 252 / 0.22), 0 0 8px rgb(255 107 74 / 0.18);
+}
 @utility bg-gradient-brand {
   background-image: var(--gradient-brand);
 }

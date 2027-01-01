@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { newRoomCode } from "./backend/rooms";
-import { cleanRoomName, ROOM_NAME_MAX } from "./room-name";
+import { CLASS_SIZE_MAX, cleanClassSize, cleanRoomName, ROOM_NAME_MAX } from "./room-name";
 import { cleanRoomCode } from "./students/rules";
 
 describe("room code", () => {
@@ -21,5 +21,14 @@ describe("room name", () => {
   });
   it.each(["", "   ", "a".repeat(ROOM_NAME_MAX + 1), null, 6])("%s is refused", (name) => {
     expect(cleanRoomName(name)).toBeNull();
+  });
+});
+
+describe("class size", () => {
+  it.each([["32", 32], [" 1 ", 1], ["३२", 32], [String(CLASS_SIZE_MAX), CLASS_SIZE_MAX], ["", null], ["  ", null]])("%j is %s", (text, size) => {
+    expect(cleanClassSize(text)).toBe(size);
+  });
+  it.each(["0", "-5", "3.5", "1e2", "abc", String(CLASS_SIZE_MAX + 1), 32, null])("%j is refused", (input) => {
+    expect(cleanClassSize(input)).toBeUndefined();
   });
 });

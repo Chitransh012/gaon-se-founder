@@ -1,16 +1,19 @@
-import { ChevronRight } from "lucide-react";
+"use client";
+
+import { KeyRound } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { StudentAvatar } from "@/components/student/pictures";
-import { CHAPTER_COUNT } from "@/lib/chapters";
+import type { ChapterStatus, StudentChapter } from "@/lib/backend/rooms";
+import { ChapterChip, type ChapterState } from "./badge";
 import { Button } from "./button";
-import { ProgressBar } from "./progress";
 
 export interface StudentRow {
   id: string;
   nickname: string;
   avatar: string | null;
-  /** Chapters finished, 0 to 5. */
-  completed: number;
+  /** Chapters 1 to 5, in order. */
+  chapters: StudentChapter[];
+  points: number;
   lastActiveAt: string;
 }
 
@@ -22,27 +25,70 @@ export function useLastActive(now: string) {
     Date.parse(now) - Date.parse(time) < 2 * 60_000 ? t("activeNow") : format.relativeTime(new Date(time), new Date(now));
 }
 
-function Progress({ completed }: { completed: number }) {
-  const t = useTranslations("ui");
-  return <ProgressBar value={(completed / CHAPTER_COUNT) * 100} label={t("chaptersDone", { done: completed, total: CHAPTER_COUNT })} showValue={false} />;
+const chipState: Record<ChapterStatus, ChapterState> = { done: "done", started: "progress", open: "open", locked: "locked" };
+
+function Chapters({ chapters }: { chapters: StudentChapter[] }) {
+  return (
+    <span className="flex gap-1 max-md:justify-between">
+      {chapters.map((c, i) => (
+        <ChapterChip key={i} chapter={i + 1} state={chipState[c.status]} progress={c.percent} />
+      ))}
+    </span>
+  );
 }
 
 /**
  * The class list. md and up: a real table. Phones: the same data as a stacked card list, so
- * there is never sideways scrolling. The whole row can be tapped; the button is for keyboards.
+ * there is never sideways scrolling. The whole row can be tapped; the buttons are for keyboards.
  */
-export function StudentTable({ students, now, onOpen }: { students: StudentRow[]; now: string; onOpen?: (id: string) => void }) {
+export function StudentTable({
+  students,
+  now,
+  onOpen,
+  onReset,
+  disabled,
+}: {
+  students: StudentRow[];
+  now: string;
+  onOpen?: (id: string) => void;
+  onReset?: (id: string) => void;
+  disabled?: boolean;
+}) {
   const t = useTranslations("ui");
+  const tr = useTranslations("room");
+  const format = useFormatter();
   const lastActive = useLastActive(now);
-  const open = (s: StudentRow, className?: string) => (
-    <Button aria-label={t("viewStudent", { name: s.nickname })} className={className}>
-      {t("view")}
-      <ChevronRight className="size-5" aria-hidden="true" />
-    </Button>
+  const actions = (s: StudentRow, className: string) => (
+    <>
+      <Button
+        aria-label={tr("viewAnswersOf", { name: s.nickname })}
+        disabled={disabled}
+        onClick={(e) => {
+          e.stopPropagation();
+          onOpen?.(s.id);
+        }}
+        className={className}
+      >
+        {tr("viewAnswers")}
+      </Button>
+      <Button
+        variant="ghost"
+        aria-label={tr("resetPinOf", { name: s.nickname })}
+        disabled={disabled}
+        onClick={(e) => {
+          e.stopPropagation();
+          onReset?.(s.id);
+        }}
+        className={className}
+      >
+        <KeyRound className="size-4 shrink-0 md:hidden" aria-hidden="true" />
+        {tr("resetPin")}
+      </Button>
+    </>
   );
   return (
-    <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
-      {/* Phones: card list */}
+    <>
+      {/* Phones: one card per student */}
       <ul className="divide-y divide-border md:hidden">
         {students.map((s) => (
           <li key={s.id} onClick={() => onOpen?.(s.id)} className="flex cursor-pointer flex-col gap-3 p-4 active:bg-surface-2">
@@ -52,41 +98,48 @@ export function StudentTable({ students, now, onOpen }: { students: StudentRow[]
                 <p className="font-semibold wrap-anywhere">{s.nickname}</p>
                 <p className="text-sm text-text-muted">{lastActive(s.lastActiveAt)}</p>
               </div>
-              {open(s)}
+              <p className="shrink-0 text-right leading-tight">
+                <span className="block font-bold text-amber tabular-nums">{format.number(s.points)}</span>
+                <span className="text-xs text-text-muted">{tr("points")}</span>
+              </p>
             </div>
-            <Progress completed={s.completed} />
+            <Chapters chapters={s.chapters} />
+            <div className="grid grid-cols-2 gap-2">{actions(s, "px-2! text-sm!")}</div>
           </li>
         ))}
       </ul>
 
       {/* Tablet and up: table */}
-      <table className="hidden w-full text-left md:table">
-        <thead className="bg-surface-2 text-sm text-text-muted">
+      <table className="hidden w-full text-left text-sm md:table">
+        <thead className="bg-surface-2 text-text-muted">
           <tr>
-            <th scope="col" className="px-4 py-3 font-semibold">{t("student")}</th>
-            <th scope="col" className="w-2/5 px-4 py-3 font-semibold">{t("chapters")}</th>
-            <th scope="col" className="px-4 py-3 font-semibold">{t("lastActive")}</th>
-            <th scope="col" className="px-4 py-3 font-semibold">
-              <span className="sr-only">{t("actions")}</span>
-            </th>
+            <th scope="col" className="py-3 pr-2 pl-4 font-semibold">{t("student")}</th>
+            <th scope="col" className="px-2 py-3 font-semibold">{t("chapters")}</th>
+            <th scope="col" className="px-2 py-3 text-right font-semibold">{tr("points")}</th>
+            <th scope="col" className="px-2 py-3 font-semibold">{t("lastActive")}</th>
+            <th scope="col" className="py-3 pr-4 pl-2 font-semibold">{t("actions")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
           {students.map((s) => (
             <tr key={s.id} onClick={() => onOpen?.(s.id)} className="cursor-pointer hover:bg-surface-2/60">
-              <th scope="row" className="px-4 py-3 font-semibold">
-                <span className="flex items-center gap-3 wrap-anywhere">
+              <th scope="row" className="py-3 pr-2 pl-4 text-base font-semibold">
+                <span className="flex min-w-34 items-center gap-2.5 wrap-anywhere">
                   <StudentAvatar avatar={s.avatar} name={s.nickname} />
                   {s.nickname}
                 </span>
               </th>
-              <td className="px-4 py-3"><Progress completed={s.completed} /></td>
-              <td className="px-4 py-3 text-text-muted">{lastActive(s.lastActiveAt)}</td>
-              <td className="px-4 py-3 text-right">{open(s)}</td>
+              <td className="px-2 py-3"><Chapters chapters={s.chapters} /></td>
+              <td className="px-2 py-3 text-right font-semibold text-amber tabular-nums">{format.number(s.points)}</td>
+              <td className="px-2 py-3 text-text-muted">{lastActive(s.lastActiveAt)}</td>
+              <td className="w-px py-3 pr-4 pl-2">
+                {/* Narrow on purpose: two words on two lines, so both buttons fit beside each other. */}
+                <span className="flex gap-1">{actions(s, "w-min px-2.5! text-sm! leading-tight")}</span>
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </>
   );
 }

@@ -157,6 +157,7 @@ async function main() {
   await sees("Teacher A", A, "class_reports", [rpA, rpD]);
   await allowed("Teacher A", "pauses her room", A.from("rooms").update({ status: "paused" }).eq("id", roomA).select("id"));
   await allowed("Teacher A", "reopens her room", A.from("rooms").update({ status: "open" }).eq("id", roomA).select("id"));
+  await allowed("Teacher A", "sets her class size", A.from("rooms").update({ class_size: 32 }).eq("id", roomA).select("id"));
   const roomT = (await allowed("Teacher A", "creates a second room", A.from("rooms").insert({ name: "Temp", code: roomCode() }).select("id")))?.id;
   await allowed("Teacher A", "deletes that room", A.from("rooms").delete().eq("id", roomT).select("id"));
   await refused("Teacher A", "makes her room a demo room (is_demo)", A.from("rooms").update({ is_demo: true }).eq("id", roomA).select("id"));
@@ -171,6 +172,7 @@ async function main() {
     await sees("Teacher B", B, t, []);
   }
   await refused("Teacher B", "pauses Teacher A's room", B.from("rooms").update({ status: "paused" }).eq("id", roomA).select("id"));
+  await refused("Teacher B", "sets Teacher A's class size", B.from("rooms").update({ class_size: 1 }).eq("id", roomA).select("id"));
   await refused("Teacher B", "deletes Teacher A's room", B.from("rooms").delete().eq("id", roomA).select("id"));
   await refused("Teacher B", "creates a room owned by Teacher A", B.from("rooms").insert({ name: "Fake", code: roomCode(), teacher_id: users["teacher-a"].id }).select("id"));
   await refused("Teacher B", "removes Teacher A's student", B.from("students").delete().eq("id", stS).select("id"));

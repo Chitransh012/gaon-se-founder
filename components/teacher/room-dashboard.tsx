@@ -1,9 +1,10 @@
 "use client";
 
-import { KeyRound, Lightbulb, Pause, Play, RefreshCw, Trash2, UserMinus, Users, X } from "lucide-react";
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { ChartColumn, FileText, KeyRound, LayoutGrid, Lightbulb, Pause, Play, RefreshCw, Settings, Sparkles, TrendingUp, UserMinus, Users, X, type LucideIcon } from "lucide-react";
+import { unstable_rethrow, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import type { StudentAnswer } from "@/app/teacher/rooms/[id]/students/[studentId]/answers/route";
 import { PIN_ART, StudentAvatar } from "@/components/student/pictures";
 import { FormAlert } from "@/components/teacher-auth/form-alert";
 import { RoomCode } from "@/components/ui/app-header";
@@ -13,6 +14,7 @@ import { Card, StatCard } from "@/components/ui/card";
 import { CopyCodeButton } from "@/components/ui/copy-button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Tabs } from "@/components/ui/navigation";
 import { ProgressBar } from "@/components/ui/progress";
 import { StudentTable, useLastActive } from "@/components/ui/student-table";
 import type { RoomDetail, RoomStudent } from "@/lib/backend/rooms";
@@ -20,14 +22,24 @@ import { CHAPTER_COUNT, CHAPTER_KEYS } from "@/lib/chapters";
 import { cn } from "@/lib/cn";
 import { deleteRoomAction, removeStudentAction, resetPinAction } from "@/lib/student-actions";
 import { PIN_PICTURES } from "@/lib/students/rules";
-import { setRoomPausedAction } from "@/lib/teacher-actions";
+import { setClassSizeAction, setRoomPausedAction } from "@/lib/teacher-actions";
 import { useHydrated } from "@/lib/use-hydrated";
+import { ComingSoon, ReportPanel, RoomSettings } from "./room-tabs";
 
 const REFRESH_MS = 30_000;
 const icon = "size-5";
 
-/** Keeps the room's data fresh: every 30 seconds while the page is on screen, and on request. */
-function useRoom(initial: RoomDetail) {
+const TABS = [
+  ["class", LayoutGrid],
+  ["report", Sparkles],
+  ["ideas", Lightbulb],
+  ["quiz", FileText],
+  ["settings", Settings],
+] as const satisfies readonly (readonly [string, LucideIcon])[];
+type Tab = (typeof TABS)[number][0];
+
+/** Keeps the room's data fresh: every 30 seconds while the page is on screen (if `auto`), and on request. */
+function useRoom(initial: RoomDetail, auto: boolean) {
   const router = useRouter();
   const [room, setRoom] = useState(initial);
   const [loading, setLoading] = useState(false);
@@ -60,7 +72,17 @@ function useRoom(initial: RoomDetail) {
     }
   }, [initial.id, router]);
 
+  // Leaving the page drops an answer that is still on its way.
+  useEffect(
+    () => () => {
+      latest.current?.abort();
+      latest.current = null;
+    },
+    [],
+  );
+
   useEffect(() => {
+    if (!auto) return;
     let last = Date.now();
     // In a hidden tab or a locked phone it waits, and catches up when the teacher comes back.
     const check = () => {
@@ -73,16 +95,14 @@ function useRoom(initial: RoomDetail) {
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
-      latest.current?.abort();
-      latest.current = null;
     };
-  }, [refresh]);
+  }, [auto, refresh]);
 
   return { room, loading, offline, refresh };
 }
 
-type Confirm = { kind: "remove"; student: RoomStudent } | { kind: "delete" };
-type Job = "status" | "reset" | "remove" | "delete";
+type Confirm = { kind: "remove" | "reset"; student: RoomStudent } | { kind: "delete" };
+type Job = "status" | "size" | "reset" | "remove" | "delete";
 
 export function RoomDashboard({ initial }: { initial: RoomDetail }) {
   const t = useTranslations("room");
@@ -90,9 +110,20 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
   const te = useTranslations("authErrors");
   const format = useFormatter();
   const hydrated = useHydrated();
-  const { room, loading, offline, refresh } = useRoom(initial);
+  const tn = useTranslations("nav");
+  const [auto, setAuto] = useState(true);
+  const { room, loading, offline, refresh } = useRoom(initial, auto);
+
+  // The open tab is in the address (?tab=ideas), so Back, reload and a shared link all work.
+  const pathname = usePathname();
+  const asked = useSearchParams().get("tab");
+  const tab: Tab = TABS.find(([id]) => id === asked)?.[0] ?? "class";
+  const openTab = (id: Tab) => {
+    if (id !== tab) window.history.pushState(null, "", id === "class" ? pathname : `${pathname}?tab=${id}`);
+  };
 
   const [openId, setOpenId] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false); // choosing whose PIN to reset
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [newPin, setNewPin] = useState<{ name: string; pin: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -127,16 +158,22 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
       if (!(await setRoomPausedAction(room.id, !paused))) return false;
       setNotice(t(paused ? "reopenedNotice" : "pausedNotice"));
     });
-  const resetPin = (s: RoomStudent) =>
-    run("reset", async () => {
-      const pin = await resetPinAction(s.id);
-      if (!pin) return false;
-      setNewPin({ name: s.nickname, pin });
+  const saveSize = (text: string) =>
+    run("size", async () => {
+      if (!(await setClassSizeAction(room.id, text))) return false;
+      setNotice(t("settings.sizeSaved"));
     });
   const confirmed = () =>
     run(confirm!.kind, async () => {
       if (confirm!.kind === "delete") return deleteRoomAction(room.id);
       const { id, nickname } = confirm!.student;
+      if (confirm!.kind === "reset") {
+        const pin = await resetPinAction(id);
+        setConfirm(null);
+        if (!pin) return false;
+        setNewPin({ name: nickname, pin });
+        return;
+      }
       const removed = await removeStudentAction(id);
       setConfirm(null);
       setOpenId(null);
@@ -151,83 +188,143 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
   const alert = error && <FormAlert>{error}</FormAlert>;
   return (
     <>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col items-start gap-2">
-          <h1 className="text-2xl font-bold wrap-anywhere lg:text-3xl">{room.name}</h1>
+      <Card className="flex flex-col gap-4 bg-linear-to-r from-indigo/10 to-transparent md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <h1 className="text-2xl font-bold wrap-anywhere">{room.name}</h1>
           <Badge tone={paused ? "warning" : "success"}>{tr(paused ? "paused" : "open")}</Badge>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <RoomCode code={room.code} />
-          <Button
-            variant={paused ? "teal" : "warning"}
-            onClick={togglePause}
-            disabled={!hydrated || pending}
-            loading={busy("status")}
-            icon={paused ? <Play className={icon} aria-hidden="true" /> : <Pause className={icon} aria-hidden="true" />}
-          >
-            {t(paused ? "reopen" : "pause")}
-          </Button>
-          <Button onClick={() => void refresh()} disabled={!hydrated || loading} icon={<RefreshCw className={cn(icon, loading && "animate-spin")} aria-hidden="true" />}>
-            {t("refresh")}
-          </Button>
+        <div className="flex shrink-0 flex-col gap-4 md:items-end md:gap-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <RoomCode code={room.code} />
+            <AutoRefresh on={auto} onChange={setAuto} disabled={!hydrated} />
+          </div>
+          <div role="group" aria-label={t("roomActions")} className="grid grid-cols-2 gap-2 border-t border-border pt-4 sm:flex sm:flex-wrap md:border-0 md:pt-0">
+            <Button
+              variant={paused ? "teal" : "warning"}
+              onClick={togglePause}
+              disabled={!hydrated || pending}
+              loading={busy("status")}
+              icon={paused ? <Play className={icon} aria-hidden="true" /> : <Pause className={icon} aria-hidden="true" />}
+              className="max-sm:px-2"
+            >
+              {t(paused ? "reopen" : "pause")}
+            </Button>
+            <Button onClick={() => void refresh()} disabled={!hydrated || loading} icon={<RefreshCw className={cn(icon, loading && "animate-spin")} aria-hidden="true" />} className="max-sm:px-2 sm:order-last">
+              {t("refresh")}
+            </Button>
+            <Button onClick={() => setPicking(true)} disabled={!hydrated || pending || room.students.length === 0} icon={<KeyRound className={icon} aria-hidden="true" />} className="max-sm:col-span-2">
+              {t("resetStudentPin")}
+            </Button>
+          </div>
         </div>
-      </div>
+      </Card>
 
       {!student && !confirm && alert}
       {notice && <FormAlert tone="success">{notice}</FormAlert>}
-      {paused && !notice && (
+      {paused && !notice && tab !== "settings" && (
         <p className="flex items-start gap-2 rounded-control border border-warning/30 bg-warning-tint px-3 py-3 text-warning">
           <Pause className="mt-1 size-4 shrink-0" aria-hidden="true" />
           <span>{t("pausedInfo")}</span>
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label={t("statJoined")} value={room.students.length} icon={<Users className="size-6" aria-hidden="true" />} />
-        <StatCard label={t("statProgress")} value={format.number(room.averageCompleted, { maximumFractionDigits: 1 })} unit={`/ ${CHAPTER_COUNT}`}>
-          <ProgressBar value={(room.averageCompleted / CHAPTER_COUNT) * 100} label={t("statProgressBar")} />
-        </StatCard>
-        {/* Nothing saves ideas yet: count them here when the chapters do. */}
-        <StatCard label={t("statIdeas")} value={0} change={t("statIdeasSoon")} icon={<Lightbulb className="size-6" aria-hidden="true" />} />
-      </div>
+      <Tabs
+        label={tn("teacherSections")}
+        items={TABS.map(([id, Icon]) => ({
+          label: t(`tabs.${id}`),
+          icon: <Icon className="size-5 shrink-0" aria-hidden="true" />,
+          href: id === "class" ? pathname : `${pathname}?tab=${id}`,
+          active: id === tab,
+          onSelect: () => openTab(id),
+        }))}
+      />
 
-      <section aria-labelledby="students" className="flex flex-col gap-3">
-        <h2 id="students" className="text-xl font-semibold">{t("progressTitle")}</h2>
-        {room.students.length > 0 ? (
-          <StudentTable students={room.students} now={room.now} onOpen={(id) => { setError(null); setOpenId(id); }} />
-        ) : (
-          <EmptyState
-            icon={<Users className="size-7" aria-hidden="true" />}
-            title={t("emptyTitle")}
-            description={t("emptyText", { code: room.code })}
-            action={<CopyCodeButton code={room.code} full />}
-          />
-        )}
-        <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
-          <span className={cn("size-2 shrink-0 rounded-full", offline ? "bg-warning" : "bg-success")} aria-hidden="true" />
-          {/* The server and the browser may put a different kind of space before AM/PM. */}
-          <span role={offline ? "status" : undefined} suppressHydrationWarning>
-            {t(offline ? "offline" : "updated", { time: format.dateTime(new Date(room.now), { hour: "numeric", minute: "2-digit" }) })}
-          </span>
-        </p>
-      </section>
+      {tab === "class" && (
+        <>
+          <Overview room={room} />
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
+            <section aria-labelledby="students" className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-border px-4 py-3">
+                <h2 id="students" className="text-lg font-semibold">{t("progressTitle")}</h2>
+                {room.students.length > 0 && <p className="text-sm text-text-muted">{t("studentCount", { count: room.students.length })}</p>}
+              </div>
+              {room.students.length > 0 ? (
+                <StudentTable
+                  students={room.students}
+                  now={room.now}
+                  disabled={!hydrated || pending}
+                  onOpen={(id) => { setError(null); setOpenId(id); }}
+                  onReset={(id) => ask({ kind: "reset", student: room.students.find((s) => s.id === id)! })}
+                />
+              ) : (
+                <EmptyState
+                  className="border-0! bg-transparent! shadow-none!"
+                  icon={<Users className="size-7" aria-hidden="true" />}
+                  title={t("emptyTitle")}
+                  description={t("emptyText", { code: room.code })}
+                  action={<CopyCodeButton code={room.code} full />}
+                />
+              )}
+            </section>
+            <ReportPanel />
+          </div>
+          <p className={cn("flex items-center gap-2 text-sm", offline ? "text-warning" : "text-text-subtle")}>
+            <span className={cn("size-2 shrink-0 rounded-full", offline ? "bg-warning" : "bg-success")} aria-hidden="true" />
+            {/* The server and the browser may put a different kind of space before AM/PM. */}
+            <span role={offline ? "status" : undefined} suppressHydrationWarning>
+              {t(offline ? "offline" : auto ? "updated" : "updatedManual", { time: format.dateTime(new Date(room.now), { hour: "numeric", minute: "2-digit" }) })}
+            </span>
+          </p>
+        </>
+      )}
+      {tab === "report" && <ReportPanel wide />}
+      {tab === "ideas" && <ComingSoon kind="ideasWall" onBack={() => openTab("class")} />}
+      {tab === "quiz" && <ComingSoon kind="quizTab" onBack={() => openTab("class")} />}
+      {tab === "settings" && (
+        <RoomSettings
+          room={room}
+          disabled={!hydrated || pending}
+          pausing={busy("status")}
+          onPause={togglePause}
+          saving={busy("size")}
+          onSaveSize={saveSize}
+          onDelete={() => ask({ kind: "delete" })}
+        />
+      )}
 
-      <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-text-muted">{t("deleteHelp")}</p>
-        <Button variant="danger" onClick={() => ask({ kind: "delete" })} disabled={!hydrated || pending} icon={<Trash2 className={icon} aria-hidden="true" />} className="shrink-0">
-          {t("deleteRoom")}
-        </Button>
-      </Card>
+      {picking && (
+        <Dialog title={t("pickTitle")} onClose={() => setPicking(false)}>
+          <p className="text-text-muted">{t("pickText")}</p>
+          <ul className="flex flex-col gap-2">
+            {room.students.map((s) => (
+              <li key={s.id}>
+                <Button
+                  onClick={() => {
+                    setPicking(false);
+                    ask({ kind: "reset", student: s });
+                  }}
+                  className="w-full justify-start! gap-3! py-1 text-left wrap-anywhere"
+                >
+                  <StudentAvatar avatar={s.avatar} name={s.nickname} />
+                  {s.nickname}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <Button variant="ghost" onClick={() => setPicking(false)}>{t("cancel")}</Button>
+        </Dialog>
+      )}
 
       {student && (
         <StudentPanel
+          key={student.id}
+          roomId={room.id}
           student={student}
           now={room.now}
           onClose={() => setOpenId(null)}
-          onReset={() => resetPin(student)}
+          onReset={() => ask({ kind: "reset", student })}
           onRemove={() => ask({ kind: "remove", student })}
           pending={pending}
-          resetting={busy("reset")}
         >
           {!confirm && alert}
         </StudentPanel>
@@ -235,16 +332,16 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
 
       {confirm && (
         <Dialog
-          title={confirm.kind === "delete" ? t("deleteTitle", { name: room.name }) : t("removeTitle", { name: confirm.student.nickname })}
+          title={confirm.kind === "delete" ? t("deleteTitle", { name: room.name }) : t(`${confirm.kind}Title`, { name: confirm.student.nickname })}
           onClose={() => !pending && setConfirm(null)}
         >
-          <p>{confirm.kind === "delete" ? t("deleteWarning", { count: room.students.length }) : t("removeWarning", { name: confirm.student.nickname })}</p>
+          <p>{confirm.kind === "delete" ? t("deleteWarning", { count: room.students.length }) : confirm.kind === "reset" ? t("resetHelp") : t("removeWarning", { name: confirm.student.nickname })}</p>
           {alert}
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
             {/* First, so it has the focus: pressing Enter by accident deletes nothing. */}
             <Button onClick={() => setConfirm(null)} disabled={pending}>{t("cancel")}</Button>
-            <Button variant="danger" onClick={confirmed} loading={busy(confirm.kind)}>
-              {t(confirm.kind === "delete" ? "deleteRoom" : "removeStudent")}
+            <Button variant={confirm.kind === "reset" ? "warning" : "danger"} onClick={confirmed} loading={busy(confirm.kind)} loadingLabel={confirm.kind === "reset" ? t("resetting") : undefined}>
+              {t(({ delete: "deleteRoom", remove: "removeStudent", reset: "resetPin" } as const)[confirm.kind])}
             </Button>
           </div>
         </Dialog>
@@ -259,6 +356,70 @@ export function RoomDashboard({ initial }: { initial: RoomDetail }) {
         </Dialog>
       )}
     </>
+  );
+}
+
+/** The four numbers at the top. All of them are counted from the students' saved work. */
+function Overview({ room }: { room: RoomDetail }) {
+  const t = useTranslations("room");
+  const format = useFormatter();
+  const { students } = room;
+  // The furthest chapter anyone has finished, and by how many.
+  const furthest = CHAPTER_KEYS.findLastIndex((_, i) => students.some((s) => s.chapters[i].status === "done"));
+  const finished = students.filter((s) => s.chapters[furthest]?.status === "done").length;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard
+        label={t("statJoined")}
+        value={format.number(students.length)}
+        unit={room.classSize !== null && `/ ${format.number(room.classSize)}`}
+        change={room.joinedToday ? t("joinedToday", { count: room.joinedToday }) : t("noneToday")}
+        icon={<Users className="size-6" aria-hidden="true" />}
+      />
+      <StatCard
+        tone="indigo"
+        label={t("statProgress")}
+        value={format.number(room.averageCompleted, { maximumFractionDigits: 1 })}
+        unit={`/ ${CHAPTER_COUNT}`}
+        icon={<ChartColumn className="size-6" aria-hidden="true" />}
+      >
+        <ProgressBar
+          value={(room.averageCompleted / CHAPTER_COUNT) * 100}
+          label={furthest < 0 ? t("noneFinished") : t("finishedChapter", { count: finished, n: furthest + 1 })}
+        />
+      </StatCard>
+      <StatCard
+        tone="coral"
+        label={t("statIdeas")}
+        value={format.number(room.ideas.total)}
+        change={room.ideas.today ? t("ideasToday", { count: room.ideas.today }) : t("noneToday")}
+        icon={<Lightbulb className="size-6" aria-hidden="true" />}
+      />
+      {/* Nothing saves quiz results yet (Phase 11). */}
+      <StatCard tone="violet" label={t("statQuiz")} value="—" change={t("statQuizSoon")} icon={<TrendingUp className="size-6" aria-hidden="true" />} />
+    </div>
+  );
+}
+
+function AutoRefresh({ on, onChange, disabled }: { on: boolean; onChange: (on: boolean) => void; disabled: boolean }) {
+  const t = useTranslations("room");
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className="flex min-h-tap cursor-pointer items-center gap-3 rounded-control px-1 text-left text-sm disabled:cursor-not-allowed"
+    >
+      <span className="flex flex-col leading-tight">
+        <span className="font-semibold">{t("autoRefresh")}</span>
+        <span className="text-text-muted">{t("everySeconds")}</span>
+      </span>
+      <span aria-hidden="true" className={cn("flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors", on ? "border-teal bg-teal/35" : "border-border-strong bg-input")}>
+        <span className={cn("size-5 rounded-full transition-transform", on ? "translate-x-5 bg-teal-soft" : "bg-text-muted")} />
+      </span>
+    </button>
   );
 }
 
@@ -282,23 +443,52 @@ function NewPin({ pin }: { pin: string }) {
   );
 }
 
+/** One student's answers, loaded when their panel opens. "failed": no internet or a server problem. */
+function useAnswers(roomId: string, studentId: string) {
+  const [answers, setAnswers] = useState<StudentAnswer[] | "loading" | "failed">("loading");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(new Error("timeout")), 20_000);
+    let left = false;
+    fetch(`/teacher/rooms/${roomId}/students/${studentId}/answers`, { cache: "no-store", signal: stop.signal })
+      .then(async (answer) => {
+        if (!answer.ok || answer.redirected) throw new Error(`HTTP ${answer.status}`);
+        const list: StudentAnswer[] = await answer.json();
+        if (!left) setAnswers(list);
+      })
+      .catch(() => !left && setAnswers("failed"))
+      .finally(() => clearTimeout(timer));
+    return () => {
+      left = true;
+      clearTimeout(timer);
+      stop.abort();
+    };
+  }, [roomId, studentId, attempt]);
+  const retry = () => {
+    setAnswers("loading");
+    setAttempt((n) => n + 1);
+  };
+  return { answers, retry };
+}
+
 function StudentPanel({
+  roomId,
   student,
   now,
   onClose,
   onReset,
   onRemove,
   pending,
-  resetting,
   children,
 }: {
+  roomId: string;
   student: RoomStudent;
   now: string;
   onClose: () => void;
   onReset: () => void;
   onRemove: () => void;
   pending: boolean;
-  resetting: boolean;
   children: React.ReactNode;
 }) {
   const t = useTranslations("room");
@@ -307,7 +497,8 @@ function StudentPanel({
   const tch = useTranslations("chapter");
   const format = useFormatter();
   const lastActive = useLastActive(now);
-  const tones = { done: "success", started: "info", new: "neutral" } as const;
+  const { answers, retry } = useAnswers(roomId, student.id);
+  const tones = { done: "success", started: "info", open: "neutral", locked: "neutral" } as const;
   return (
     <Dialog
       panel
@@ -323,6 +514,10 @@ function StudentPanel({
         <X className="size-6" aria-hidden="true" />
       </IconButton>
       <dl className="grid grid-cols-2 gap-3">
+        <div className="col-span-2">
+          <dt className="text-sm text-text-muted">{t("points")}</dt>
+          <dd className="font-semibold text-amber">{t("pointsValue", { points: format.number(student.points) })}</dd>
+        </div>
         <div>
           <dt className="text-sm text-text-muted">{tu("lastActive")}</dt>
           <dd className="font-semibold">{lastActive(student.lastActiveAt)}</dd>
@@ -335,25 +530,47 @@ function StudentPanel({
 
       <section aria-labelledby="work" className="flex flex-col gap-3">
         <h3 id="work" className="text-lg font-semibold">{t("workTitle")}</h3>
-        <p className="text-sm text-text-muted">{t("workSoon")}</p>
+        {answers === "loading" && <p role="status" className="text-text-muted">{t("answersLoading")}</p>}
+        {answers === "failed" && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="alert" className="text-danger">{t("answersFailed")}</p>
+            <Button onClick={retry}>{t("tryAgain")}</Button>
+          </div>
+        )}
         <ol className="divide-y divide-border rounded-card border border-border">
-          {CHAPTER_KEYS.map((key, i) => (
-            <li key={key} className="flex items-center justify-between gap-3 px-4 py-3">
-              <span className="flex flex-col">
-                <span className="text-sm text-text-muted">{tch("title", { n: i + 1 })}</span>
-                <span className="font-semibold">{tc(key)}</span>
-              </span>
-              <Badge tone={tones[student.chapters[i]]} icon={student.chapters[i] === "new" ? false : undefined} className="shrink-0">
-                {t(`chapterStatus.${student.chapters[i]}`)}
-              </Badge>
-            </li>
-          ))}
+          {CHAPTER_KEYS.map((key, i) => {
+            const { status } = student.chapters[i];
+            const mine = Array.isArray(answers) ? answers.filter((a) => a.chapter === i + 1) : [];
+            return (
+              <li key={key} className="flex flex-col gap-3 px-4 py-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="flex flex-col">
+                    <span className="text-sm text-text-muted">{tch("title", { n: i + 1 })}</span>
+                    <span className="font-semibold">{tc(key)}</span>
+                  </span>
+                  <Badge tone={tones[status]} icon={status === "open" ? false : undefined} className="shrink-0">
+                    {t(`chapterStatus.${status}`)}
+                  </Badge>
+                </div>
+                {mine.map((a, n) => (
+                  <div key={n} className="flex flex-col gap-1.5 rounded-control bg-surface-2 p-3">
+                    <p className="text-sm text-text-muted">{a.question}</p>
+                    {a.picks.length > 0 && <p className="font-semibold">{a.picks.join(" · ")}</p>}
+                    {a.text && <p className="border-l-2 border-teal pl-3 wrap-anywhere">{a.text}</p>}
+                  </div>
+                ))}
+                {Array.isArray(answers) && mine.length === 0 && (status === "done" || status === "started") && (
+                  <p className="text-sm text-text-subtle">{t("noAnswers")}</p>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </section>
 
       {children}
       <div className="flex flex-col gap-2">
-        <Button onClick={onReset} disabled={pending} loading={resetting} loadingLabel={t("resetting")} icon={<KeyRound className={icon} aria-hidden="true" />}>
+        <Button onClick={onReset} disabled={pending} icon={<KeyRound className={icon} aria-hidden="true" />}>
           {t("resetPin")}
         </Button>
         <p className="text-sm text-text-muted">{t("resetHelp")}</p>

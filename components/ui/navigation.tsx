@@ -6,6 +6,8 @@ export interface NavItem {
   icon: ReactNode;
   href: string;
   active?: boolean;
+  /** Opens it without loading a page; `href` still works in a new tab. */
+  onSelect?: () => void;
 }
 
 /** A bottom-nav item that does something (e.g. sign out) instead of opening a page. */
@@ -15,20 +17,29 @@ export interface NavAction {
   action: () => Promise<void>;
 }
 
-/** Section tabs (teacher dashboard). 48px items; active = teal text + underline. */
+/**
+ * Section tabs (teacher dashboard). Active = teal text + underline. Phones: one row of equal
+ * tabs, icon above the label; from `md` icon and label side by side.
+ */
 export function Tabs({ items, label }: { items: NavItem[]; label: string }) {
   return (
     <nav aria-label={label} className="border-b border-border">
-      <ul className="flex flex-wrap gap-x-1">
+      <ul className="grid auto-cols-fr grid-flow-col md:flex md:flex-wrap md:gap-x-1">
         {items.map((item) => (
           <li key={item.href}>
             <a
               href={item.href}
               aria-current={item.active ? "page" : undefined}
+              onClick={item.onSelect && ((e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey) return; // a new tab or window
+                e.preventDefault();
+                item.onSelect?.();
+              })}
               className={cn(
-                "flex min-h-tap items-center gap-2 border-b-2 px-3 text-sm font-semibold transition-colors",
+                "flex h-full min-h-tap flex-col items-center gap-1 border-b-2 px-0.5 py-2 text-center text-xs font-semibold transition-colors",
+                "md:flex-row md:gap-2 md:rounded-t-control md:px-3 md:text-left md:text-sm",
                 item.active
-                  ? "border-teal text-teal"
+                  ? "border-teal bg-linear-to-t from-teal/15 to-transparent text-teal"
                   : "border-transparent text-text-muted hover:text-text",
               )}
             >

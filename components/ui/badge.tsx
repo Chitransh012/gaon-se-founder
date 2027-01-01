@@ -1,4 +1,4 @@
-import { Check, CircleDot, Lock, Pause, Sparkles } from "lucide-react";
+import { Check, Circle, CircleDot, Lock, Pause, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -49,12 +49,13 @@ export function Badge({
   );
 }
 
-export type ChapterState = "done" | "progress" | "current" | "locked";
+export type ChapterState = "done" | "progress" | "current" | "open" | "locked";
 
 const chipStates: Record<ChapterState, string> = {
   done: "border-success/40 bg-success-tint text-success",
   progress: "border-border-strong bg-surface-2 text-text",
   current: "border-teal bg-info-tint text-info shadow-glow-teal",
+  open: "border-dashed border-border-strong bg-surface text-text-muted",
   locked: "border-border bg-surface text-text-subtle",
 };
 
@@ -75,7 +76,7 @@ export function ChapterChip({
       role="img"
       aria-label={t("chapterLabel", { n: chapter, state: t(`chapterState.${state}`) })}
       className={cn(
-        "inline-flex h-tap min-w-12 flex-col items-center justify-center gap-0.5 rounded-control border px-2 text-sm font-semibold",
+        "inline-flex h-tap min-w-11 flex-col items-center justify-center gap-0.5 rounded-control border px-1 text-sm font-semibold",
         chipStates[state],
       )}
     >
@@ -83,10 +84,11 @@ export function ChapterChip({
       {state === "done" && <Check className="size-4" aria-hidden="true" />}
       {state === "locked" && <Lock className="size-3.5" aria-hidden="true" />}
       {state === "progress" && (
-        <span className="h-1 w-7 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
-          <span className="block h-full bg-coral" style={{ width: `${progress}%` }} />
+        <span className="h-1.5 w-8 overflow-hidden rounded-full bg-border" aria-hidden="true">
+          <span className="block h-full rounded-full bg-coral" style={{ width: `${progress}%` }} />
         </span>
       )}
+      {state === "open" && <Circle className="size-3.5" aria-hidden="true" />}
       {state === "current" && <CircleDot className="size-3.5" aria-hidden="true" />}
     </span>
   );

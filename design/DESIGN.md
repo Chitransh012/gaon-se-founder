@@ -182,25 +182,27 @@ Disabled: 45 % opacity, `cursor-not-allowed`, `disabled` attribute.
 
 ### Cards — `Card`, `StatCard`
 - `Card`: `surface`, 1 px `border`, `rounded-card`, 16 px padding (24 px on `md`).
-- `StatCard` (teacher dashboard): eyebrow label (bilingual), big tabular number, small change line
-  ("+3 joined today"), optional progress bar or icon.
-- Highlight card (AI report, "play now"): add `shadow-glow-teal` or violet border.
+- `StatCard` (teacher dashboard): small label, big tabular number, small change line
+  ("+3 joined today"), optional progress bar, a faint colour `tone` and an icon in a gradient tile. A number
+  that doesn't exist yet is "—", never made up.
+- Highlight card ("play now"): add `shadow-glow-teal`. The AI report panel uses `frame-ai`: a brand-gradient
+  border with a soft glow, only for AI.
 
 ### Badges and chips — `Badge`, `ChapterChip`
 - `Badge`: pill, tint background + status text + icon: Completed ✓, Locked 🔒, Open, Active now,
   Paused.
 - `ChapterChip`: 48 px square-ish chip "Ch 1" with state — done (green check), in progress
-  (coral mini-bar), locked (lock icon, muted), current (teal glow).
+  (coral mini-bar: scenes behind them), open (dashed, not started), locked (lock icon, muted), current (teal glow).
 
 ### Progress — `ProgressBar`
 8 px track on `surface-3`, brand-gradient fill, label + percentage beside it, `role="progressbar"`
 with `aria-valuenow`.
 
 ### Tables — `StudentTable`
-- `md` and up: real `<table>`; `surface-2` header row with bilingual column names; rows 64 px;
-  numbers right-aligned `tabular-nums`; row actions as secondary buttons.
-- Columns: student (avatar + nickname), chapters 1–5 progress bar, last active, "View" button.
-  Tapping anywhere on a row opens the student's detail panel.
+- `md` and up: real `<table>`; `surface-2` header row; numbers right-aligned `tabular-nums`; the two row
+  actions side by side, two words on two lines.
+- Columns: student (avatar + nickname), five chapter chips, Founder Points, last active, View answers / Reset PIN.
+  Tapping anywhere on a row opens the student's panel with their answers. Reset PIN always asks first.
 - **Phones: the same data as a stacked card list** (one card per student). No horizontal scrolling.
 
 ### Dialogs — `Dialog`
@@ -222,9 +224,9 @@ with `aria-valuenow`.
   button. On phones these move into a row under the header.
 
 ### Navigation — `Tabs`, `BottomNav`
-- `Tabs` (teacher sections, sign-in Teacher/Student switch): 48 px items, active = teal text +
-  teal underline (or teal-tinted segment), icons + labels; scroll-free (wraps to a second line or
-  becomes a select on very narrow screens).
+- `Tabs` (teacher sections, sign-in Teacher/Student switch): at least 48 px, active = teal text +
+  teal underline (or teal-tinted segment), icons + labels; scroll-free (phones: one row of equal tabs,
+  icon above a 12 px label). The open tab is in the address (`?tab=ideas`).
 - `BottomNav` (student, phones): max 4 items — Map / नक्शा, Notebook / नोटबुक, Certificate /
   सर्टिफिकेट, Switch user; icon + bilingual label; active item teal with top indicator; respects
   the bottom safe area.
@@ -263,14 +265,14 @@ Logo at top → language toggle top-right → segmented control **Teacher Login 
   name, 4-digit PIN (numeric), primary "Join class / क्लास से जुड़ें".
 - Bottom hint chip pointing to the other mode.
 
-### Teacher dashboard (`/teacher`)
-Follows the "teacher dashboard" mockup.
-1. Header with class pill, amber room code, language toggle, bell, teacher chip.
-2. Tabs: Class Dashboard · AI Class Report · Ideas Wall · Quiz Analysis · Room Settings; room
-   actions on the right on `lg` (Pause Room = warning button, Reset Student PIN, Refresh), in an
-   actions row on phones.
-3. 4 stat cards: Students Joined (28/32), Avg. Chapter Progress (bar), Business Ideas Submitted,
-   Quiz Improvement. 1 column (phone) → 2 (`sm`) → 4 (`lg`).
+### Teacher dashboard (`/teacher/rooms/[id]`)
+Follows the "teacher dashboard" mockup, with real data only.
+1. Top card: room name and status pill, amber room code, auto-refresh switch, and the room actions (Pause
+   room = warning button, Reset student PIN, Refresh).
+2. Tabs: Class Dashboard · AI Class Report · Ideas Wall · Quiz Analysis · Room Settings (details, class size, pause,
+   delete). A tab whose feature isn't built yet says what will appear there, with a "Coming soon" pill.
+3. 4 stat cards: Students joined ("6", or "6 / 32" if the teacher set the class size), Avg. chapter progress (bar), Business ideas submitted (the "founder plan"
+   answers), Quiz improvement. 1 column (phone) → 2 (`sm`) → 4 (`lg`).
 4. Main area: Student Progress table (cards on phones) **+** AI Class Report panel (violet/coral
    glow border) — stacked on phones, 2/3 + 1/3 side by side on `lg`.
 5. Status footer line ("● Connected").

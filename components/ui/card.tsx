@@ -41,13 +41,21 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
   );
 }
 
-/** Teacher dashboard stat: label, big number, change line, optional extra. */
+const statTones = {
+  teal: { card: "from-teal/12", icon: "from-teal/35 to-indigo/20 text-teal-soft" },
+  indigo: { card: "from-indigo/15", icon: "from-indigo/40 to-violet/25 text-indigo" },
+  coral: { card: "from-coral/12", icon: "from-coral/35 to-amber/20 text-coral-soft" },
+  violet: { card: "from-violet/12", icon: "from-violet/35 to-magenta/20 text-violet" },
+};
+
+/** Teacher dashboard stat: label, big number, change line, icon in a gradient tile, optional extra. */
 export function StatCard({
   label,
   value,
   unit,
   change,
   icon,
+  tone = "teal",
   children,
 }: {
   label: ReactNode;
@@ -55,13 +63,16 @@ export function StatCard({
   unit?: ReactNode;
   change?: ReactNode;
   icon?: ReactNode;
+  tone?: keyof typeof statTones;
   children?: ReactNode;
 }) {
   return (
-    <Card className="flex flex-col gap-3">
+    <Card className={cn("flex flex-col gap-2 bg-linear-to-br to-transparent to-60%", statTones[tone].card)}>
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm text-text-muted">{label}</p>
-        {icon && <span className="text-coral-soft">{icon}</span>}
+        {icon && (
+          <span className={cn("-mt-1 -mr-1 flex size-11 shrink-0 items-center justify-center rounded-control bg-linear-to-br", statTones[tone].icon)}>{icon}</span>
+        )}
       </div>
       <p className="text-3xl font-bold tabular-nums">
         {value}

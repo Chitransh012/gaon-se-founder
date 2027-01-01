@@ -7,7 +7,7 @@ import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { joinRoom } from "@/lib/students/accounts";
-import { createRoom, deleteRoom, listRooms, loadRoom, newRoomCode, removeStudent, setRoomStatus } from "./rooms";
+import { createRoom, deleteRoom, listRooms, loadAnswers, loadRoom, newRoomCode, removeStudent, setClassSize, setRoomStatus } from "./rooms";
 
 process.env.AWS_PROFILE = "gsf";
 process.env.AWS_REGION = "ap-south-1";
@@ -89,7 +89,7 @@ async function join(code: string, nickname: string): Promise<Db> {
 
 it("the dashboard shows real progress; only the owner can see, pause, remove or delete", async () => {
   const { id, code } = await createRoom(a, "Dashboard");
-  expect(await loadRoom(a, id)).toMatchObject({ name: "Dashboard", code, status: "open", students: [], averageCompleted: 0 });
+  expect(await loadRoom(a, id)).toMatchObject({ name: "Dashboard", code, status: "open", classSize: null, students: [], averageCompleted: 0, joinedToday: 0, ideas: { total: 0, today: 0 } });
 
   const neha = await join(code, "Neha");
   const arjun = await join(code, "Arjun");
@@ -97,16 +97,34 @@ it("the dashboard shows real progress; only the owner can see, pause, remove or 
   const [nehaId, arjunId] = [await idOf(neha), await idOf(arjun)];
   const done = new Date().toISOString();
   const saved = await neha.from("progress").insert([
-    { student_id: nehaId, chapter: 1, completed_at: done },
-    { student_id: nehaId, chapter: 2, completed_at: done },
-    { student_id: nehaId, chapter: 3, completed_at: done },
-    { student_id: nehaId, chapter: 4 },
+    { student_id: nehaId, chapter: 1, completed_at: done, founder_points: 30 },
+    { student_id: nehaId, chapter: 2, completed_at: done, founder_points: 30 },
+    { student_id: nehaId, chapter: 3, completed_at: done, founder_points: 30 },
+    { student_id: nehaId, chapter: 4, last_scene: "answer-neha", founder_points: 10 }, // the 7th of 13 scenes
   ]).select("id");
   expect(saved.error).toBeNull();
+  const answer = (chapter: number, prompt_type: string, picked_option: string | null, text: string | null) => ({ student_id: nehaId, chapter, prompt_type, picked_option, text, language: "hi" });
+  const answered = await neha.from("prompt_answers").insert([
+    answer(2, "founder_plan", null, "पानी की बोतल"),
+    answer(1, "founder_plan", "water", "मम्मी को"),
+    answer(1, "what_would_you", "family", null),
+  ]).select("id");
+  expect(answered.error).toBeNull();
 
   const room = await loadRoom(a, id);
   expect(room?.students.map((s) => [s.nickname, s.avatar, s.completed])).toEqual([["Arjun", "bird", 0], ["Neha", "bird", 3]]);
-  expect(room?.students[1].chapters).toEqual(["done", "done", "done", "started", "new"]);
+  const chapters = (i: number) => room?.students[i].chapters.map((c) => [c.status, c.percent]);
+  expect(chapters(0)).toEqual([["open", 0], ["locked", 0], ["locked", 0], ["locked", 0], ["locked", 0]]);
+  expect(chapters(1)).toEqual([["done", 100], ["done", 100], ["done", 100], ["started", 46], ["locked", 0]]);
+  expect(room?.students.map((s) => s.points)).toEqual([0, 100]);
+  expect(room).toMatchObject({ joinedToday: 2, ideas: { total: 2, today: 2 } });
+  expect((await loadAnswers(a, id, nehaId))?.map((x) => [x.chapter, x.prompt_type, x.picked_option, x.text])).toEqual([
+    [1, "what_would_you", "family", null],
+    [1, "founder_plan", "water", "मम्मी को"],
+    [2, "founder_plan", null, "पानी की बोतल"],
+  ]);
+  expect(await loadAnswers(a, id, arjunId)).toEqual([]);
+  expect(await loadAnswers(a, (await createRoom(a, "Other room")).id, nehaId)).toBeNull();
   expect(room?.averageCompleted).toBe(1.5);
 
   // Last active: move both into the past, then only Neha opens a page.
@@ -120,11 +138,19 @@ it("the dashboard shows real progress; only the owner can see, pause, remove or 
   // Another signed-in person, and a student in the room, can do none of it.
   for (const other of [b, arjun]) {
     expect(await loadRoom(other, id)).toBeNull();
+    expect(await loadAnswers(other, id, nehaId)).toBeNull();
     expect(await setRoomStatus(other, id, "paused")).toBe(false);
+    expect(await setClassSize(other, id, 1)).toBe(false);
     expect(await removeStudent(other, nehaId)).toBe(false);
     expect(await deleteRoom(other, id)).toBe(false);
   }
   expect(await loadRoom(a, "not-an-id")).toBeNull();
+
+  expect(await setClassSize(a, id, 32)).toBe(true);
+  expect((await loadRoom(a, id))?.classSize).toBe(32);
+  await expect(setClassSize(a, id, 501)).rejects.toThrow("Could not save the class size");
+  expect(await setClassSize(a, id, null)).toBe(true);
+  expect((await loadRoom(a, id))?.classSize).toBeNull();
 
   expect(await setRoomStatus(a, id, "paused")).toBe(true);
   expect((await loadRoom(a, id))?.status).toBe("paused");

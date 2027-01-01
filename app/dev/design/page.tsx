@@ -89,11 +89,16 @@ const textColours = [
 ] as const;
 
 const NOW = "2027-01-04T10:00:00Z";
+/** Made-up rows, only for this page: `done` chapters, then one at `percent`. */
+const chapters = (done: number, percent: number): StudentRow["chapters"] =>
+  [0, 1, 2, 3, 4].map((i) =>
+    i < done ? { status: "done", percent: 100 } : i > done ? { status: "locked", percent: 0 } : percent ? { status: "started", percent } : { status: "open", percent: 0 },
+  );
 const students: StudentRow[] = [
-  { id: "arjun", nickname: "Arjun", avatar: "dog", completed: 3, lastActiveAt: "2027-01-04T09:55:00Z" },
-  { id: "neha", nickname: "Neha", avatar: "bird", completed: 5, lastActiveAt: "2027-01-04T09:59:30Z" },
-  { id: "rajesh", nickname: "Rajesh", avatar: "turtle", completed: 2, lastActiveAt: "2027-01-04T08:30:00Z" },
-  { id: "pinky", nickname: "Pinky", avatar: null, completed: 0, lastActiveAt: "2027-01-01T10:00:00Z" },
+  { id: "arjun", nickname: "Arjun", avatar: "dog", chapters: chapters(3, 45), points: 100, lastActiveAt: "2027-01-04T09:55:00Z" },
+  { id: "neha", nickname: "Neha", avatar: "bird", chapters: chapters(5, 0), points: 150, lastActiveAt: "2027-01-04T09:59:30Z" },
+  { id: "rajesh", nickname: "Rajesh", avatar: "turtle", chapters: chapters(2, 0), points: 60, lastActiveAt: "2027-01-04T08:30:00Z" },
+  { id: "pinky", nickname: "Pinky", avatar: null, chapters: chapters(0, 0), points: 0, lastActiveAt: "2027-01-01T10:00:00Z" },
 ];
 
 export default async function DesignSystemPage() {
@@ -343,6 +348,7 @@ export default async function DesignSystemPage() {
               <ChapterChip chapter={2} state="done" />
               <ChapterChip chapter={3} state="progress" progress={40} />
               <ChapterChip chapter={4} state="current" />
+              <ChapterChip chapter={5} state="open" />
               <ChapterChip chapter={5} state="locked" />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -406,7 +412,7 @@ export default async function DesignSystemPage() {
         {/* 8. Table */}
         <Section id="table" title="Student progress table" hi="छात्रों की प्रगति">
           <p className="text-sm text-text-muted">A table from tablet width up; a card list on phones (no sideways scrolling).</p>
-          <StudentTable students={students} now={NOW} />
+          <div className="overflow-hidden rounded-card border border-border bg-surface shadow-card"><StudentTable students={students} now={NOW} /></div>
         </Section>
 
         {/* 9. Empty states */}
