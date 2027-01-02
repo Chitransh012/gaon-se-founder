@@ -43,12 +43,10 @@
   - 12.1: home page with the tagline, privacy note and three buttons; `/demo` (read-only sample dashboard, any chapter to play, demo teacher login); `npm run seed:demo`; `/api/ai-test` removed
   - 12.2: loading, error and "not found" pages, feedback for every tap, faster pages (Lighthouse mobile), slow-phone test, security scan, narrow AWS role for preview
   - 12.3: production is live at https://gaon-se-founder.amplify.app, with its own narrow role, its own Gemini key and only the demo data (`npm run seed:demo -- production`); `/api/health` and a GitHub check every 2 days
+  - 13.1: `README.md` for judges and developers, with pictures from `screenshots/` and `proof/`; the three AI checks pass on preview with its new role (2 January 2027), and the old preview role is deleted
 - **Next steps:**
-  - After 1:30 pm India time on 2 January 2027 (the day's AI limit was used up): run `check:coach`, `check:report` and `check:ending`, one after another
-  - When those three pass with the new preview role: ask the user before deleting the old one, `Amplify-gaon-se-founder-preview-role-8f221f52` (kept until then as a way back)
   - From about 6 January 2027, if production has run well: ask the user again before deleting the old, unused production role, `Amplify-gaon-se-founder-production-role-a2e2f3c8` (has `PowerUserAccess`; kept as a way back)
-  - Phase 13: README
-- **AWS roles:** preview uses `gaon-se-founder-preview-amplify` (only its own logs, cache and backend), in scoped mode. Production uses the same kind of role, `gaon-se-founder-production-amplify`. A new AWS service needs its permission added to the role. Role changes work at once and don't roll back with a deployment. The two old roles are unused.
+- **AWS roles:** preview uses `gaon-se-founder-preview-amplify` (only its own logs, cache and backend), in scoped mode. Production uses the same kind of role, `gaon-se-founder-production-amplify`. A new AWS service needs its permission added to the role. Role changes work at once and don't roll back with a deployment. One old role is left, production's, and it is unused.
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
 - **AI:**
   - Gemini 3.5 Flash-Lite, called only through `lib/ai.ts`.
@@ -59,7 +57,7 @@
   - Gemini's filters are at `BLOCK_MEDIUM_AND_ABOVE`: the strictest level blocked good ideas. Our masking and word list run before it.
   - The coach gets only the chapter number, the question and the masked answer text, plus fixed rules and the reply language (`lib/coach/coach.ts`). Logs get token counts, never the text.
   - The Gemini key exists only on AWS, so on localhost the coach always shows its "resting" message. Test it on the preview site.
-  - **Under-18 rule (known trade-off):** Google's Gemini API terms don't allow use in apps aimed at under-18s, and this game is for ages 11-16. Accepted by the project owner for the hackathon demo only: judges and testers are adults, and no real children use it. Only the answer text is sent, with phone numbers masked, never nicknames or ids; that lowers the privacy risk but doesn't meet the terms. **Before any real classroom use, change the AI provider** (only `lib/ai.ts` talks to it). Put this in the README's AI section in Phase 13.
+  - **Under-18 rule (known trade-off):** Google's Gemini API terms don't allow use in apps aimed at under-18s, and this game is for ages 11-16. Accepted by the project owner for the hackathon demo only: judges and testers are adults, and no real children use it. Only the answer text is sent, with phone numbers masked, never nicknames or ids; that lowers the privacy risk but doesn't meet the terms. **Before any real classroom use, change the AI provider** (only `lib/ai.ts` talks to it). The README's AI section says this too.
 - **Staying live (free plan):** a backend unused for 7 days is paused. `.github/workflows/health.yml` calls production's `/api/health` every 2 days; the route asks the database for its time as a signed-out visitor (`server_time()`). If it is paused: `aws amplifygen3 backend resume --profile gsf`. Preview and production share 100 BCU-hours a month; when they run out, it can't be resumed until the 1st (UTC). GitHub stops scheduled workflows in a public repository after 60 days without activity.
 - **Email:** Amplify's built-in sender, no SES.
 - **service_role:** server code can act as `service_role` and skip RLS.

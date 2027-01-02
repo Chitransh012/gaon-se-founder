@@ -59,7 +59,9 @@ const ask = async (who: Student, cookie = who.cookie) =>
   (await fetch(`${SITE}/api/plan`, { method: "POST", headers: { "content-type": "application/json", cookie: `${cookie}; NEXT_LOCALE=hi` }, body: JSON.stringify({ studentId: who.id }) })).status;
 const page = async (path: string, who: Student) => {
   const reply = await fetch(SITE + path, { headers: { cookie: `${who.cookie}; NEXT_LOCALE=en` }, redirect: "manual" });
-  return { to: reply.headers.get("location"), html: await reply.text() };
+  const html = await reply.text();
+  // A page with a loading screen has already answered 200 when it redirects: Next.js then puts the address in the page.
+  return { to: reply.headers.get("location") ?? html.match(/http-equiv="refresh" content="\d+;url=([^"]+)"/)?.[1], html };
 };
 /** All five answers and the final quiz, as the game would have saved them. */
 async function finish(who: Student, words: string[]) {
@@ -76,7 +78,9 @@ it("makes the plan once, from the student's own answers, and only the server can
   expect(await ask(arjun)).toBe(403);
   expect(await ask(arjun, neha.cookie)).toBe(409);
   expect(await ask(arjun, "")).toBe(401);
-  expect((await page("/student/certificate", arjun)).to).toContain("/student/map");
+  const tooEarly = await page("/student/certificate", arjun);
+  expect(tooEarly.to).toContain("/student/map");
+  expect(tooEarly.html).not.toContain("Young Founder certificate for Arjun");
 
   const words = ["मम्मी और दादी को", "मटके वाला फ़िल्टर बनाना, 9876543210 पर बताओ", "बाज़ार का फ़िल्टर महँगा है", "फ़िल्टर टूटे तो नया कपड़ा लगाना", "हर घर में साफ़ पानी"];
   await finish(arjun, words);
