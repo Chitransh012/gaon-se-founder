@@ -1,6 +1,7 @@
-// Puts the sample class (lib/demo/sample-class.ts) into the PREVIEW database:
+// Puts the sample class (lib/demo/sample-class.ts) into the database. Nothing else: no test data.
 //
-//   npm run seed:demo
+//   npm run seed:demo                  the preview site
+//   npm run seed:demo -- production    the live site (ask first)
 //
 // 1. the demo room, which signed-out visitors see on /demo. It belongs to a hidden account nobody can use.
 // 2. the demo teacher (lib/demo/account.ts), already verified, with a protected sample room of its own.
@@ -9,7 +10,7 @@
 // DEMO_TEACHER_PASSWORD. Rooms that visitors created in the demo account stay.
 //
 // Needs: AWS credentials for profile gsf (aws login --profile gsf), and DEMO_TEACHER_PASSWORD in .env.local,
-// the same as the environment's variable (aws amplifygen3 var list -e preview).
+// the same as the environment's variable (aws amplifygen3 var list -e <preview|production>).
 
 import { execSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -21,7 +22,8 @@ import { fromIni } from "@aws-sdk/credential-providers";
 import { runnerImport } from "vite";
 
 const PROFILE = "gsf";
-const ENV = "preview"; // production is a step of its own, after asking
+const ENV = process.argv[2] ?? "preview";
+if (!["preview", "production"].includes(ENV)) throw new Error(`Unknown environment "${ENV}": use preview or production.`);
 process.env.AWS_PROFILE = PROFILE;
 process.env.AWS_REGION = "ap-south-1";
 
