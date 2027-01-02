@@ -46,7 +46,7 @@
 - **Next steps:**
   - After 1:30 pm India time on 2 January 2027 (the day's AI limit was used up): run `check:coach`, `check:report` and `check:ending`, one after another
   - When those three pass with the new preview role: ask the user before deleting the old one, `Amplify-gaon-se-founder-preview-role-8f221f52` (kept until then as a way back)
-  - Ask the user before deleting the old, unused production role, `Amplify-gaon-se-founder-production-role-a2e2f3c8` (has `PowerUserAccess`; kept as a way back)
+  - From about 6 January 2027, if production has run well: ask the user again before deleting the old, unused production role, `Amplify-gaon-se-founder-production-role-a2e2f3c8` (has `PowerUserAccess`; kept as a way back)
   - Phase 13: README
 - **AWS roles:** preview uses `gaon-se-founder-preview-amplify` (only its own logs, cache and backend), in scoped mode. Production uses the same kind of role, `gaon-se-founder-production-amplify`. A new AWS service needs its permission added to the role. Role changes work at once and don't roll back with a deployment. The two old roles are unused.
 - **Region:** `ap-south-1`. No Docker and no local mode: `npm run dev` on localhost talks to the **preview** backend.
