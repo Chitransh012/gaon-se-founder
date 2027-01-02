@@ -1,0 +1,36 @@
+# Calls the live site's /api/health every 2 days. It fails (and GitHub emails the owner) if the site or its
+# database is down, or if the time is old, which would mean the answer came from a cache.
+# The visit also keeps the free backend in use: unused for 7 days, it is paused.
+name: Production health check
+
+on:
+  schedule:
+    - cron: "17 4 */2 * *" # 04:17 UTC = 9:47 am in India, on every odd day of the month
+  workflow_dispatch: # the "Run workflow" button
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HEALTH_URL: https://gaon-se-founder.amplify.app/api/health
+      MAX_AGE_SECONDS: 300
+    steps:
+      - name: Site up, database awake, time fresh
+        run: |
+          fail() { echo "::error title=Production is not healthy::$1"; exit 1; }
+          # A sleeping database needs a few seconds to wake up, so try up to 5 times.
+          for try in 1 2 3 4 5; do
+            status=$(curl -sS --max-time 60 -o body.json -w '%{http_code}' "$HEALTH_URL") || status="no answer"
+            [ "$status" = 200 ] && break
+            echo "Try $try: $status"
+            [ "$try" = 5 ] || sleep 20
+          done
+          [ "$status" = 200 ] || fail "$HEALTH_URL answered: $status. If the backend is paused: aws amplifygen3 backend resume --profile gsf"
+          time=$(jq -er 'select(.ok == true) | .databaseTime' body.json) || fail "The answer has no database time."
+          then=$(date -d "$time" +%s) || fail "Not a time: $time"
+          age=$(( $(date +%s) - then ))
+          [ "${age#-}" -le "$MAX_AGE_SECONDS" ] || fail "The database time is stale: $time is $age seconds off."
+          echo "Healthy. Database time $time, $age seconds ago."
